@@ -33,18 +33,16 @@ STRATEGY = os.path.join(SRC, "bigqmt_signal_trader_strategy.py")
 
 
 def _strategy_namespace():
-    """Exec just the warmup helpers out of the strategy entry.
+    """Return the warmup module symbols directly without fragile source slicing."""
+    from bigqmt_signal_trader import strategy_warmup
 
-    The module as a whole expects QMT globals; the pieces under test are
-    self-contained.
-    """
-    with io.open(STRATEGY, encoding="utf-8") as handle:
-        source = handle.read()
-    start = source.index("def _warm_financial_data(")
-    end = source.index("def _pump_download_jobs(", start)
-    namespace = {"time": time, "threading": threading, "datetime": datetime}
-    exec(compile(source[start:end], STRATEGY, "exec"), namespace)
-    return namespace
+    return {
+        "_warm_financial_data": strategy_warmup.warm_financial_data,
+        "CONTEXT_WARMUP_PROBES": strategy_warmup.CONTEXT_WARMUP_PROBES,
+        "_warmup_row_count": strategy_warmup.warmup_row_count,
+        "_context_warmup_loop": strategy_warmup.context_warmup_loop,
+        "_start_context_warmup": strategy_warmup.start_context_warmup,
+    }
 
 
 class FakeContext(object):
@@ -226,6 +224,15 @@ class OffTheMainThreadTest(unittest.TestCase):
         time.sleep(0.3)
 
         self.assertEqual(len(context.calls), 1)
+
+    def test_local_no_reload_transports_skip_warmup(self):
+        namespace = _strategy_namespace()
+        for transport in ("pipe", "shm", "copydata"):
+            context = FakeContext()
+            namespace["_start_context_warmup"](
+                context, {"rpc": {"transport": transport}})
+            time.sleep(0.1)
+            self.assertEqual(context.calls, [], transport)
 
 
 class WiringTest(unittest.TestCase):

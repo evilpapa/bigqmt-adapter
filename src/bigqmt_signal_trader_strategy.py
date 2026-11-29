@@ -28,6 +28,7 @@ if _load_bridge_module is not None:
     _runner              = _load_bridge_module("bigqmt_signal_trader.runner")
     _runtime_bigqmt      = _load_bridge_module("bigqmt_signal_trader.runtime_bigqmt")
     _order_watch         = _load_bridge_module("bigqmt_signal_trader.order_watch")
+    _strategy_warmup     = _load_bridge_module("bigqmt_signal_trader.strategy_warmup")
     _default_build_app   = _adapter_factory.build_app
     forward_order_event  = _runner.forward_order_event
     forward_trade_event  = _runner.forward_trade_event
@@ -50,6 +51,15 @@ else:
     )
     from bigqmt_signal_trader.runtime_bigqmt import BigQmtRuntimeAdapter
     from bigqmt_signal_trader import order_watch as _order_watch
+    from bigqmt_signal_trader import strategy_warmup as _strategy_warmup
+
+
+_NO_RUNTIME_RELOAD_TRANSPORTS = _strategy_warmup.NO_RUNTIME_RELOAD_TRANSPORTS
+CONTEXT_WARMUP_PROBES = _strategy_warmup.CONTEXT_WARMUP_PROBES
+_warm_financial_data = _strategy_warmup.warm_financial_data
+_warmup_row_count = _strategy_warmup.warmup_row_count
+_context_warmup_loop = _strategy_warmup.context_warmup_loop
+_start_context_warmup = _strategy_warmup.start_context_warmup
 
 
 # 委托跟踪表在模块加载时创建，由 C++ 回调线程写入、adjust 线程读取（#164）。
@@ -258,11 +268,14 @@ def _rebind_module_level_imports():
     global _adapter_factory, _runner, _runtime_bigqmt, _default_build_app
     global forward_order_event, forward_trade_event, init_app, _reset_runner_app
     global sync_positions_app, tick_app, BigQmtRuntimeAdapter, _exec_events
+    global _strategy_warmup, _NO_RUNTIME_RELOAD_TRANSPORTS, CONTEXT_WARMUP_PROBES
+    global _warm_financial_data, _warmup_row_count, _context_warmup_loop, _start_context_warmup
 
     if _load_bridge_module is not None:
         _adapter_factory = _load_bridge_module("bigqmt_signal_trader.adapter_factory")
         _runner = _load_bridge_module("bigqmt_signal_trader.runner")
         _runtime_bigqmt = _load_bridge_module("bigqmt_signal_trader.runtime_bigqmt")
+        _strategy_warmup = _load_bridge_module("bigqmt_signal_trader.strategy_warmup")
         _default_build_app = _adapter_factory.build_app
         forward_order_event = _runner.forward_order_event
         forward_trade_event = _runner.forward_trade_event
@@ -275,6 +288,7 @@ def _rebind_module_level_imports():
         from bigqmt_signal_trader.adapter_factory import build_app as _bp
         from bigqmt_signal_trader import runner as _rn
         from bigqmt_signal_trader.runtime_bigqmt import BigQmtRuntimeAdapter as _ra
+        from bigqmt_signal_trader import strategy_warmup as _sw
 
         _default_build_app = _bp
         forward_order_event = _rn.forward_order_event
@@ -284,6 +298,13 @@ def _rebind_module_level_imports():
         sync_positions_app = _rn.sync_positions_app
         tick_app = _rn.tick_app
         BigQmtRuntimeAdapter = _ra
+        _strategy_warmup = _sw
+    _NO_RUNTIME_RELOAD_TRANSPORTS = _strategy_warmup.NO_RUNTIME_RELOAD_TRANSPORTS
+    CONTEXT_WARMUP_PROBES = _strategy_warmup.CONTEXT_WARMUP_PROBES
+    _warm_financial_data = _strategy_warmup.warm_financial_data
+    _warmup_row_count = _strategy_warmup.warmup_row_count
+    _context_warmup_loop = _strategy_warmup.context_warmup_loop
+    _start_context_warmup = _strategy_warmup.start_context_warmup
     _exec_events = _load_exec_events()
 
 
@@ -526,7 +547,6 @@ def capture_qmt_injected_funcs(namespace):
 _VK_TRANSPORT_NAMES = ("valkey", "", "default")
 _LOCAL_IPC_TRANSPORTS = ("serial", "pipe", "shm", "copydata")
 _BRIDGED_LOCAL_TRANSPORTS = ("serial", "pipe", "copydata")
-_NO_RUNTIME_RELOAD_TRANSPORTS = ("pipe", "shm", "copydata")
 
 
 def _transport_name(config):
@@ -1333,105 +1353,8 @@ def _diag_startup(ContextInfo, config):
     print("=" * 60)
 
 
-# ContextInfo families whose FIRST call after a restart can cost minutes.
-#
-# get_full_tick is already exercised by _diag_startup, on the main thread, and
-# comes back in milliseconds. get_financial_data is not, and it was measured at
-# 346 SECONDS on its first call after a restart -- while QMT itself was healthy
-# (whole-quote data flowing, threadpool alive) and the main strategy thread was
-# idle. Every later call that day took under a second, including codes and
-# tables never asked for before, so it is a one-time cost and not a per-code
-# cache miss.
-#
-# That block lands on the RPC listener thread, which serves one request at a
-# time, so it takes the whole bridge down with it: every queued request times
-# out and the client sees a dead bridge.
-#
-# Warming does not make the cost cheaper. It moves it to a known moment, onto a
-# thread nobody is waiting on, with a log line saying what is happening --
-# instead of arriving as an unexplained freeze the first time a caller asks.
-#
-# Deliberately NOT on the main thread: _diag_startup runs there during init, and
-# a 346-second call in init would freeze startup before the adjust timer is even
-# scheduled -- worse than the problem.
-def _warm_financial_data(context_info):
-    """Fetch a real slice, not an empty one.
-
-    An EMPTY date range is accepted and returns None instantly. The first
-    version of this warmup passed "" for both and reported "warm in 0.00s"
-    while exercising nothing at all -- a warmup that silently no-ops is worse
-    than none, because the log says it worked. Measured against the live
-    terminal, same code and stock:
-
-        dotted field + real range   0.75s  DataFrame rows=159
-        dotted field + empty range  0.17s  None
-        whole table  + real range   0.41s  DataFrame rows=159
-        whole table  + empty range  0.20s  Series rows=6
-    """
-    end = datetime.date.today()
-    start = end - datetime.timedelta(days=365)
-    return context_info.get_financial_data(
-        ["CAPITALSTRUCTURE.total_capital"], ["000001.SZ"],
-        start.strftime("%Y%m%d"), end.strftime("%Y%m%d"), "report_time")
-
-
-CONTEXT_WARMUP_PROBES = (
-    ("get_financial_data", _warm_financial_data),
-)
-
-
-def _warmup_row_count(result):
-    """How much a probe brought back, or -1 when that cannot be told."""
-    if result is None:
-        return 0
-    try:
-        return len(result)
-    except Exception:
-        return -1
-
-
-def _context_warmup_loop(context_info):
-    for name, probe in CONTEXT_WARMUP_PROBES:
-        started = time.time()
-        print("[bigqmt_warmup] %s：重启后的首次调用可能耗时数分钟；"
-              "现在提前执行，以免调用方等待" % name)
-        try:
-            result = probe(context_info)
-            elapsed = time.time() - started
-        except Exception as exc:
-            print("[bigqmt_warmup] %s 在 %.1fs 后失败：%s"
-                  % (name, time.time() - started, str(exc)[:120]))
-            continue
-        rows = _warmup_row_count(result)
-        if rows == 0:
-            # Warming nothing while reporting success is the failure mode this
-            # check exists to catch; it already happened once.
-            print("[bigqmt_warmup] %s 在 %.2fs 内没有返回数据；"
-                  "预热请求未走到预期路径，首个真实调用仍需等待"
-                  % (name, elapsed))
-        elif elapsed > 10.0:
-            print("[bigqmt_warmup] %s 已在 %.1fs 后预热完成（%s 行）；"
-                  "本次等待已结束，后续调用应在亚秒级返回"
-                  % (name, elapsed, rows))
-        else:
-            print("[bigqmt_warmup] %s 预热完成，耗时 %.2fs（%s 行）"
-                  % (name, elapsed, rows))
-
-
-def _start_context_warmup(context_info, config):
-    """Kick the warmup onto a daemon thread. Never blocks init."""
-    rpc = config.get("rpc") or {}
-    if str(rpc.get("transport") or "").lower() in _NO_RUNTIME_RELOAD_TRANSPORTS:
-        return
-    flag = rpc.get("warm_context_data", True)
-    if isinstance(flag, str):
-        flag = flag.strip().lower() not in ("0", "false", "no", "off", "")
-    if not flag:
-        return
-    thread = threading.Thread(
-        target=_context_warmup_loop, args=(context_info,),
-        name="bigqmt-context-warmup", daemon=True)
-    thread.start()
+# ContextInfo families warmup lives in bigqmt_signal_trader.strategy_warmup
+# (bound above as _warm_financial_data / CONTEXT_WARMUP_PROBES / _start_context_warmup).
 
 
 def _pump_download_jobs(context_info, config):
