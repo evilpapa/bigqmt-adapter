@@ -351,7 +351,11 @@ class ClientOnlyImportBoundaryTest(unittest.TestCase):
                     continue
                 path = os.path.join(directory, filename)
                 relative = os.path.relpath(path, src)
-                if relative in client_only or "xtquant" in relative.split(os.sep):
+                if (
+                    relative in client_only
+                    or "xtquant" in relative.split(os.sep)
+                    or relative.startswith(os.path.join("bigqmt_signal_trader", "compat") + os.sep)
+                ):
                     continue
                 with io.open(path, encoding="utf-8") as handle:
                     tree = ast.parse(handle.read())

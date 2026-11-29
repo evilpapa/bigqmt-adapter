@@ -79,6 +79,7 @@ class ClientEndToEndTest(unittest.TestCase):
         return client, transport
 
     def test_formula_answer_comes_out_in_the_documented_shape(self):
+        xtquant_compat._formula_stale_until["ts"] = 0.0
         class _Router(object):
             def supports(self, method):
                 return True

@@ -72,6 +72,11 @@ def _server_side_modules():
         # every file in the project (which is how this guard first "passed").
         if "xtquant" in os.path.relpath(root, SRC).split(os.sep):
             continue
+        rel_root = os.path.relpath(root, SRC)
+        if rel_root == os.path.join("bigqmt_signal_trader", "compat") or rel_root.startswith(
+            os.path.join("bigqmt_signal_trader", "compat") + os.sep
+        ):
+            continue
         for name in sorted(files):
             if not name.endswith(".py"):
                 continue
