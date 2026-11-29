@@ -65,7 +65,7 @@ def _service(market_data, **kwargs):
 
 class SlowRequestLogTest(unittest.TestCase):
     def setUp(self):
-        import bigqmt_signal_trader.vk_rpc as module
+        import bigqmt_signal_trader.rpc_service as module
         self.module = module
         self.clock = _Clock()
         self._perf_counter = module.time.perf_counter
@@ -177,7 +177,7 @@ class SlowResponseSegmentsTest(unittest.TestCase):
     """
 
     def setUp(self):
-        import bigqmt_signal_trader.vk_rpc as module
+        import bigqmt_signal_trader.rpc_service as module
         self.module = module
         self.clock = _Clock()
         self._perf_counter = module.time.perf_counter
