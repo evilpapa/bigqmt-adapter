@@ -41,5 +41,11 @@ bigqmt_signal_trader_client_config.py
 /.env
 xtquant/
 .vscode/
-aoci*.txt
-.aoci/
+
+# AOCI agent host integration (machine-bound; do not commit)
+.codex/config.toml
+.codex/config.toml.backup.*
+.mcp.json
+.mcp.json.backup.*
+.pi/mcp.json
+.pi/mcp.json.backup.*

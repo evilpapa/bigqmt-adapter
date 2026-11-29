@@ -1,0 +1,2198 @@
+{
+  "version": 1,
+  "created_at": "2026-11-25T02:34:48Z",
+  "updated_at": "2026-11-29T09:34:54Z",
+  "files": {
+    ".env.example": {
+      "role": "index",
+      "sha256": "24c6d9fec75b7693f12b165f0f252e4062e4f6a75a671692851f8c68258b12aa",
+      "size": 2122,
+      "normalized_sha256": "24c6d9fec75b7693f12b165f0f252e4062e4f6a75a671692851f8c68258b12aa"
+    },
+    ".gitattributes": {
+      "role": "index",
+      "sha256": "21fa16a2122e2b0360b47502c577428b645437e08e9e87ffba661f84853cb476",
+      "size": 291,
+      "normalized_sha256": "21fa16a2122e2b0360b47502c577428b645437e08e9e87ffba661f84853cb476"
+    },
+    ".gitignore": {
+      "role": "index",
+      "sha256": "9c706b102d2fd1b3b12de86754246ba604529f7c8c7d356dfde87e534df14574",
+      "size": 1019,
+      "normalized_sha256": "9c706b102d2fd1b3b12de86754246ba604529f7c8c7d356dfde87e534df14574"
+    },
+    "AGENTS.md": {
+      "role": "index",
+      "sha256": "5b087036cfcde013b18fb63f4649aec75368336dcdb85b4f9dcb7b2a601c8cad",
+      "size": 16757,
+      "normalized_sha256": "5b087036cfcde013b18fb63f4649aec75368336dcdb85b4f9dcb7b2a601c8cad"
+    },
+    "CHANGELOG.md": {
+      "role": "index",
+      "sha256": "e9ab2bff372f73556dd855d9e74ee573d013b876e0dbac45c0a35f83e80a5aa0",
+      "size": 2160,
+      "normalized_sha256": "e9ab2bff372f73556dd855d9e74ee573d013b876e0dbac45c0a35f83e80a5aa0"
+    },
+    "CODE_SKILLS.md": {
+      "role": "index",
+      "sha256": "f2076e61ebf9a3ecca0efdda7f348c8610c6bf1e67e65edf32fa9e5be2025dba",
+      "size": 11224,
+      "normalized_sha256": "f2076e61ebf9a3ecca0efdda7f348c8610c6bf1e67e65edf32fa9e5be2025dba"
+    },
+    "LICENSE": {
+      "role": "index",
+      "sha256": "34a8b238c71dfb889d87388fa791a377f87bbf7db7875ed08a082eed51bb0c3b",
+      "size": 1066,
+      "normalized_sha256": "34a8b238c71dfb889d87388fa791a377f87bbf7db7875ed08a082eed51bb0c3b"
+    },
+    "README.md": {
+      "role": "index",
+      "sha256": "70bdf45efb648db9dff9f9ee6c695a61310a77665a99a5d770f2973da145a3aa",
+      "size": 3116,
+      "normalized_sha256": "70bdf45efb648db9dff9f9ee6c695a61310a77665a99a5d770f2973da145a3aa"
+    },
+    "aoci.code.txt": {
+      "role": "index",
+      "sha256": "feb4a30c0e5453f12117b359d2b9c0985ed4ee7640c9d5bac0c9e09038fa0c04",
+      "size": 72896,
+      "normalized_sha256": "feb4a30c0e5453f12117b359d2b9c0985ed4ee7640c9d5bac0c9e09038fa0c04"
+    },
+    "aoci.meta.txt": {
+      "role": "index",
+      "sha256": "5ccd06dd2198435423141174e4f3eaed7e7645644070e0b5cc2e20dbc889172a",
+      "size": 2187,
+      "normalized_sha256": "5ccd06dd2198435423141174e4f3eaed7e7645644070e0b5cc2e20dbc889172a"
+    },
+    "aoci.txt": {
+      "role": "index",
+      "sha256": "9733e84fe1f5754163e86c6936570552170ff7ced1ac1ea3c51e2ff3b7dacd9f",
+      "size": 1248,
+      "normalized_sha256": "9733e84fe1f5754163e86c6936570552170ff7ced1ac1ea3c51e2ff3b7dacd9f"
+    },
+    "bench_latency.py": {
+      "role": "index",
+      "sha256": "ecc2c79d3b066d93b8f3c53c47347a69abd512378131448530cebe55544511a9",
+      "size": 2547,
+      "normalized_sha256": "ecc2c79d3b066d93b8f3c53c47347a69abd512378131448530cebe55544511a9"
+    },
+    "bench_transports.py": {
+      "role": "index",
+      "sha256": "498d3a14b9c94b9d7111b9c4487e47140bc66e700fdd94f0db04ee011c12597f",
+      "size": 1976,
+      "normalized_sha256": "498d3a14b9c94b9d7111b9c4487e47140bc66e700fdd94f0db04ee011c12597f"
+    },
+    "deploy/README.md": {
+      "role": "index",
+      "sha256": "2e7cffb703f43c28945f8da57bf8687ecde7de033c9367d724f2dbd363a44bd0",
+      "size": 4210,
+      "normalized_sha256": "2e7cffb703f43c28945f8da57bf8687ecde7de033c9367d724f2dbd363a44bd0"
+    },
+    "deploy/deploy_qmt_bridge.ps1": {
+      "role": "index",
+      "sha256": "4efc3311d3335e58bfcff55f4d49cb94cadc8ac73f54d454e7fa731237038039",
+      "size": 18060,
+      "normalized_sha256": "4efc3311d3335e58bfcff55f4d49cb94cadc8ac73f54d454e7fa731237038039"
+    },
+    "deploy/qmt_cli.py": {
+      "role": "index",
+      "sha256": "6e81ff2d757d5d4830388326f0a104e05b3203d9998ae3b1b3c5c999322eac25",
+      "size": 11675,
+      "normalized_sha256": "6e81ff2d757d5d4830388326f0a104e05b3203d9998ae3b1b3c5c999322eac25"
+    },
+    "docs/ARCHITECTURE.md": {
+      "role": "index",
+      "sha256": "8eb8a9613525d80647ef13cc870fe3953092af19ed12b6ec9fb68eb97563461b",
+      "size": 5291,
+      "normalized_sha256": "8eb8a9613525d80647ef13cc870fe3953092af19ed12b6ec9fb68eb97563461b"
+    },
+    "docs/BIGQMT_INNER_PYTHON_API_REFERENCE.md": {
+      "role": "index",
+      "sha256": "9662ccd7a236975bc2cf76f2eeb09ba71c73947e83f24629e0f5dbb19df5c2dc",
+      "size": 118703,
+      "normalized_sha256": "9662ccd7a236975bc2cf76f2eeb09ba71c73947e83f24629e0f5dbb19df5c2dc"
+    },
+    "docs/BIGQMT_SIGNAL_TRADER_PLAN.md": {
+      "role": "index",
+      "sha256": "e163a3fb360cb1339dcea0242df050183c5bd8d06b9852bf9428309c15f4f957",
+      "size": 13942,
+      "normalized_sha256": "e163a3fb360cb1339dcea0242df050183c5bd8d06b9852bf9428309c15f4f957"
+    },
+    "docs/BIGQMT_SIGNAL_TRADER_RUNBOOK.md": {
+      "role": "index",
+      "sha256": "21b2cc6e1c58e0bee9da5a56173b0f820971822f8bc0763ba519a4bcc78697b2",
+      "size": 6780,
+      "normalized_sha256": "21b2cc6e1c58e0bee9da5a56173b0f820971822f8bc0763ba519a4bcc78697b2"
+    },
+    "docs/BIGQMT_VK_RPC.md": {
+      "role": "index",
+      "sha256": "bf3c72a73415f41e57bb4ef0369715e5dd560fc03c9c0ee87b9d7dacbdc93553",
+      "size": 8980,
+      "normalized_sha256": "bf3c72a73415f41e57bb4ef0369715e5dd560fc03c9c0ee87b9d7dacbdc93553"
+    },
+    "docs/DEPLOY_QUICKSTART.md": {
+      "role": "index",
+      "sha256": "6cb1d2df3b8df5a71641c0b7dbac136c9056d8922e8fc0a02c4c891e347ac1bf",
+      "size": 9173,
+      "normalized_sha256": "6cb1d2df3b8df5a71641c0b7dbac136c9056d8922e8fc0a02c4c891e347ac1bf"
+    },
+    "docs/EXEC_EVENT_DUPLICATE_CALLBACK_FIX.md": {
+      "role": "index",
+      "sha256": "e1f4085ce8300a554375fb7d6e78be9311cfbe706c611a2deec26e742423dfcf",
+      "size": 1117,
+      "normalized_sha256": "e1f4085ce8300a554375fb7d6e78be9311cfbe706c611a2deec26e742423dfcf"
+    },
+    "docs/FORMULA_SERVER_FASTPATH.md": {
+      "role": "index",
+      "sha256": "5d1d3d01a22244938cc2ceb086e4619df5f1dcd6e6952126e3adf4f036c7e4e7",
+      "size": 4490,
+      "normalized_sha256": "5d1d3d01a22244938cc2ceb086e4619df5f1dcd6e6952126e3adf4f036c7e4e7"
+    },
+    "docs/LATENCY_REPORT.md": {
+      "role": "index",
+      "sha256": "26deecb39dfe74ad90b554f814307157f6ab08cb5afe050fcd4ac25de108e520",
+      "size": 5248,
+      "normalized_sha256": "26deecb39dfe74ad90b554f814307157f6ab08cb5afe050fcd4ac25de108e520"
+    },
+    "docs/RPC_API_REFERENCE.md": {
+      "role": "index",
+      "sha256": "a55df63fd31c671fab8fd53cc3f7bba80f80a08b388c50e6f2dc1d0a5264c7d5",
+      "size": 19710,
+      "normalized_sha256": "a55df63fd31c671fab8fd53cc3f7bba80f80a08b388c50e6f2dc1d0a5264c7d5"
+    },
+    "docs/RPC_TRANSPORTS.md": {
+      "role": "index",
+      "sha256": "3fe5f882b605dab637c48227b56af00b6f48b97b778ad027621b3142e562130d",
+      "size": 10130,
+      "normalized_sha256": "3fe5f882b605dab637c48227b56af00b6f48b97b778ad027621b3142e562130d"
+    },
+    "docs/SERIAL_VK_BRIDGE.md": {
+      "role": "index",
+      "sha256": "35b039401ac590dec49814a7bdf81a01394f099df2d03dbe5a03e7a816f83f29",
+      "size": 8194,
+      "normalized_sha256": "35b039401ac590dec49814a7bdf81a01394f099df2d03dbe5a03e7a816f83f29"
+    },
+    "docs/SUBSCRIBE_WHOLE_QUOTE_LIVE_VERIFICATION.md": {
+      "role": "index",
+      "sha256": "c1c4f9162217c5862ade443266b5c888c67e380c716ae8640269f2419e595c8e",
+      "size": 4845,
+      "normalized_sha256": "c1c4f9162217c5862ade443266b5c888c67e380c716ae8640269f2419e595c8e"
+    },
+    "docs/SUBSCRIBE_WHOLE_QUOTE_PUSH.md": {
+      "role": "index",
+      "sha256": "c8ad1d267832251ecaa984c87ae5606650327d8684796fd1be45cf21be6399e9",
+      "size": 6275,
+      "normalized_sha256": "c8ad1d267832251ecaa984c87ae5606650327d8684796fd1be45cf21be6399e9"
+    },
+    "docs/USER_GUIDE.md": {
+      "role": "index",
+      "sha256": "a3b704f7bf80d07bfef815cc4c2d422f5ff73f83cb26de2b04d8592bf45af4e6",
+      "size": 43186,
+      "normalized_sha256": "a3b704f7bf80d07bfef815cc4c2d422f5ff73f83cb26de2b04d8592bf45af4e6"
+    },
+    "docs/XTQUANT_COMPAT_REPLACEMENT.md": {
+      "role": "index",
+      "sha256": "2e425827cbec37aa474193d790cb77357bb07197b31fbc173cfc17f9ebc05dcf",
+      "size": 6520,
+      "normalized_sha256": "2e425827cbec37aa474193d790cb77357bb07197b31fbc173cfc17f9ebc05dcf"
+    },
+    "docs/images/serial_bridge.png": {
+      "role": "index",
+      "sha256": "3274b7d6924bcfcb75317d187dfcd155b2bd5cd2d9d78d1f5d263fab50634815",
+      "size": 147693
+    },
+    "examples/backtest_bars.example.csv": {
+      "role": "index",
+      "sha256": "717e114ba9b8ae8ba685da244703abbf7fd51378f6dfcf5d08bf4592a3721d7c",
+      "size": 449,
+      "normalized_sha256": "717e114ba9b8ae8ba685da244703abbf7fd51378f6dfcf5d08bf4592a3721d7c"
+    },
+    "examples/backtest_config.example.json": {
+      "role": "index",
+      "sha256": "95cf03ac6cbc8a6fe0d7f2330bcbaee6a904915608508e950b552f449417d46e",
+      "size": 518,
+      "normalized_sha256": "95cf03ac6cbc8a6fe0d7f2330bcbaee6a904915608508e950b552f449417d46e"
+    },
+    "live_api_bench.py": {
+      "role": "index",
+      "sha256": "15f20ce12d8a75c4957306100fa7dd22fb828e205b88953539611c58566ed78a",
+      "size": 6295,
+      "normalized_sha256": "15f20ce12d8a75c4957306100fa7dd22fb828e205b88953539611c58566ed78a"
+    },
+    "pyproject.toml": {
+      "role": "index",
+      "sha256": "dfd6dc5c40e18d63e8bc6ab4f5fda20eb0d3d7b7becde05f34795b5842abd6e5",
+      "size": 2228,
+      "normalized_sha256": "dfd6dc5c40e18d63e8bc6ab4f5fda20eb0d3d7b7becde05f34795b5842abd6e5"
+    },
+    "run_all_tests.py": {
+      "role": "index",
+      "sha256": "fa0f7d3a67e580e00bd2d6e0953d0c776274c483f217613756b7e9f0e342efb4",
+      "size": 4154,
+      "normalized_sha256": "fa0f7d3a67e580e00bd2d6e0953d0c776274c483f217613756b7e9f0e342efb4"
+    },
+    "scripts/pip_server.py": {
+      "role": "index",
+      "sha256": "bc2fcba58fafe3dbe9c86c02fbc988c771177c628f2b6b10ff11bacf17ccd7c6",
+      "size": 3554,
+      "normalized_sha256": "a2239b98ad39c9875ff5e073738925c2cfc6771fbe54198d09eb31a66f418019"
+    },
+    "scripts/subscribe_300308.py": {
+      "role": "index",
+      "sha256": "6dd50b5557647a8dd866f1dfe26c04e553dc98b5959a5abd44b5104d1f9c68e4",
+      "size": 7494,
+      "normalized_sha256": "6dd50b5557647a8dd866f1dfe26c04e553dc98b5959a5abd44b5104d1f9c68e4"
+    },
+    "skill/SKILL.md": {
+      "role": "index",
+      "sha256": "2c8459ec2ffcb8ea8861ad0b0fb1b17f9c6c52ab6f7e2ac1c91cf2f97e91c371",
+      "size": 14536,
+      "normalized_sha256": "2c8459ec2ffcb8ea8861ad0b0fb1b17f9c6c52ab6f7e2ac1c91cf2f97e91c371"
+    },
+    "skill/references/api_reference.md": {
+      "role": "index",
+      "sha256": "1823180760295f3e444709592a4f7cdeb16858d34e854da6709e0a9067d9117a",
+      "size": 17437,
+      "normalized_sha256": "1823180760295f3e444709592a4f7cdeb16858d34e854da6709e0a9067d9117a"
+    },
+    "skill/scripts/qmt.py": {
+      "role": "index",
+      "sha256": "00227302e9d5529dc61b02b250edf77a9cbf76e076e4282af4d34c09dcfe99f1",
+      "size": 47576,
+      "normalized_sha256": "00227302e9d5529dc61b02b250edf77a9cbf76e076e4282af4d34c09dcfe99f1"
+    },
+    "src/BIGQMT_VK_DRYRUN.py": {
+      "role": "index",
+      "sha256": "e6ce066ec804073d1024d97beb565e3e13e5d0c6594c6f01f070b03d03b1a468",
+      "size": 13448,
+      "normalized_sha256": "e6ce066ec804073d1024d97beb565e3e13e5d0c6594c6f01f070b03d03b1a468"
+    },
+    "src/bigqmt_backtest/__init__.py": {
+      "role": "index",
+      "sha256": "3a4deb6cf7fc7352e1988e078823bd47a38dee22bbc87c5ebd11e697156abb9f",
+      "size": 364,
+      "normalized_sha256": "3a4deb6cf7fc7352e1988e078823bd47a38dee22bbc87c5ebd11e697156abb9f"
+    },
+    "src/bigqmt_backtest/__main__.py": {
+      "role": "index",
+      "sha256": "917c0647487823fd4176a4efd5857a7fce8d2ccd4ec2e91b3911027cf73d38f8",
+      "size": 65,
+      "normalized_sha256": "917c0647487823fd4176a4efd5857a7fce8d2ccd4ec2e91b3911027cf73d38f8"
+    },
+    "src/bigqmt_backtest/broker.py": {
+      "role": "index",
+      "sha256": "6fad2814659e26980d46b772b2db26ca04d7d46e8664676736fdf393af69efa3",
+      "size": 16269,
+      "normalized_sha256": "6fad2814659e26980d46b772b2db26ca04d7d46e8664676736fdf393af69efa3"
+    },
+    "src/bigqmt_backtest/data_feed.py": {
+      "role": "index",
+      "sha256": "594445063047782901ad74414e630a624b0e7f17240d0af2617da022bc25da0b",
+      "size": 10465,
+      "normalized_sha256": "594445063047782901ad74414e630a624b0e7f17240d0af2617da022bc25da0b"
+    },
+    "src/bigqmt_backtest/engine.py": {
+      "role": "index",
+      "sha256": "0af4e86d9611dd21ac9bbff0a8ee450b28933d790fed10abd8f981e8d84eac7d",
+      "size": 14997,
+      "normalized_sha256": "0af4e86d9611dd21ac9bbff0a8ee450b28933d790fed10abd8f981e8d84eac7d"
+    },
+    "src/bigqmt_backtest/models.py": {
+      "role": "index",
+      "sha256": "3e1e4962ec1c30ebb4b324a6c5be05e3c73bcb54de203ce74ac4e70588e486cd",
+      "size": 5888,
+      "normalized_sha256": "3e1e4962ec1c30ebb4b324a6c5be05e3c73bcb54de203ce74ac4e70588e486cd"
+    },
+    "src/bigqmt_backtest/protocol.py": {
+      "role": "index",
+      "sha256": "8f82319719e4858ceeb003161c7145275e943d3df7abad4cef8375e494bac6d4",
+      "size": 6090,
+      "normalized_sha256": "8f82319719e4858ceeb003161c7145275e943d3df7abad4cef8375e494bac6d4"
+    },
+    "src/bigqmt_backtest/qmt_runtime.py": {
+      "role": "index",
+      "sha256": "091a295c85ce7528379e032d5675ad1c30b061daf30905850156e168a6710069",
+      "size": 28614,
+      "normalized_sha256": "091a295c85ce7528379e032d5675ad1c30b061daf30905850156e168a6710069"
+    },
+    "src/bigqmt_backtest/strategy.py": {
+      "role": "index",
+      "sha256": "02dab3f8d8916bd587a19ace1046d3a07bd9ed1923f648848f95a017fb311a4f",
+      "size": 2499,
+      "normalized_sha256": "02dab3f8d8916bd587a19ace1046d3a07bd9ed1923f648848f95a017fb311a4f"
+    },
+    "src/bigqmt_signal_trader/README.md": {
+      "role": "index",
+      "sha256": "c5d5da6360698a24f04bf28597f08ea7d93af1f580073aa5ebb678007edbb990",
+      "size": 1619,
+      "normalized_sha256": "c5d5da6360698a24f04bf28597f08ea7d93af1f580073aa5ebb678007edbb990"
+    },
+    "src/bigqmt_signal_trader/__init__.py": {
+      "role": "index",
+      "sha256": "a8501076a811c2716cd19e0c7dab56ac779f53c8be2cc4306e8278f177b752d2",
+      "size": 1235,
+      "normalized_sha256": "a8501076a811c2716cd19e0c7dab56ac779f53c8be2cc4306e8278f177b752d2"
+    },
+    "src/bigqmt_signal_trader/_coerce.py": {
+      "role": "index",
+      "sha256": "0eba6996df6b9598aa0863cb2e64c0ae5cacd5e2f62de8cf9e3321ca497ad721",
+      "size": 2242,
+      "normalized_sha256": "0eba6996df6b9598aa0863cb2e64c0ae5cacd5e2f62de8cf9e3321ca497ad721"
+    },
+    "src/bigqmt_signal_trader/_singlefile/build_single_file.py.txt": {
+      "role": "index",
+      "sha256": "3f53568df4773f8934b53b79b1b2417b87d54193fde33888e5414c3d1bdac4c0",
+      "size": 16050,
+      "normalized_sha256": "3f53568df4773f8934b53b79b1b2417b87d54193fde33888e5414c3d1bdac4c0"
+    },
+    "src/bigqmt_signal_trader/account_type_map.py": {
+      "role": "index",
+      "sha256": "29093e7fa7f02d1b0da0a3e44f53e0c9225db1af5daefa55508e40c0ad8763ef",
+      "size": 9040,
+      "normalized_sha256": "29093e7fa7f02d1b0da0a3e44f53e0c9225db1af5daefa55508e40c0ad8763ef"
+    },
+    "src/bigqmt_signal_trader/adapter_factory.py": {
+      "role": "index",
+      "sha256": "b1146de370985c71c99eb918fe513bcb25cb2225c9a4f2adb2ce74ac38ceb7b2",
+      "size": 7376,
+      "normalized_sha256": "b1146de370985c71c99eb918fe513bcb25cb2225c9a4f2adb2ce74ac38ceb7b2"
+    },
+    "src/bigqmt_signal_trader/adapters/__init__.py": {
+      "role": "index",
+      "sha256": "d1312a29c35089c528469615b946e5ce21aec0b9258fc8217e4499e85f7342cd",
+      "size": 36,
+      "normalized_sha256": "d1312a29c35089c528469615b946e5ce21aec0b9258fc8217e4499e85f7342cd"
+    },
+    "src/bigqmt_signal_trader/adapters/_financial_fields.py": {
+      "role": "index",
+      "sha256": "789d1701159b7e7cb38452b655a8ebe61cc288fd29a9d47ec954e204631a8a5e",
+      "size": 6131,
+      "normalized_sha256": "789d1701159b7e7cb38452b655a8ebe61cc288fd29a9d47ec954e204631a8a5e"
+    },
+    "src/bigqmt_signal_trader/adapters/_market_frames.py": {
+      "role": "index",
+      "sha256": "db34d8e37032c4226539aa50bedf31c7856d5a558a1640273005159c3d7a1c69",
+      "size": 12859,
+      "normalized_sha256": "db34d8e37032c4226539aa50bedf31c7856d5a558a1640273005159c3d7a1c69"
+    },
+    "src/bigqmt_signal_trader/adapters/market_bigqmt.py": {
+      "role": "index",
+      "sha256": "9384436c8df3fa97d2f7182a55a1e2e421feee8ae533f532fce008f10bc7fe63",
+      "size": 111888,
+      "normalized_sha256": "9384436c8df3fa97d2f7182a55a1e2e421feee8ae533f532fce008f10bc7fe63"
+    },
+    "src/bigqmt_signal_trader/adapters/order_bigqmt.py": {
+      "role": "index",
+      "sha256": "1c877504bf7bd4dd3b3e326dbb42bb9d809b7d2ff1f2d7820868578ecda6a630",
+      "size": 44823,
+      "normalized_sha256": "1c877504bf7bd4dd3b3e326dbb42bb9d809b7d2ff1f2d7820868578ecda6a630"
+    },
+    "src/bigqmt_signal_trader/adapters/order_dryrun.py": {
+      "role": "index",
+      "sha256": "3509088f86a534c9f4bf28542eb0d23b8cb9855104260de18c5f489e7c030455",
+      "size": 820,
+      "normalized_sha256": "3509088f86a534c9f4bf28542eb0d23b8cb9855104260de18c5f489e7c030455"
+    },
+    "src/bigqmt_signal_trader/adapters/position_bigqmt.py": {
+      "role": "index",
+      "sha256": "b427935a39ed3b1cd2b058b5dc0340224a671b49e6fac1a1657a00cc3fb9fa56",
+      "size": 17216,
+      "normalized_sha256": "b427935a39ed3b1cd2b058b5dc0340224a671b49e6fac1a1657a00cc3fb9fa56"
+    },
+    "src/bigqmt_signal_trader/adapters/position_sync_vk.py": {
+      "role": "index",
+      "sha256": "c404c407f4260f103bf6464560956bc5223ec8ebc6bf3fe33f98d06a3ddc1370",
+      "size": 5559,
+      "normalized_sha256": "c404c407f4260f103bf6464560956bc5223ec8ebc6bf3fe33f98d06a3ddc1370"
+    },
+    "src/bigqmt_signal_trader/adapters/signal_vk.py": {
+      "role": "index",
+      "sha256": "3a8fbbfc859a68ea6b2d7220c08d024108d96289f568832a4d0c43549396c5ad",
+      "size": 4087,
+      "normalized_sha256": "3a8fbbfc859a68ea6b2d7220c08d024108d96289f568832a4d0c43549396c5ad"
+    },
+    "src/bigqmt_signal_trader/adapters/state_vk.py": {
+      "role": "index",
+      "sha256": "36bab086e72bdd6d58b930e65c949527d951f372c0ca36a7a1a0f24b7beb69d9",
+      "size": 3118,
+      "normalized_sha256": "36bab086e72bdd6d58b930e65c949527d951f372c0ca36a7a1a0f24b7beb69d9"
+    },
+    "src/bigqmt_signal_trader/adapters/vk_common.py": {
+      "role": "index",
+      "sha256": "89b91d79de5f718b9902bb48fb30bbf091a272fc2db3239ad881db9c3a86cac0",
+      "size": 4571,
+      "normalized_sha256": "89b91d79de5f718b9902bb48fb30bbf091a272fc2db3239ad881db9c3a86cac0"
+    },
+    "src/bigqmt_signal_trader/app.py": {
+      "role": "index",
+      "sha256": "0441b86288bb6075b1b8eb14ad43778f627ba1445cffbe30a57a2c9e59e312bc",
+      "size": 3265,
+      "normalized_sha256": "0441b86288bb6075b1b8eb14ad43778f627ba1445cffbe30a57a2c9e59e312bc"
+    },
+    "src/bigqmt_signal_trader/client_config.py": {
+      "role": "index",
+      "sha256": "89e32c8150ff4343b1f2192cc2f6c5f2cd4779053da82573262dddd8cc84f588",
+      "size": 8232,
+      "normalized_sha256": "89e32c8150ff4343b1f2192cc2f6c5f2cd4779053da82573262dddd8cc84f588"
+    },
+    "src/bigqmt_signal_trader/code_utils.py": {
+      "role": "index",
+      "sha256": "1a95c6b0aa0f5220334283308593c103cb3b4a937f1183fff63cf044feb4db80",
+      "size": 5497,
+      "normalized_sha256": "1a95c6b0aa0f5220334283308593c103cb3b4a937f1183fff63cf044feb4db80"
+    },
+    "src/bigqmt_signal_trader/compat/__init__.py": {
+      "role": "index",
+      "sha256": "eb4c1beda31ee6a5a5c2ab1c556c6208b285f6b54580d9c897404cf0b150585c",
+      "size": 134,
+      "normalized_sha256": "eb4c1beda31ee6a5a5c2ab1c556c6208b285f6b54580d9c897404cf0b150585c"
+    },
+    "src/bigqmt_signal_trader/compat/market_data.py": {
+      "role": "index",
+      "sha256": "805d7aa2e3e1dfd84b4fadb2b81a84ad13687400f2237dc687472ac651c33807",
+      "size": 36638,
+      "normalized_sha256": "805d7aa2e3e1dfd84b4fadb2b81a84ad13687400f2237dc687472ac651c33807"
+    },
+    "src/bigqmt_signal_trader/compat/models.py": {
+      "role": "index",
+      "sha256": "3e5333fd072b8410cec843f4566bcb5c000fc06c300b9230dc1138acbaa694ae",
+      "size": 16501,
+      "normalized_sha256": "3e5333fd072b8410cec843f4566bcb5c000fc06c300b9230dc1138acbaa694ae"
+    },
+    "src/bigqmt_signal_trader/compat/xtdata.py": {
+      "role": "index",
+      "sha256": "30a1532b9909e8a717fdf8025db8c9e5b517d852c0a39539eb3e586791c5c6ff",
+      "size": 116503,
+      "normalized_sha256": "30a1532b9909e8a717fdf8025db8c9e5b517d852c0a39539eb3e586791c5c6ff"
+    },
+    "src/bigqmt_signal_trader/compat/xttrader.py": {
+      "role": "index",
+      "sha256": "025404d8719162cbdc782e310ad01ea31b6007be3ce4e28c325a0e744867e7b5",
+      "size": 132628,
+      "normalized_sha256": "025404d8719162cbdc782e310ad01ea31b6007be3ce4e28c325a0e744867e7b5"
+    },
+    "src/bigqmt_signal_trader/contracts.py": {
+      "role": "index",
+      "sha256": "5808259fb5ceb6a81852c766bf4b2111fd83e0aceb7fa618a78279bb30db1623",
+      "size": 2160,
+      "normalized_sha256": "5808259fb5ceb6a81852c766bf4b2111fd83e0aceb7fa618a78279bb30db1623"
+    },
+    "src/bigqmt_signal_trader/copydata_vk_bridge.py": {
+      "role": "index",
+      "sha256": "cf0fa33f831ed1c8a7b4d4f2fc1452cd147f60c44eaf055564e06fbca98fae1c",
+      "size": 1466,
+      "normalized_sha256": "cf0fa33f831ed1c8a7b4d4f2fc1452cd147f60c44eaf055564e06fbca98fae1c"
+    },
+    "src/bigqmt_signal_trader/download_jobs.py": {
+      "role": "index",
+      "sha256": "111760ee2cc73be58c235849eae1249fae29e0ead76781892fc628894a26f83d",
+      "size": 10302,
+      "normalized_sha256": "111760ee2cc73be58c235849eae1249fae29e0ead76781892fc628894a26f83d"
+    },
+    "src/bigqmt_signal_trader/exec_events.py": {
+      "role": "index",
+      "sha256": "86bede9701123caed2f18893d94adf62dd6863953966deef0c25070c0fa5ccf7",
+      "size": 39264,
+      "normalized_sha256": "86bede9701123caed2f18893d94adf62dd6863953966deef0c25070c0fa5ccf7"
+    },
+    "src/bigqmt_signal_trader/formula_server.py": {
+      "role": "index",
+      "sha256": "ee0ffb0d3fcfebc0703993cca2c9ec4753fc1e1abe5303ffbbfe33f3358647b5",
+      "size": 29515,
+      "normalized_sha256": "ee0ffb0d3fcfebc0703993cca2c9ec4753fc1e1abe5303ffbbfe33f3358647b5"
+    },
+    "src/bigqmt_signal_trader/full_tick_cache.py": {
+      "role": "index",
+      "sha256": "d4d45c241b056a4ac96a3b58713f8227a37a10fdf915e91effe705b65b5290b5",
+      "size": 7792,
+      "normalized_sha256": "d4d45c241b056a4ac96a3b58713f8227a37a10fdf915e91effe705b65b5290b5"
+    },
+    "src/bigqmt_signal_trader/init_config.py": {
+      "role": "index",
+      "sha256": "fef054d5d113621c7810065248f7a745a8da5bb8ab11eb91fde41e3d5d53af43",
+      "size": 18838,
+      "normalized_sha256": "fef054d5d113621c7810065248f7a745a8da5bb8ab11eb91fde41e3d5d53af43"
+    },
+    "src/bigqmt_signal_trader/local_cache.py": {
+      "role": "index",
+      "sha256": "1f74b4cee1848e163a8c5a1e77bab4082c487165455802e09f5c4d2791335397",
+      "size": 12738,
+      "normalized_sha256": "1f74b4cee1848e163a8c5a1e77bab4082c487165455802e09f5c4d2791335397"
+    },
+    "src/bigqmt_signal_trader/local_env.py": {
+      "role": "index",
+      "sha256": "6397cc9f152485637782afe6633034bd31e7de5c44594312ce10ded19c33f803",
+      "size": 1243,
+      "normalized_sha256": "6397cc9f152485637782afe6633034bd31e7de5c44594312ce10ded19c33f803"
+    },
+    "src/bigqmt_signal_trader/logging_setup.py": {
+      "role": "index",
+      "sha256": "abd4c6afbe63814e05d3837712f87c0aef386dd3fbd7a06f19842b6dd9bba042",
+      "size": 8118,
+      "normalized_sha256": "abd4c6afbe63814e05d3837712f87c0aef386dd3fbd7a06f19842b6dd9bba042"
+    },
+    "src/bigqmt_signal_trader/models.py": {
+      "role": "index",
+      "sha256": "f9c8509a6a7ed352b704d0dc55d405a07139d9ace9ee400af768a51a4afa3c4f",
+      "size": 17842,
+      "normalized_sha256": "f9c8509a6a7ed352b704d0dc55d405a07139d9ace9ee400af768a51a4afa3c4f"
+    },
+    "src/bigqmt_signal_trader/multi_account.py": {
+      "role": "index",
+      "sha256": "85ce57fdc77f7aaab6e28038bc33e8a1f39fcb9ec0cbab8ef3b3f6f78ecdec42",
+      "size": 13667,
+      "normalized_sha256": "85ce57fdc77f7aaab6e28038bc33e8a1f39fcb9ec0cbab8ef3b3f6f78ecdec42"
+    },
+    "src/bigqmt_signal_trader/option_analytics.py": {
+      "role": "index",
+      "sha256": "27bf73a77566524901cc45a313d29f8780c1414c1c3330ae29a2196a28702ef1",
+      "size": 9646,
+      "normalized_sha256": "27bf73a77566524901cc45a313d29f8780c1414c1c3330ae29a2196a28702ef1"
+    },
+    "src/bigqmt_signal_trader/option_analytics_client.py": {
+      "role": "index",
+      "sha256": "6582b2c5ea0a81357c091841e0cd9917b75f32fbc3f7fc3ef0cb022f5d39618c",
+      "size": 23644,
+      "normalized_sha256": "6582b2c5ea0a81357c091841e0cd9917b75f32fbc3f7fc3ef0cb022f5d39618c"
+    },
+    "src/bigqmt_signal_trader/option_order_type.py": {
+      "role": "index",
+      "sha256": "54684ef2ce4c3021d1f0d31b24af9814d6fc92fd5be1a5bd50b02317a845ea7b",
+      "size": 1063,
+      "normalized_sha256": "54684ef2ce4c3021d1f0d31b24af9814d6fc92fd5be1a5bd50b02317a845ea7b"
+    },
+    "src/bigqmt_signal_trader/order_id.py": {
+      "role": "index",
+      "sha256": "b790ac91f6ec83e51e45fa3e73098462ef59d33f0435fde74314c2b7e789e1a6",
+      "size": 4187,
+      "normalized_sha256": "b790ac91f6ec83e51e45fa3e73098462ef59d33f0435fde74314c2b7e789e1a6"
+    },
+    "src/bigqmt_signal_trader/order_identity_journal.py": {
+      "role": "index",
+      "sha256": "0372468b5d26b17689acee86795734a30f1f5a6d95d8fec8174983ea532bdb13",
+      "size": 9757,
+      "normalized_sha256": "0372468b5d26b17689acee86795734a30f1f5a6d95d8fec8174983ea532bdb13"
+    },
+    "src/bigqmt_signal_trader/order_remarks.py": {
+      "role": "index",
+      "sha256": "78026c7b11d85089ccfc48cc6bf2f849a35156a9f3706653a774ca1e377c054f",
+      "size": 7969,
+      "normalized_sha256": "78026c7b11d85089ccfc48cc6bf2f849a35156a9f3706653a774ca1e377c054f"
+    },
+    "src/bigqmt_signal_trader/order_watch.py": {
+      "role": "index",
+      "sha256": "4cf00804291d35d06c63abccc59dd8a3d63839dbbf4e5f669d847243e131dd5f",
+      "size": 5419,
+      "normalized_sha256": "4cf00804291d35d06c63abccc59dd8a3d63839dbbf4e5f669d847243e131dd5f"
+    },
+    "src/bigqmt_signal_trader/pipe_vk_bridge.py": {
+      "role": "index",
+      "sha256": "ab94700a4ef81b2ee62c98e8084ffdaa03c857706605827de5ecb6931176e8da",
+      "size": 1377,
+      "normalized_sha256": "ab94700a4ef81b2ee62c98e8084ffdaa03c857706605827de5ecb6931176e8da"
+    },
+    "src/bigqmt_signal_trader/price_engine.py": {
+      "role": "index",
+      "sha256": "059466836471ba8e029d1ae75d075f3b2890ead5fdaffc61001addaa98cc0e9c",
+      "size": 2364,
+      "normalized_sha256": "059466836471ba8e029d1ae75d075f3b2890ead5fdaffc61001addaa98cc0e9c"
+    },
+    "src/bigqmt_signal_trader/qmt_launcher.py": {
+      "role": "index",
+      "sha256": "ca5015342c58c5df196322a83ef99efef76732cbf3314bd1ac19ed9281523d40",
+      "size": 29490,
+      "normalized_sha256": "ca5015342c58c5df196322a83ef99efef76732cbf3314bd1ac19ed9281523d40"
+    },
+    "src/bigqmt_signal_trader/quote_push_channel.py": {
+      "role": "index",
+      "sha256": "f5393f676ef7ae1a20cf2519260841c8fd81270ffbac05c29cc729422c53f527",
+      "size": 6624,
+      "normalized_sha256": "f5393f676ef7ae1a20cf2519260841c8fd81270ffbac05c29cc729422c53f527"
+    },
+    "src/bigqmt_signal_trader/quote_subscription_manager.py": {
+      "role": "index",
+      "sha256": "415aa3c870223d161fcdc1f84847c7f274555770f995231c8830f111d8108b17",
+      "size": 19004,
+      "normalized_sha256": "415aa3c870223d161fcdc1f84847c7f274555770f995231c8830f111d8108b17"
+    },
+    "src/bigqmt_signal_trader/quote_utils.py": {
+      "role": "index",
+      "sha256": "9eb310cbab2442a4ff6a158004f644ea300bc492a60a21ab5d28e5b21d11c678",
+      "size": 3132,
+      "normalized_sha256": "9eb310cbab2442a4ff6a158004f644ea300bc492a60a21ab5d28e5b21d11c678"
+    },
+    "src/bigqmt_signal_trader/risk_guard.py": {
+      "role": "index",
+      "sha256": "b42112730e705dd8b82693110461657155e2b1b46388d773337caf33da2e7613",
+      "size": 1896,
+      "normalized_sha256": "b42112730e705dd8b82693110461657155e2b1b46388d773337caf33da2e7613"
+    },
+    "src/bigqmt_signal_trader/rpc_codec.py": {
+      "role": "index",
+      "sha256": "9305d2bedf7d14cb9fe40d520c4d6321723886089b12c5ea7717dccf430edd9f",
+      "size": 6397,
+      "normalized_sha256": "9305d2bedf7d14cb9fe40d520c4d6321723886089b12c5ea7717dccf430edd9f"
+    },
+    "src/bigqmt_signal_trader/rpc_methods.py": {
+      "role": "index",
+      "sha256": "3a77e5ba8c53344395d07e6a63b5cabaf6645e278793a49ea088dbb19bbc26bf",
+      "size": 17699,
+      "normalized_sha256": "3a77e5ba8c53344395d07e6a63b5cabaf6645e278793a49ea088dbb19bbc26bf"
+    },
+    "src/bigqmt_signal_trader/rpc_service.py": {
+      "role": "index",
+      "sha256": "1983e205120c94ec63ceb4f45beda15603f60bc8887155f811606f5a1e5af1a5",
+      "size": 52800,
+      "normalized_sha256": "1983e205120c94ec63ceb4f45beda15603f60bc8887155f811606f5a1e5af1a5"
+    },
+    "src/bigqmt_signal_trader/runner.py": {
+      "role": "index",
+      "sha256": "9be64c9f0de1d51ab00253df65b474b9349c676174fa605bdc5f51178b21acc0",
+      "size": 1593,
+      "normalized_sha256": "9be64c9f0de1d51ab00253df65b474b9349c676174fa605bdc5f51178b21acc0"
+    },
+    "src/bigqmt_signal_trader/runtime_bigqmt.py": {
+      "role": "index",
+      "sha256": "01cb20474a3cbc19be8a13ef0c75b26d86cac1b2d6c70c27c60217148836423e",
+      "size": 374,
+      "normalized_sha256": "01cb20474a3cbc19be8a13ef0c75b26d86cac1b2d6c70c27c60217148836423e"
+    },
+    "src/bigqmt_signal_trader/secondary_exec_poll.py": {
+      "role": "index",
+      "sha256": "e9713a70932b410dec850cf7c720fc40a6dce611d3d99774600b2831fc9fc474",
+      "size": 8517,
+      "normalized_sha256": "e9713a70932b410dec850cf7c720fc40a6dce611d3d99774600b2831fc9fc474"
+    },
+    "src/bigqmt_signal_trader/serial_bridge_features.py": {
+      "role": "index",
+      "sha256": "6f9b260ccb3be66c29841b77ec04d86995bccb5857b4acfe0d3f019e085b5e58",
+      "size": 13216,
+      "normalized_sha256": "6f9b260ccb3be66c29841b77ec04d86995bccb5857b4acfe0d3f019e085b5e58"
+    },
+    "src/bigqmt_signal_trader/serial_vk_bridge.py": {
+      "role": "index",
+      "sha256": "d188005e6616a110479afd95b33e846ccf30579ad59ab0e221e7b54503dc6a90",
+      "size": 24778,
+      "normalized_sha256": "d188005e6616a110479afd95b33e846ccf30579ad59ab0e221e7b54503dc6a90"
+    },
+    "src/bigqmt_signal_trader/strategy_warmup.py": {
+      "role": "index",
+      "sha256": "588ee30581fbf9f10d3957d61feefe791f7c7d0c3d1c7c33e92dd561a107e995",
+      "size": 3720,
+      "normalized_sha256": "588ee30581fbf9f10d3957d61feefe791f7c7d0c3d1c7c33e92dd561a107e995"
+    },
+    "src/bigqmt_signal_trader/sync.py": {
+      "role": "index",
+      "sha256": "00d30256c77f485fa618396f11512719577a753268bff7aa3b7cece0d2d0ba7f",
+      "size": 4979,
+      "normalized_sha256": "00d30256c77f485fa618396f11512719577a753268bff7aa3b7cece0d2d0ba7f"
+    },
+    "src/bigqmt_signal_trader/transports/__init__.py": {
+      "role": "index",
+      "sha256": "7788270c55fd016a5b83460320c13c9f152c0b8b48431b67923fb7e0f125a552",
+      "size": 763,
+      "normalized_sha256": "7788270c55fd016a5b83460320c13c9f152c0b8b48431b67923fb7e0f125a552"
+    },
+    "src/bigqmt_signal_trader/transports/_ipc_common.py": {
+      "role": "index",
+      "sha256": "e9946aa958213c8c8407921978b997c821b42b4d9e7808c13f6ec6f3a151cd3c",
+      "size": 2212,
+      "normalized_sha256": "e9946aa958213c8c8407921978b997c821b42b4d9e7808c13f6ec6f3a151cd3c"
+    },
+    "src/bigqmt_signal_trader/transports/_win_copydata.py": {
+      "role": "index",
+      "sha256": "38345974978f0c611f01485640a6b25702dbea863be21448702852ebc75f0e6b",
+      "size": 19511,
+      "normalized_sha256": "38345974978f0c611f01485640a6b25702dbea863be21448702852ebc75f0e6b"
+    },
+    "src/bigqmt_signal_trader/transports/_win_pipe.py": {
+      "role": "index",
+      "sha256": "ad1188c304eed85da27556f060c52bdd5553500f861738d060345c15f9576488",
+      "size": 6415,
+      "normalized_sha256": "ad1188c304eed85da27556f060c52bdd5553500f861738d060345c15f9576488"
+    },
+    "src/bigqmt_signal_trader/transports/_win_shm.py": {
+      "role": "index",
+      "sha256": "cab02282c5503c3faf3e64cd6570bb0df47e5679d2d4149e124b6449dc327860",
+      "size": 5125,
+      "normalized_sha256": "cab02282c5503c3faf3e64cd6570bb0df47e5679d2d4149e124b6449dc327860"
+    },
+    "src/bigqmt_signal_trader/transports/base.py": {
+      "role": "index",
+      "sha256": "c38c1043416b44e3fefd601cec1eb89a19631d61d99b2fdc8a1acdb9bca4b42d",
+      "size": 6149,
+      "normalized_sha256": "c38c1043416b44e3fefd601cec1eb89a19631d61d99b2fdc8a1acdb9bca4b42d"
+    },
+    "src/bigqmt_signal_trader/transports/copydata_transport.py": {
+      "role": "index",
+      "sha256": "48da91d1e63139d04bb6af9f203c35a10db7f354fa3311a6d2a6b133bc444146",
+      "size": 1777,
+      "normalized_sha256": "48da91d1e63139d04bb6af9f203c35a10db7f354fa3311a6d2a6b133bc444146"
+    },
+    "src/bigqmt_signal_trader/transports/factory.py": {
+      "role": "index",
+      "sha256": "ecf455ffb513cd6f56288ff1c0329c03e9e86907cc9798109e8308565e43d6a2",
+      "size": 4871,
+      "normalized_sha256": "ecf455ffb513cd6f56288ff1c0329c03e9e86907cc9798109e8308565e43d6a2"
+    },
+    "src/bigqmt_signal_trader/transports/pipe_transport.py": {
+      "role": "index",
+      "sha256": "d7e185380510be7b6dc4db05ec1113f1247b9598aead3acaebc59f7434628461",
+      "size": 1062,
+      "normalized_sha256": "d7e185380510be7b6dc4db05ec1113f1247b9598aead3acaebc59f7434628461"
+    },
+    "src/bigqmt_signal_trader/transports/serial_transport.py": {
+      "role": "index",
+      "sha256": "21ee0d434207ba7efb42474a9f0e28c88eaf0ce1c7d38d156e409de18b487469",
+      "size": 12266,
+      "normalized_sha256": "21ee0d434207ba7efb42474a9f0e28c88eaf0ce1c7d38d156e409de18b487469"
+    },
+    "src/bigqmt_signal_trader/transports/shm_transport.py": {
+      "role": "index",
+      "sha256": "4155f30e171d59f4e07e290d4c6622b0a399520a1effbd92adf52cc00179088b",
+      "size": 13165,
+      "normalized_sha256": "4155f30e171d59f4e07e290d4c6622b0a399520a1effbd92adf52cc00179088b"
+    },
+    "src/bigqmt_signal_trader/transports/vk_transport.py": {
+      "role": "index",
+      "sha256": "2175c059d2c8ddeb8d6f26d738dfd6272eda870b20b56985a1105f6346356189",
+      "size": 27428,
+      "normalized_sha256": "2175c059d2c8ddeb8d6f26d738dfd6272eda870b20b56985a1105f6346356189"
+    },
+    "src/bigqmt_signal_trader/version.py": {
+      "role": "index",
+      "sha256": "fbddfb877fbffbc9e615d0cabce0c1319a8c2df97d99e6b5b20c063d9a7eda6d",
+      "size": 1478,
+      "normalized_sha256": "fbddfb877fbffbc9e615d0cabce0c1319a8c2df97d99e6b5b20c063d9a7eda6d"
+    },
+    "src/bigqmt_signal_trader/vk_rpc.py": {
+      "role": "index",
+      "sha256": "7ebc78f43a762ca915bdfb30c6fae7272387a37d653218fefaf1fb9b9a745587",
+      "size": 152607,
+      "normalized_sha256": "7ebc78f43a762ca915bdfb30c6fae7272387a37d653218fefaf1fb9b9a745587"
+    },
+    "src/bigqmt_signal_trader/vk_safe_value.py": {
+      "role": "index",
+      "sha256": "a76978ef3eff20343b1d167fdaf2f055c7666d8516270609542aa34af1eb4daf",
+      "size": 2397,
+      "normalized_sha256": "a76978ef3eff20343b1d167fdaf2f055c7666d8516270609542aa34af1eb4daf"
+    },
+    "src/bigqmt_signal_trader/whole_quote_session.py": {
+      "role": "index",
+      "sha256": "59a3641112749927eb373f467880720eab0eb9b0582a213e54f72a2207c975c1",
+      "size": 13044,
+      "normalized_sha256": "59a3641112749927eb373f467880720eab0eb9b0582a213e54f72a2207c975c1"
+    },
+    "src/bigqmt_signal_trader/xtquant_compat.py": {
+      "role": "index",
+      "sha256": "df8de463d3fa19f06b5c08dce1c61c9062e5941fca4c17c6a55114b6a800f69b",
+      "size": 27164,
+      "normalized_sha256": "df8de463d3fa19f06b5c08dce1c61c9062e5941fca4c17c6a55114b6a800f69b"
+    },
+    "src/bigqmt_signal_trader_client_config.example.py": {
+      "role": "index",
+      "sha256": "716006562c3d012f8704a42bcb083809aaeeb7e83860fa272692a17fed0b38f3",
+      "size": 3574,
+      "normalized_sha256": "716006562c3d012f8704a42bcb083809aaeeb7e83860fa272692a17fed0b38f3"
+    },
+    "src/bigqmt_signal_trader_diagnostic.py": {
+      "role": "index",
+      "sha256": "59630e2ac471354c6258f484c715525bc4cada8b18eb9c8460a3b3b12ab37082",
+      "size": 4042,
+      "normalized_sha256": "59630e2ac471354c6258f484c715525bc4cada8b18eb9c8460a3b3b12ab37082"
+    },
+    "src/bigqmt_signal_trader_dryrun.py": {
+      "role": "index",
+      "sha256": "b4f184457ff4ae75d62a4b8fc1de0dccf543a04a1ea3abc1c68478f5cc50027c",
+      "size": 666,
+      "normalized_sha256": "b4f184457ff4ae75d62a4b8fc1de0dccf543a04a1ea3abc1c68478f5cc50027c"
+    },
+    "src/bigqmt_signal_trader_qmt_config.example.py": {
+      "role": "index",
+      "sha256": "aa26b73de8ad67cd4714d3612ec043292330ca16ea3e4efe94991957b7a759ac",
+      "size": 6086,
+      "normalized_sha256": "aa26b73de8ad67cd4714d3612ec043292330ca16ea3e4efe94991957b7a759ac"
+    },
+    "src/bigqmt_signal_trader_strategy.py": {
+      "role": "index",
+      "sha256": "05094e3f920e85603ae50d3d305abb3603d3d2455f48c34e542709644d994f39",
+      "size": 87778,
+      "normalized_sha256": "05094e3f920e85603ae50d3d305abb3603d3d2455f48c34e542709644d994f39"
+    },
+    "src/bigqmt_signal_trader_vk_dryrun.py": {
+      "role": "index",
+      "sha256": "67ae71e0fd98db6b0f2afd65bb6569539d127cb342aaba4e9d96e89781f86876",
+      "size": 1883,
+      "normalized_sha256": "67ae71e0fd98db6b0f2afd65bb6569539d127cb342aaba4e9d96e89781f86876"
+    },
+    "src/bigqmt_signal_trader_vk_rpc_runtime.py": {
+      "role": "index",
+      "sha256": "a4ef27f43aa637e78eaf511edc61740f9392d9cad851b4d2ff994b091622f83b",
+      "size": 21480,
+      "normalized_sha256": "a4ef27f43aa637e78eaf511edc61740f9392d9cad851b4d2ff994b091622f83b"
+    },
+    "src/xtquant/__init__.py": {
+      "role": "index",
+      "sha256": "02d8b58cb9b78b6c95e90aaad1bd268e3d0c5705cedf7f81ce6115ff207f0d9b",
+      "size": 1425,
+      "normalized_sha256": "02d8b58cb9b78b6c95e90aaad1bd268e3d0c5705cedf7f81ce6115ff207f0d9b"
+    },
+    "src/xtquant/xtconstant.py": {
+      "role": "index",
+      "sha256": "c34ad0c755bfec6e98f299df21254d44c5d8bef61774c7f0d952dafae98aa863",
+      "size": 32884,
+      "normalized_sha256": "c34ad0c755bfec6e98f299df21254d44c5d8bef61774c7f0d952dafae98aa863"
+    },
+    "src/xtquant/xtdata.py": {
+      "role": "index",
+      "sha256": "72a8a5b0c21687bb71528d81e311ec950fb035bfe560d17c6d3d3eb1ab0d1a7e",
+      "size": 8029,
+      "normalized_sha256": "72a8a5b0c21687bb71528d81e311ec950fb035bfe560d17c6d3d3eb1ab0d1a7e"
+    },
+    "src/xtquant/xttrader.py": {
+      "role": "index",
+      "sha256": "fd9ce2755880261e1a116ce822680d983fbc28f2d67145c147bd9ec14546e6b3",
+      "size": 190,
+      "normalized_sha256": "fd9ce2755880261e1a116ce822680d983fbc28f2d67145c147bd9ec14546e6b3"
+    },
+    "src/xtquant/xttype.py": {
+      "role": "index",
+      "sha256": "91912aa9e22dcb8fdcc40bdf971401d76ceb513ab481941540715aaf2ef676d0",
+      "size": 16101,
+      "normalized_sha256": "91912aa9e22dcb8fdcc40bdf971401d76ceb513ab481941540715aaf2ef676d0"
+    },
+    "start_bridge.ps1": {
+      "role": "index",
+      "sha256": "73161dca07f342cabf9fef73f1470e9f39b8e2394f158cc8138f48b96d817dc3",
+      "size": 32307,
+      "normalized_sha256": "6e758973d73df1436457fdab9e2d140ed440542ce444235ccdd26168309e8b8b"
+    },
+    "test_all_apis.py": {
+      "role": "observe",
+      "sha256": "947cd74a77b24e94a9bcb095da60e3955310cfdc92008a5af6cc10c058822626",
+      "size": 13159,
+      "normalized_sha256": "947cd74a77b24e94a9bcb095da60e3955310cfdc92008a5af6cc10c058822626"
+    },
+    "tests/bigqmt_backtest/test_engine.py": {
+      "role": "observe",
+      "sha256": "1d9a3da521eb7046e920de719ad39a5d65745825427b782cd9bf62052949eb48",
+      "size": 10514,
+      "normalized_sha256": "1d9a3da521eb7046e920de719ad39a5d65745825427b782cd9bf62052949eb48"
+    },
+    "tests/bigqmt_backtest/test_qmt_runtime.py": {
+      "role": "observe",
+      "sha256": "d3050644867091406549666ff234248bd1a857bea13bbc318d1b09d7f55d3d80",
+      "size": 5827,
+      "normalized_sha256": "d3050644867091406549666ff234248bd1a857bea13bbc318d1b09d7f55d3d80"
+    },
+    "tests/bigqmt_signal_trader/test_account_cache_fallback.py": {
+      "role": "observe",
+      "sha256": "5dfe0faa6d5bd5676f95ccaab2a6b9ed9c7583d5a2a1f29e2a101197b8570fdc",
+      "size": 6174,
+      "normalized_sha256": "5dfe0faa6d5bd5676f95ccaab2a6b9ed9c7583d5a2a1f29e2a101197b8570fdc"
+    },
+    "tests/bigqmt_signal_trader/test_account_status_mapping.py": {
+      "role": "observe",
+      "sha256": "d0710ff4540652ca0b70999c76b238fdfb518e88c16774e12e3a0ef7dcbea7d3",
+      "size": 2747,
+      "normalized_sha256": "d0710ff4540652ca0b70999c76b238fdfb518e88c16774e12e3a0ef7dcbea7d3"
+    },
+    "tests/bigqmt_signal_trader/test_account_status_type.py": {
+      "role": "observe",
+      "sha256": "156cb255677a6c54014b87db72cc4c6b5dd48919a24dda4ca34c5a4b24e31c59",
+      "size": 6748,
+      "normalized_sha256": "156cb255677a6c54014b87db72cc4c6b5dd48919a24dda4ca34c5a4b24e31c59"
+    },
+    "tests/bigqmt_signal_trader/test_account_type_map.py": {
+      "role": "observe",
+      "sha256": "aaa178a69857f06da3120bcf9cb2994f6593f8c3d25fe68875d1a012b2c98430",
+      "size": 15745,
+      "normalized_sha256": "aaa178a69857f06da3120bcf9cb2994f6593f8c3d25fe68875d1a012b2c98430"
+    },
+    "tests/bigqmt_signal_trader/test_account_type_resolution.py": {
+      "role": "observe",
+      "sha256": "8297e2cc2ec118e10f0e9424316afc95f2cd8c6d8f866fb0358582c0ab26a6e2",
+      "size": 6596,
+      "normalized_sha256": "8297e2cc2ec118e10f0e9424316afc95f2cd8c6d8f866fb0358582c0ab26a6e2"
+    },
+    "tests/bigqmt_signal_trader/test_adjust_vk_reuse.py": {
+      "role": "observe",
+      "sha256": "f10a997996204a5805f0348ad884e9ba0f8aec049d87c15882124e9a10c853a4",
+      "size": 4712,
+      "normalized_sha256": "f10a997996204a5805f0348ad884e9ba0f8aec049d87c15882124e9a10c853a4"
+    },
+    "tests/bigqmt_signal_trader/test_app.py": {
+      "role": "observe",
+      "sha256": "c4536cc9edd21ecda0094f7adc9f95678d1d72cbf37c8da519cc4f7f81ee2642",
+      "size": 5085,
+      "normalized_sha256": "c4536cc9edd21ecda0094f7adc9f95678d1d72cbf37c8da519cc4f7f81ee2642"
+    },
+    "tests/bigqmt_signal_trader/test_asset_frozen_cash.py": {
+      "role": "observe",
+      "sha256": "f66282075dbf56851fcbcdf017e9870fc9408d32185cff18ae50c55e0125c44a",
+      "size": 8305,
+      "normalized_sha256": "f66282075dbf56851fcbcdf017e9870fc9408d32185cff18ae50c55e0125c44a"
+    },
+    "tests/bigqmt_signal_trader/test_async_batch_swallows_orders.py": {
+      "role": "observe",
+      "sha256": "1c7486aa97cd7457469f91d1a6c9bb4b06514e892491328c9ba9426593e043ee",
+      "size": 14129,
+      "normalized_sha256": "1c7486aa97cd7457469f91d1a6c9bb4b06514e892491328c9ba9426593e043ee"
+    },
+    "tests/bigqmt_signal_trader/test_async_callback_order.py": {
+      "role": "observe",
+      "sha256": "fec9ef9d89843cd0718362f6fa7678a4aefab206144a86ed7584983983b6f04b",
+      "size": 12064,
+      "normalized_sha256": "fec9ef9d89843cd0718362f6fa7678a4aefab206144a86ed7584983983b6f04b"
+    },
+    "tests/bigqmt_signal_trader/test_async_cancel_batch.py": {
+      "role": "observe",
+      "sha256": "9a35fcadcecf1e872261ad6be0c09a4ce43a3a71e02d226c9418957238371bdd",
+      "size": 8707,
+      "normalized_sha256": "9a35fcadcecf1e872261ad6be0c09a4ce43a3a71e02d226c9418957238371bdd"
+    },
+    "tests/bigqmt_signal_trader/test_async_exit_drain.py": {
+      "role": "observe",
+      "sha256": "3031eb2deb2c4847f53fef3fa13b8261551dbc8db8642bd4c4bdec0b168f62e5",
+      "size": 4318,
+      "normalized_sha256": "3031eb2deb2c4847f53fef3fa13b8261551dbc8db8642bd4c4bdec0b168f62e5"
+    },
+    "tests/bigqmt_signal_trader/test_async_order_batch.py": {
+      "role": "observe",
+      "sha256": "e3238bf1c66021a16f3dd4fd51bfd44fdc49a50d0383cf2c0507b7861d03be6e",
+      "size": 12983,
+      "normalized_sha256": "e3238bf1c66021a16f3dd4fd51bfd44fdc49a50d0383cf2c0507b7861d03be6e"
+    },
+    "tests/bigqmt_signal_trader/test_async_refusal_and_credit_optype.py": {
+      "role": "observe",
+      "sha256": "0081807c10934a7613511af75a916f5d2458477a9ccc92c434300ad92504921a",
+      "size": 22547,
+      "normalized_sha256": "0081807c10934a7613511af75a916f5d2458477a9ccc92c434300ad92504921a"
+    },
+    "tests/bigqmt_signal_trader/test_background_threads_forwarding.py": {
+      "role": "observe",
+      "sha256": "235622ad0ee31b3efb415d174de970d481421e1495ad46b5d57d05bc8881aa38",
+      "size": 3089,
+      "normalized_sha256": "235622ad0ee31b3efb415d174de970d481421e1495ad46b5d57d05bc8881aa38"
+    },
+    "tests/bigqmt_signal_trader/test_batch_unsubscribe.py": {
+      "role": "observe",
+      "sha256": "dfea39f5e7dabbd613cffd39a8dabba7c725437bc40affad3d6024329dd16108",
+      "size": 11669,
+      "normalized_sha256": "dfea39f5e7dabbd613cffd39a8dabba7c725437bc40affad3d6024329dd16108"
+    },
+    "tests/bigqmt_signal_trader/test_bidirectional_positions.py": {
+      "role": "observe",
+      "sha256": "075ee2827f1c318bd4cdf8e9ce3b997a551c536741ae3e3b1cc0ca75fb283e9f",
+      "size": 2237,
+      "normalized_sha256": "075ee2827f1c318bd4cdf8e9ce3b997a551c536741ae3e3b1cc0ca75fb283e9f"
+    },
+    "tests/bigqmt_signal_trader/test_bigqmt_adapters.py": {
+      "role": "observe",
+      "sha256": "868d01adf46b17d7c0883d875bc3cdd593acbaed62cff4fa718051a9cb46a30e",
+      "size": 30125,
+      "normalized_sha256": "868d01adf46b17d7c0883d875bc3cdd593acbaed62cff4fa718051a9cb46a30e"
+    },
+    "tests/bigqmt_signal_trader/test_bigqmt_market_raw_bridge.py": {
+      "role": "observe",
+      "sha256": "9881d4777157ff68ee8f6799bd02d90a4dc10a66a8005e15315f0bd25c888779",
+      "size": 37086,
+      "normalized_sha256": "9881d4777157ff68ee8f6799bd02d90a4dc10a66a8005e15315f0bd25c888779"
+    },
+    "tests/bigqmt_signal_trader/test_burst_order_overload.py": {
+      "role": "observe",
+      "sha256": "abe5484eb3bac6d389d8940e756b3f192e7cf69c4486103f3ed21709a26cf29f",
+      "size": 22953,
+      "normalized_sha256": "abe5484eb3bac6d389d8940e756b3f192e7cf69c4486103f3ed21709a26cf29f"
+    },
+    "tests/bigqmt_signal_trader/test_callback_direction_futures.py": {
+      "role": "observe",
+      "sha256": "2d3b7a8635b738e69b450adefd038486d0eb51c4985ca09946de27dbb6452db1",
+      "size": 4683,
+      "normalized_sha256": "2d3b7a8635b738e69b450adefd038486d0eb51c4985ca09946de27dbb6452db1"
+    },
+    "tests/bigqmt_signal_trader/test_cancel_error_push.py": {
+      "role": "observe",
+      "sha256": "c838b54602bd8be17ea123a619c3fc50d66f072e612804d7f436e947963252ea",
+      "size": 5352,
+      "normalized_sha256": "c838b54602bd8be17ea123a619c3fc50d66f072e612804d7f436e947963252ea"
+    },
+    "tests/bigqmt_signal_trader/test_cancel_truthy_verify.py": {
+      "role": "observe",
+      "sha256": "2ffafea2d5c8a50a46b6ede55e1f85743ea8a95978050b04ac1a13223571fd83",
+      "size": 8172,
+      "normalized_sha256": "2ffafea2d5c8a50a46b6ede55e1f85743ea8a95978050b04ac1a13223571fd83"
+    },
+    "tests/bigqmt_signal_trader/test_cash_repay_without_action.py": {
+      "role": "observe",
+      "sha256": "d082f2a70571966a4b4f67d005b9798327d67d942427cf453c83e273361c5189",
+      "size": 10556,
+      "normalized_sha256": "d082f2a70571966a4b4f67d005b9798327d67d942427cf453c83e273361c5189"
+    },
+    "tests/bigqmt_signal_trader/test_client_config_precedence.py": {
+      "role": "observe",
+      "sha256": "9a1fc5b76073594c5ad1a7f81c7f33d69c5fbc6826d69c4752fc90338ad33e2a",
+      "size": 9848,
+      "normalized_sha256": "9a1fc5b76073594c5ad1a7f81c7f33d69c5fbc6826d69c4752fc90338ad33e2a"
+    },
+    "tests/bigqmt_signal_trader/test_code_utils.py": {
+      "role": "observe",
+      "sha256": "9697f10a01f922db38c7d51a76dda48b85cb255083e590e7ebc32c617c14ff5a",
+      "size": 4388,
+      "normalized_sha256": "9697f10a01f922db38c7d51a76dda48b85cb255083e590e7ebc32c617c14ff5a"
+    },
+    "tests/bigqmt_signal_trader/test_compat_method_coverage.py": {
+      "role": "observe",
+      "sha256": "eacb72a9af6ece44d10038a75aceef60faa72d78f257de20cc038b9ac82c4cee",
+      "size": 21478,
+      "normalized_sha256": "eacb72a9af6ece44d10038a75aceef60faa72d78f257de20cc038b9ac82c4cee"
+    },
+    "tests/bigqmt_signal_trader/test_connect_fail_teardown.py": {
+      "role": "observe",
+      "sha256": "16a1c6a16042c96df5fddb7bf10e2681c46566d524e905e041c198e78e40d292",
+      "size": 2023,
+      "normalized_sha256": "16a1c6a16042c96df5fddb7bf10e2681c46566d524e905e041c198e78e40d292"
+    },
+    "tests/bigqmt_signal_trader/test_context_warmup.py": {
+      "role": "observe",
+      "sha256": "5f26b9a811b4a8cef1f3e566d7feb4ed68ad37d09f7debe462afb20c42646dec",
+      "size": 9513,
+      "normalized_sha256": "5f26b9a811b4a8cef1f3e566d7feb4ed68ad37d09f7debe462afb20c42646dec"
+    },
+    "tests/bigqmt_signal_trader/test_contracts_py36_fallback.py": {
+      "role": "observe",
+      "sha256": "8131f55f7c9d6cbbf7aff572da4439de91f8ef617d61f7ad93434b90dbc1c9bb",
+      "size": 2106,
+      "normalized_sha256": "8131f55f7c9d6cbbf7aff572da4439de91f8ef617d61f7ad93434b90dbc1c9bb"
+    },
+    "tests/bigqmt_signal_trader/test_convertible_bond_ops.py": {
+      "role": "observe",
+      "sha256": "1bc47c52b26e5ef661d67a9935d01b07476d1bd456005703aa134498e66fb347",
+      "size": 8383,
+      "normalized_sha256": "1bc47c52b26e5ef661d67a9935d01b07476d1bd456005703aa134498e66fb347"
+    },
+    "tests/bigqmt_signal_trader/test_copydata_bridge.py": {
+      "role": "observe",
+      "sha256": "1019cc4a8cd439aabdc605ae3d995f2d546801fb433cc8e81702d8183dcef142",
+      "size": 11515,
+      "normalized_sha256": "1019cc4a8cd439aabdc605ae3d995f2d546801fb433cc8e81702d8183dcef142"
+    },
+    "tests/bigqmt_signal_trader/test_corrupt_source_message.py": {
+      "role": "observe",
+      "sha256": "383d8e302b3867543ba3e6768bf69ef70910af40a1798c7403de872ec453a3fd",
+      "size": 4969,
+      "normalized_sha256": "383d8e302b3867543ba3e6768bf69ef70910af40a1798c7403de872ec453a3fd"
+    },
+    "tests/bigqmt_signal_trader/test_credit_order_types.py": {
+      "role": "observe",
+      "sha256": "5e67524bc7b9bbc4da0fbfe46212232e098c85316a5d9edb0292c9d85ef9956e",
+      "size": 11195,
+      "normalized_sha256": "5e67524bc7b9bbc4da0fbfe46212232e098c85316a5d9edb0292c9d85ef9956e"
+    },
+    "tests/bigqmt_signal_trader/test_default_strategy_name.py": {
+      "role": "observe",
+      "sha256": "bc424b68f31485e18f4d3a01978f9e6edf1bb6c4fe1c9d0e74a2462c2c47dcdd",
+      "size": 6022,
+      "normalized_sha256": "bc424b68f31485e18f4d3a01978f9e6edf1bb6c4fe1c9d0e74a2462c2c47dcdd"
+    },
+    "tests/bigqmt_signal_trader/test_divid_factors_frame.py": {
+      "role": "observe",
+      "sha256": "22d7808e4911362ce528b575af53e3ec4d4620b1313768cb78a3547e68dfe5bf",
+      "size": 8458,
+      "normalized_sha256": "22d7808e4911362ce528b575af53e3ec4d4620b1313768cb78a3547e68dfe5bf"
+    },
+    "tests/bigqmt_signal_trader/test_divid_factors_range.py": {
+      "role": "observe",
+      "sha256": "94941c97ee566fe313d6c5910f563daee16230ed7edf52baf2f0167a181ccaba",
+      "size": 13033,
+      "normalized_sha256": "94941c97ee566fe313d6c5910f563daee16230ed7edf52baf2f0167a181ccaba"
+    },
+    "tests/bigqmt_signal_trader/test_download_dead_zone.py": {
+      "role": "observe",
+      "sha256": "b9704364f46e7b63139a045ff767d6fdc684aa521260cc0738af8b2c0c587059",
+      "size": 4856,
+      "normalized_sha256": "b9704364f46e7b63139a045ff767d6fdc684aa521260cc0738af8b2c0c587059"
+    },
+    "tests/bigqmt_signal_trader/test_download_failed_and_pull_empty.py": {
+      "role": "observe",
+      "sha256": "0f72d8350d085ef0fc1d7cb5a1b86dd0561c04c7fef88768c6c7788528ddf817",
+      "size": 6657,
+      "normalized_sha256": "0f72d8350d085ef0fc1d7cb5a1b86dd0561c04c7fef88768c6c7788528ddf817"
+    },
+    "tests/bigqmt_signal_trader/test_download_jobs.py": {
+      "role": "observe",
+      "sha256": "089dbda5523313fd1a33264b16133320f97f4ffffda4f322ae96d68caf4f102b",
+      "size": 6602,
+      "normalized_sha256": "089dbda5523313fd1a33264b16133320f97f4ffffda4f322ae96d68caf4f102b"
+    },
+    "tests/bigqmt_signal_trader/test_download_poll_does_not_reheal.py": {
+      "role": "observe",
+      "sha256": "e9be83758fadf31596bcc5a678a8e34bee24e32b8589e8f11fd4c755a10c7f7d",
+      "size": 6476,
+      "normalized_sha256": "e9be83758fadf31596bcc5a678a8e34bee24e32b8589e8f11fd4c755a10c7f7d"
+    },
+    "tests/bigqmt_signal_trader/test_download_probe.py": {
+      "role": "observe",
+      "sha256": "eb33546c6f10928703e0741583cc3efafcc20390ff9b4380cdff76136961b388",
+      "size": 9645,
+      "normalized_sha256": "eb33546c6f10928703e0741583cc3efafcc20390ff9b4380cdff76136961b388"
+    },
+    "tests/bigqmt_signal_trader/test_drain_lpop_backoff.py": {
+      "role": "observe",
+      "sha256": "d222fd5fde3530eb5713261ace526b0c5d429dfd991d1f89c1b974dd7cda299d",
+      "size": 6310,
+      "normalized_sha256": "d222fd5fde3530eb5713261ace526b0c5d429dfd991d1f89c1b974dd7cda299d"
+    },
+    "tests/bigqmt_signal_trader/test_empty_strategy_name.py": {
+      "role": "observe",
+      "sha256": "326bd08bdb114bb6d08db4458719c562b73c880698d64778c93a77c809d97638",
+      "size": 5075,
+      "normalized_sha256": "326bd08bdb114bb6d08db4458719c562b73c880698d64778c93a77c809d97638"
+    },
+    "tests/bigqmt_signal_trader/test_entry_encoding.py": {
+      "role": "observe",
+      "sha256": "a3ee62b2b6a8809a387aa0da4377192ec512ac41d40bcb0d6b604e214d88a6c6",
+      "size": 1796,
+      "normalized_sha256": "a3ee62b2b6a8809a387aa0da4377192ec512ac41d40bcb0d6b604e214d88a6c6"
+    },
+    "tests/bigqmt_signal_trader/test_entry_honours_background_threads.py": {
+      "role": "observe",
+      "sha256": "f66ae9a44c8bb5f358f0a45c472d728bb8b47ffbd1bf2d7af3d58a87658f1782",
+      "size": 1661,
+      "normalized_sha256": "f66ae9a44c8bb5f358f0a45c472d728bb8b47ffbd1bf2d7af3d58a87658f1782"
+    },
+    "tests/bigqmt_signal_trader/test_entry_not_a_strategy.py": {
+      "role": "observe",
+      "sha256": "455e8be0c4ff879f0d2fc4801114343a65d1608f1f5b3627058f43ddb683615b",
+      "size": 2496,
+      "normalized_sha256": "455e8be0c4ff879f0d2fc4801114343a65d1608f1f5b3627058f43ddb683615b"
+    },
+    "tests/bigqmt_signal_trader/test_epoch_placeholder_rows.py": {
+      "role": "observe",
+      "sha256": "9b399890c6643122347b52bd1a5b9ea18f62a3c0c67e14a1b4e8fb019d861ff4",
+      "size": 4992,
+      "normalized_sha256": "9b399890c6643122347b52bd1a5b9ea18f62a3c0c67e14a1b4e8fb019d861ff4"
+    },
+    "tests/bigqmt_signal_trader/test_exec_channel_selection.py": {
+      "role": "observe",
+      "sha256": "3f32738701a3fba238cc5cb9913696bc87b97a8b51cf2e1a32a04ad5bc8052fa",
+      "size": 7731,
+      "normalized_sha256": "3f32738701a3fba238cc5cb9913696bc87b97a8b51cf2e1a32a04ad5bc8052fa"
+    },
+    "tests/bigqmt_signal_trader/test_exec_event_poller.py": {
+      "role": "observe",
+      "sha256": "c17a68d5aeb7d2354e18587b044aaa0b809ff0f99067b13b756b43915b4b2bb0",
+      "size": 5210,
+      "normalized_sha256": "c17a68d5aeb7d2354e18587b044aaa0b809ff0f99067b13b756b43915b4b2bb0"
+    },
+    "tests/bigqmt_signal_trader/test_exec_event_sink_fallback.py": {
+      "role": "observe",
+      "sha256": "cbfaf9f2271ac7d5bd7a159c87891050bd30a0eeeba8a0a83fb3b6eed52d319c",
+      "size": 8453,
+      "normalized_sha256": "cbfaf9f2271ac7d5bd7a159c87891050bd30a0eeeba8a0a83fb3b6eed52d319c"
+    },
+    "tests/bigqmt_signal_trader/test_exec_event_strategy_name.py": {
+      "role": "observe",
+      "sha256": "d455a4a6a3063515f58a38ad429a5bdb3f9dba8c1dc65bdd9626bab16fd1fd9a",
+      "size": 11842,
+      "normalized_sha256": "d455a4a6a3063515f58a38ad429a5bdb3f9dba8c1dc65bdd9626bab16fd1fd9a"
+    },
+    "tests/bigqmt_signal_trader/test_exec_events.py": {
+      "role": "observe",
+      "sha256": "459b9ed8171c9f6ebbb7231509718df8b7d8d0eeb3e537b1a89f93d6dcba6d6a",
+      "size": 34274,
+      "normalized_sha256": "459b9ed8171c9f6ebbb7231509718df8b7d8d0eeb3e537b1a89f93d6dcba6d6a"
+    },
+    "tests/bigqmt_signal_trader/test_fill_data_passthrough.py": {
+      "role": "observe",
+      "sha256": "cf6a245ee722732b68fb1f3dfa3c98455d6d761239b2a09f23aba470e4d15d9a",
+      "size": 7618,
+      "normalized_sha256": "cf6a245ee722732b68fb1f3dfa3c98455d6d761239b2a09f23aba470e4d15d9a"
+    },
+    "tests/bigqmt_signal_trader/test_formula_global_first.py": {
+      "role": "observe",
+      "sha256": "fbcc053c3b8bf4138bcc7c884f8e984e67e4371c65cc77bf9b912360274e3736",
+      "size": 4884,
+      "normalized_sha256": "fbcc053c3b8bf4138bcc7c884f8e984e67e4371c65cc77bf9b912360274e3736"
+    },
+    "tests/bigqmt_signal_trader/test_formula_server.py": {
+      "role": "observe",
+      "sha256": "1e2a4b57aded5e434d23357c8fffd32b4e358ac21e6e001944d05a7c2a112901",
+      "size": 15576,
+      "normalized_sha256": "1e2a4b57aded5e434d23357c8fffd32b4e358ac21e6e001944d05a7c2a112901"
+    },
+    "tests/bigqmt_signal_trader/test_formula_server_fields.py": {
+      "role": "observe",
+      "sha256": "2adc0524ed3486009e3ff94156d064436b21e56c162cc588da17567af59903b7",
+      "size": 4828,
+      "normalized_sha256": "2adc0524ed3486009e3ff94156d064436b21e56c162cc588da17567af59903b7"
+    },
+    "tests/bigqmt_signal_trader/test_full_tick_cache.py": {
+      "role": "observe",
+      "sha256": "28eef50b13e77b4188c15ececff070b9f4eda391d39ef4a2ce94ea48c7224d9e",
+      "size": 3709,
+      "normalized_sha256": "28eef50b13e77b4188c15ececff070b9f4eda391d39ef4a2ce94ea48c7224d9e"
+    },
+    "tests/bigqmt_signal_trader/test_full_tick_failure_reporting.py": {
+      "role": "observe",
+      "sha256": "9045c853c544ff3aea1092be2b3266446f0935cd1f0c4e1771b9f5d0a663cf4a",
+      "size": 4135,
+      "normalized_sha256": "9045c853c544ff3aea1092be2b3266446f0935cd1f0c4e1771b9f5d0a663cf4a"
+    },
+    "tests/bigqmt_signal_trader/test_full_tick_market_fallback.py": {
+      "role": "observe",
+      "sha256": "ccc05bb8e663670a6a2767874107257ef0765ec53e5fc53673118c8244eaa6cd",
+      "size": 4208,
+      "normalized_sha256": "ccc05bb8e663670a6a2767874107257ef0765ec53e5fc53673118c8244eaa6cd"
+    },
+    "tests/bigqmt_signal_trader/test_full_tick_subscription_warmup.py": {
+      "role": "observe",
+      "sha256": "2dde08279e0afff8ebc8dc262a471a09f67aca7a3eb15918766b779bbfa40f83",
+      "size": 9409,
+      "normalized_sha256": "2dde08279e0afff8ebc8dc262a471a09f67aca7a3eb15918766b779bbfa40f83"
+    },
+    "tests/bigqmt_signal_trader/test_full_tick_types.py": {
+      "role": "observe",
+      "sha256": "6815ec6b4b898f91cca8bfa8b8d89d74736caa5ff6225dc8e32f62a6e17a1481",
+      "size": 10763,
+      "normalized_sha256": "6815ec6b4b898f91cca8bfa8b8d89d74736caa5ff6225dc8e32f62a6e17a1481"
+    },
+    "tests/bigqmt_signal_trader/test_futures_code_case.py": {
+      "role": "observe",
+      "sha256": "0eff064bb76d1ad10c314fbdbfe5486b21e2a5735f5c984eff71171f7be2ca90",
+      "size": 6362,
+      "normalized_sha256": "0eff064bb76d1ad10c314fbdbfe5486b21e2a5735f5c984eff71171f7be2ca90"
+    },
+    "tests/bigqmt_signal_trader/test_futures_option_order_types.py": {
+      "role": "observe",
+      "sha256": "d8f0ba5c90359b592f58f4a2c20701797ab2870a43f29d0a11ddd2f2cd3781ff",
+      "size": 10677,
+      "normalized_sha256": "d8f0ba5c90359b592f58f4a2c20701797ab2870a43f29d0a11ddd2f2cd3781ff"
+    },
+    "tests/bigqmt_signal_trader/test_get_local_data_daily_rescue.py": {
+      "role": "observe",
+      "sha256": "6e9b737cb5d1f638fb9ad77285ad4d3a64ac596b2039c060ebe3e674c44269cc",
+      "size": 7521,
+      "normalized_sha256": "6e9b737cb5d1f638fb9ad77285ad4d3a64ac596b2039c060ebe3e674c44269cc"
+    },
+    "tests/bigqmt_signal_trader/test_get_stock_type_unavailable.py": {
+      "role": "observe",
+      "sha256": "119674e90f6f3b62842777f452ae11ffe3d0b6a6bf68d6c1eee4340eb9113f09",
+      "size": 4566,
+      "normalized_sha256": "119674e90f6f3b62842777f452ae11ffe3d0b6a6bf68d6c1eee4340eb9113f09"
+    },
+    "tests/bigqmt_signal_trader/test_heal_empty_frame_not_served.py": {
+      "role": "observe",
+      "sha256": "5a93d30e667a623259cd29bdda00245cb19990cb637c4e2d18339f26388f2473",
+      "size": 6248,
+      "normalized_sha256": "5a93d30e667a623259cd29bdda00245cb19990cb637c4e2d18339f26388f2473"
+    },
+    "tests/bigqmt_signal_trader/test_heavy_read_worker.py": {
+      "role": "observe",
+      "sha256": "8a2d8a6e34164160430a57c9c250b2eb64375b2ec11822e5e59331997be7f0e3",
+      "size": 12025,
+      "normalized_sha256": "8a2d8a6e34164160430a57c9c250b2eb64375b2ec11822e5e59331997be7f0e3"
+    },
+    "tests/bigqmt_signal_trader/test_history_trade_detail_contract.py": {
+      "role": "observe",
+      "sha256": "6f2d5d6c0ff75e8d1811f6e760a6faa3413c7caa7a466a8abb70d0398f638a3e",
+      "size": 5572,
+      "normalized_sha256": "6f2d5d6c0ff75e8d1811f6e760a6faa3413c7caa7a466a8abb70d0398f638a3e"
+    },
+    "tests/bigqmt_signal_trader/test_hk_connect_account_types.py": {
+      "role": "observe",
+      "sha256": "0ffca98f22cfa13522c503234c02f07289f225b267c6df62dde6a0f401f4443b",
+      "size": 12785,
+      "normalized_sha256": "0ffca98f22cfa13522c503234c02f07289f225b267c6df62dde6a0f401f4443b"
+    },
+    "tests/bigqmt_signal_trader/test_hollow_runtime_warning.py": {
+      "role": "observe",
+      "sha256": "524fd1e34762dfb26fa367fe1d63e5c0e21c0018dab435e6bb681d6bf3fe506c",
+      "size": 6551,
+      "normalized_sha256": "524fd1e34762dfb26fa367fe1d63e5c0e21c0018dab435e6bb681d6bf3fe506c"
+    },
+    "tests/bigqmt_signal_trader/test_identity_reply_bounds.py": {
+      "role": "observe",
+      "sha256": "9533ebcdd9586e92818e7b56480d1a9e48c1783e50c6c5c304640b38016f4fab",
+      "size": 5728,
+      "normalized_sha256": "9533ebcdd9586e92818e7b56480d1a9e48c1783e50c6c5c304640b38016f4fab"
+    },
+    "tests/bigqmt_signal_trader/test_identity_reply_compatibility.py": {
+      "role": "observe",
+      "sha256": "c08b33cf2ae28c7d4a110189b1c1b9f8c252490a414adae7de89f4d7aef55291",
+      "size": 7826,
+      "normalized_sha256": "c08b33cf2ae28c7d4a110189b1c1b9f8c252490a414adae7de89f4d7aef55291"
+    },
+    "tests/bigqmt_signal_trader/test_idna_codec_preloaded.py": {
+      "role": "observe",
+      "sha256": "1114b464ba4ebc33ae1a2de0fb9c34bb2be2c6725c2df60b8bed0bd5c4428673",
+      "size": 5509,
+      "normalized_sha256": "1114b464ba4ebc33ae1a2de0fb9c34bb2be2c6725c2df60b8bed0bd5c4428673"
+    },
+    "tests/bigqmt_signal_trader/test_init_config.py": {
+      "role": "observe",
+      "sha256": "e564c1e44c6aedfb634a14e9a12ec4272e8e1249be878bdbea0ba267b26ded33",
+      "size": 13954,
+      "normalized_sha256": "e564c1e44c6aedfb634a14e9a12ec4272e8e1249be878bdbea0ba267b26ded33"
+    },
+    "tests/bigqmt_signal_trader/test_ipo_subscribe.py": {
+      "role": "observe",
+      "sha256": "843cf8294c3f57c59a8da86377ff7d955ffe67c744343f6e89029aea80236f0e",
+      "size": 10218,
+      "normalized_sha256": "843cf8294c3f57c59a8da86377ff7d955ffe67c744343f6e89029aea80236f0e"
+    },
+    "tests/bigqmt_signal_trader/test_large_code_list.py": {
+      "role": "observe",
+      "sha256": "80e5d66073224ef5e024f1c5ec4d42a2e3367343c29279ee149a5bc6fb74ed9a",
+      "size": 7825,
+      "normalized_sha256": "80e5d66073224ef5e024f1c5ec4d42a2e3367343c29279ee149a5bc6fb74ed9a"
+    },
+    "tests/bigqmt_signal_trader/test_listener_alias_deferral.py": {
+      "role": "observe",
+      "sha256": "80f0202359e414b63ad7c19d0176d4d6be60e36be768bf2e96af401301b1df24",
+      "size": 6660,
+      "normalized_sha256": "80f0202359e414b63ad7c19d0176d4d6be60e36be768bf2e96af401301b1df24"
+    },
+    "tests/bigqmt_signal_trader/test_listener_methods_never_leak_deferred.py": {
+      "role": "observe",
+      "sha256": "05f91f5d8bd0f465a9db111db267c2f3fe1233e28bbf0bf50824c1a0aebed3df",
+      "size": 2886,
+      "normalized_sha256": "05f91f5d8bd0f465a9db111db267c2f3fe1233e28bbf0bf50824c1a0aebed3df"
+    },
+    "tests/bigqmt_signal_trader/test_local_cache.py": {
+      "role": "observe",
+      "sha256": "aaba8c5eb59c82f5e74353e7b80a062174d13bb77cdca795ca1c958d22720c24",
+      "size": 43083,
+      "normalized_sha256": "aaba8c5eb59c82f5e74353e7b80a062174d13bb77cdca795ca1c958d22720c24"
+    },
+    "tests/bigqmt_signal_trader/test_local_cache_consistency.py": {
+      "role": "observe",
+      "sha256": "175cd924fc6feefad674aab3d573c44a872d3232fe330c537fd2c75646b3fa59",
+      "size": 8276,
+      "normalized_sha256": "175cd924fc6feefad674aab3d573c44a872d3232fe330c537fd2c75646b3fa59"
+    },
+    "tests/bigqmt_signal_trader/test_local_env.py": {
+      "role": "observe",
+      "sha256": "36560bfbb4bdd4bee532f1412a2aaa2526ef75aa7a116c023e3014b25d6f8ea9",
+      "size": 1686,
+      "normalized_sha256": "36560bfbb4bdd4bee532f1412a2aaa2526ef75aa7a116c023e3014b25d6f8ea9"
+    },
+    "tests/bigqmt_signal_trader/test_log_file_per_process.py": {
+      "role": "observe",
+      "sha256": "b4dd963560c454663970035ee864ef03be2c338583afc9f133ed3df566277969",
+      "size": 5388,
+      "normalized_sha256": "b4dd963560c454663970035ee864ef03be2c338583afc9f133ed3df566277969"
+    },
+    "tests/bigqmt_signal_trader/test_log_handler_accumulation.py": {
+      "role": "observe",
+      "sha256": "16be98b90598517a74e07a1928368d218f38018c28d27842c3bbd9292e5c70ce",
+      "size": 6063,
+      "normalized_sha256": "16be98b90598517a74e07a1928368d218f38018c28d27842c3bbd9292e5c70ce"
+    },
+    "tests/bigqmt_signal_trader/test_logging_setup.py": {
+      "role": "observe",
+      "sha256": "f6746c97d1dacacc6aae5000d8eb795240c5661bfcbf8d3335ebc750546c6751",
+      "size": 1902,
+      "normalized_sha256": "f6746c97d1dacacc6aae5000d8eb795240c5661bfcbf8d3335ebc750546c6751"
+    },
+    "tests/bigqmt_signal_trader/test_market_data_documented_shape.py": {
+      "role": "observe",
+      "sha256": "4042c16453238d7440c3e963e15db6eac5a440df881d84fffdaf791ec1d78116",
+      "size": 4656,
+      "normalized_sha256": "4042c16453238d7440c3e963e15db6eac5a440df881d84fffdaf791ec1d78116"
+    },
+    "tests/bigqmt_signal_trader/test_market_data_formula_fastpath.py": {
+      "role": "observe",
+      "sha256": "f9b96622995b9d609696577c8e56a8a8e6bceeb4a497e623ae8de832e8dbe1ed",
+      "size": 5055,
+      "normalized_sha256": "f9b96622995b9d609696577c8e56a8a8e6bceeb4a497e623ae8de832e8dbe1ed"
+    },
+    "tests/bigqmt_signal_trader/test_miniqmt_contract_gaps.py": {
+      "role": "observe",
+      "sha256": "d3dc549a2e7f57082e1846e4b148f79ae1bfb1a509b03589a629a548b918c246",
+      "size": 11131,
+      "normalized_sha256": "d3dc549a2e7f57082e1846e4b148f79ae1bfb1a509b03589a629a548b918c246"
+    },
+    "tests/bigqmt_signal_trader/test_miniqmt_return_types.py": {
+      "role": "observe",
+      "sha256": "db23ab40b753422e4b56191fea3325b100496763c9f01808a14e846ef6f69610",
+      "size": 9178,
+      "normalized_sha256": "db23ab40b753422e4b56191fea3325b100496763c9f01808a14e846ef6f69610"
+    },
+    "tests/bigqmt_signal_trader/test_missing_account_id_message.py": {
+      "role": "observe",
+      "sha256": "f744df2d35f6b79d08da5ebfe0c5febebd34326b199d45cf7eb0cdbf1064a4ea",
+      "size": 4189,
+      "normalized_sha256": "f744df2d35f6b79d08da5ebfe0c5febebd34326b199d45cf7eb0cdbf1064a4ea"
+    },
+    "tests/bigqmt_signal_trader/test_models.py": {
+      "role": "observe",
+      "sha256": "da7ab63082d765943c7220edf1defbbff0d57fc921effc6f6c05a3da57216a9e",
+      "size": 2194,
+      "normalized_sha256": "da7ab63082d765943c7220edf1defbbff0d57fc921effc6f6c05a3da57216a9e"
+    },
+    "tests/bigqmt_signal_trader/test_multi_account.py": {
+      "role": "observe",
+      "sha256": "6b7137d3df13d3c01feaa7c00327013b2cbff18b0e364f20725d9b3878478002",
+      "size": 11304,
+      "normalized_sha256": "6b7137d3df13d3c01feaa7c00327013b2cbff18b0e364f20725d9b3878478002"
+    },
+    "tests/bigqmt_signal_trader/test_multi_account_quote_push.py": {
+      "role": "observe",
+      "sha256": "059038d0d45a9ca923713d767b3d6c554e1d0c0fdc4f2c7f5f016e53cceb79b4",
+      "size": 6239,
+      "normalized_sha256": "059038d0d45a9ca923713d767b3d6c554e1d0c0fdc4f2c7f5f016e53cceb79b4"
+    },
+    "tests/bigqmt_signal_trader/test_multiindex_serialization.py": {
+      "role": "observe",
+      "sha256": "f8f0a463ddaec5ba9084ff81b166c15c3b1f2938ff1e2d438c9d1d37bfaff54f",
+      "size": 3562,
+      "normalized_sha256": "f8f0a463ddaec5ba9084ff81b166c15c3b1f2938ff1e2d438c9d1d37bfaff54f"
+    },
+    "tests/bigqmt_signal_trader/test_native_negative_cache.py": {
+      "role": "observe",
+      "sha256": "b931d54ad94c53cb7e16b64661e0e396d0ecf4d30e6e30835071d8c52dc49fcf",
+      "size": 8592,
+      "normalized_sha256": "b931d54ad94c53cb7e16b64661e0e396d0ecf4d30e6e30835071d8c52dc49fcf"
+    },
+    "tests/bigqmt_signal_trader/test_no_hand_copied_global_lists.py": {
+      "role": "observe",
+      "sha256": "bb8bf517ffccaa7eac9fe33a6573a75f9cca4ca81318b6c93c4f7841be55b844",
+      "size": 6404,
+      "normalized_sha256": "bb8bf517ffccaa7eac9fe33a6573a75f9cca4ca81318b6c93c4f7841be55b844"
+    },
+    "tests/bigqmt_signal_trader/test_noop_position_sink_bounded.py": {
+      "role": "observe",
+      "sha256": "73fd5d98cca88c72f2047899cb77421aa13ad375a8cb4dbc43a208a3c92736ca",
+      "size": 1365,
+      "normalized_sha256": "73fd5d98cca88c72f2047899cb77421aa13ad375a8cb4dbc43a208a3c92736ca"
+    },
+    "tests/bigqmt_signal_trader/test_option_analytics.py": {
+      "role": "observe",
+      "sha256": "d3668ab57db536e5bdd85f529cc8ef2d54f571884b7614d191575d119ddfb15d",
+      "size": 15013,
+      "normalized_sha256": "d3668ab57db536e5bdd85f529cc8ef2d54f571884b7614d191575d119ddfb15d"
+    },
+    "tests/bigqmt_signal_trader/test_option_detail_batch.py": {
+      "role": "observe",
+      "sha256": "b6ff98c7903aa915e9d24d8260fae4bd7da3b2874f86c49ea6ab6f2dec4dd149",
+      "size": 2585,
+      "normalized_sha256": "b6ff98c7903aa915e9d24d8260fae4bd7da3b2874f86c49ea6ab6f2dec4dd149"
+    },
+    "tests/bigqmt_signal_trader/test_option_list_alias.py": {
+      "role": "observe",
+      "sha256": "f6621ddbb3c74717b63e99792ba27f9b8f73353f77f216b552d2377095ff8278",
+      "size": 1780,
+      "normalized_sha256": "f6621ddbb3c74717b63e99792ba27f9b8f73353f77f216b552d2377095ff8278"
+    },
+    "tests/bigqmt_signal_trader/test_order_dryrun.py": {
+      "role": "observe",
+      "sha256": "c7afcab1a76554759591e0af402fbf46d26bd11403b252e73aaccc8d3ae7d834",
+      "size": 1023,
+      "normalized_sha256": "c7afcab1a76554759591e0af402fbf46d26bd11403b252e73aaccc8d3ae7d834"
+    },
+    "tests/bigqmt_signal_trader/test_order_identity_first_named_wins.py": {
+      "role": "observe",
+      "sha256": "7c6c37c25e443065ea03b98e8e8ada4cec3eb504021a17cc609eb2e3a48b429d",
+      "size": 6570,
+      "normalized_sha256": "7c6c37c25e443065ea03b98e8e8ada4cec3eb504021a17cc609eb2e3a48b429d"
+    },
+    "tests/bigqmt_signal_trader/test_order_identity_journal.py": {
+      "role": "observe",
+      "sha256": "0a3916216670559ece5bf3260e7301be82e311dbe8a6de36e6bd1f80dac32945",
+      "size": 11110,
+      "normalized_sha256": "0a3916216670559ece5bf3260e7301be82e311dbe8a6de36e6bd1f80dac32945"
+    },
+    "tests/bigqmt_signal_trader/test_order_identity_local.py": {
+      "role": "observe",
+      "sha256": "3c52406a9d8396e9d36c5ae7206a81414ef3d3b9f8f3201f907365e9fc09733f",
+      "size": 7694,
+      "normalized_sha256": "3c52406a9d8396e9d36c5ae7206a81414ef3d3b9f8f3201f907365e9fc09733f"
+    },
+    "tests/bigqmt_signal_trader/test_order_identity_restart.py": {
+      "role": "observe",
+      "sha256": "ef2e137a0ee7e0082c1a77a9bab49175a6505c50e9ac43db5ae9a962f4be07d8",
+      "size": 6687,
+      "normalized_sha256": "ef2e137a0ee7e0082c1a77a9bab49175a6505c50e9ac43db5ae9a962f4be07d8"
+    },
+    "tests/bigqmt_signal_trader/test_order_identity_safe_storage.py": {
+      "role": "observe",
+      "sha256": "98df2b1dba25039978bfbd0d0a16fa99d75ab2edc4c57fc6c99bc8b9e1253a41",
+      "size": 17620,
+      "normalized_sha256": "98df2b1dba25039978bfbd0d0a16fa99d75ab2edc4c57fc6c99bc8b9e1253a41"
+    },
+    "tests/bigqmt_signal_trader/test_order_identity_vk_integration.py": {
+      "role": "observe",
+      "sha256": "ece5d40cd25355fb35508fc552d24956dd42dc7d0b0245b7c91b1db0b23fe692",
+      "size": 13218,
+      "normalized_sha256": "ece5d40cd25355fb35508fc552d24956dd42dc7d0b0245b7c91b1db0b23fe692"
+    },
+    "tests/bigqmt_signal_trader/test_order_not_found_message.py": {
+      "role": "observe",
+      "sha256": "0387e1937d13e41f5bedd7b5714958928004d6e2a8d2fcd54aa0c52230d3ff50",
+      "size": 3050,
+      "normalized_sha256": "0387e1937d13e41f5bedd7b5714958928004d6e2a8d2fcd54aa0c52230d3ff50"
+    },
+    "tests/bigqmt_signal_trader/test_order_remark_recovery.py": {
+      "role": "observe",
+      "sha256": "6e52174ca3e2d44c2c06ac9feaebc81c7acd31eb8e76afb77f57dd0526d39ef9",
+      "size": 14510,
+      "normalized_sha256": "6e52174ca3e2d44c2c06ac9feaebc81c7acd31eb8e76afb77f57dd0526d39ef9"
+    },
+    "tests/bigqmt_signal_trader/test_order_remark_safe_storage.py": {
+      "role": "observe",
+      "sha256": "59e61fa88930f138d3e22b9c7d6def752166393175a6b36478e4dfe080b5c5b9",
+      "size": 7879,
+      "normalized_sha256": "59e61fa88930f138d3e22b9c7d6def752166393175a6b36478e4dfe080b5c5b9"
+    },
+    "tests/bigqmt_signal_trader/test_order_request_dedup.py": {
+      "role": "observe",
+      "sha256": "3660dbf1e37aac9e0b047f1e5b916aa2869b5fd84d6072eb42eb5efa1b13d0e5",
+      "size": 6416,
+      "normalized_sha256": "3660dbf1e37aac9e0b047f1e5b916aa2869b5fd84d6072eb42eb5efa1b13d0e5"
+    },
+    "tests/bigqmt_signal_trader/test_order_settle_timeout_forwarding.py": {
+      "role": "observe",
+      "sha256": "9f79bb99aa9978d34b6a49450c8112f5927985e9b870bfea34d8e972b6a76e1d",
+      "size": 2750,
+      "normalized_sha256": "9f79bb99aa9978d34b6a49450c8112f5927985e9b870bfea34d8e972b6a76e1d"
+    },
+    "tests/bigqmt_signal_trader/test_order_source_strategy_name.py": {
+      "role": "observe",
+      "sha256": "af0f437c1bb593cc64823aab159d23171c50ebcd308960656a51d4eb90815eb6",
+      "size": 13273,
+      "normalized_sha256": "af0f437c1bb593cc64823aab159d23171c50ebcd308960656a51d4eb90815eb6"
+    },
+    "tests/bigqmt_signal_trader/test_order_status_msg.py": {
+      "role": "observe",
+      "sha256": "ebc63a56de4363c57200205cf79e804d3a12194d7a311b32d8d22eccccfa206e",
+      "size": 5144,
+      "normalized_sha256": "ebc63a56de4363c57200205cf79e804d3a12194d7a311b32d8d22eccccfa206e"
+    },
+    "tests/bigqmt_signal_trader/test_order_sysid_race.py": {
+      "role": "observe",
+      "sha256": "c951903ee2bc9ffdbc636453c269a8ad0875efa334aa537570149b2ced264a2a",
+      "size": 9366,
+      "normalized_sha256": "c951903ee2bc9ffdbc636453c269a8ad0875efa334aa537570149b2ced264a2a"
+    },
+    "tests/bigqmt_signal_trader/test_order_time_and_chunking.py": {
+      "role": "observe",
+      "sha256": "52c0ac73c83a210b982ebbfce8769e44721827e76b4fed96df1d3d530f47fbe0",
+      "size": 10026,
+      "normalized_sha256": "52c0ac73c83a210b982ebbfce8769e44721827e76b4fed96df1d3d530f47fbe0"
+    },
+    "tests/bigqmt_signal_trader/test_order_trade_amount.py": {
+      "role": "observe",
+      "sha256": "9e1681ec2ab3b543045f1c49f4a5668cf44ef4be987ccfc084b6bb7b2417906d",
+      "size": 8308,
+      "normalized_sha256": "9e1681ec2ab3b543045f1c49f4a5668cf44ef4be987ccfc084b6bb7b2417906d"
+    },
+    "tests/bigqmt_signal_trader/test_order_trade_fields.py": {
+      "role": "observe",
+      "sha256": "d1c2e4120466162e3dd6bdbeff3d8cee6727ac7b301b92182557239207e22d3c",
+      "size": 17750,
+      "normalized_sha256": "d1c2e4120466162e3dd6bdbeff3d8cee6727ac7b301b92182557239207e22d3c"
+    },
+    "tests/bigqmt_signal_trader/test_order_watch.py": {
+      "role": "observe",
+      "sha256": "bdc707cf77638ceefa830dea73c85324f32b2b120315abff4d8892204deb7d0e",
+      "size": 9101,
+      "normalized_sha256": "bdc707cf77638ceefa830dea73c85324f32b2b120315abff4d8892204deb7d0e"
+    },
+    "tests/bigqmt_signal_trader/test_panel_serialization.py": {
+      "role": "observe",
+      "sha256": "9077cf95a55e2983113bc1d3853a0e3c264b7516041af47c7ab207a476b1c791",
+      "size": 5140,
+      "normalized_sha256": "9077cf95a55e2983113bc1d3853a0e3c264b7516041af47c7ab207a476b1c791"
+    },
+    "tests/bigqmt_signal_trader/test_passorder_passthrough.py": {
+      "role": "observe",
+      "sha256": "0f824514ac6e9e7fb1705725fb51ac4be342a87e894e102508f4f038ae22b0ae",
+      "size": 6628,
+      "normalized_sha256": "0f824514ac6e9e7fb1705725fb51ac4be342a87e894e102508f4f038ae22b0ae"
+    },
+    "tests/bigqmt_signal_trader/test_pipe_bridge.py": {
+      "role": "observe",
+      "sha256": "27380fed1b47ff4bad31697b92cfe1e65eadd6257b3df26aa5c930517be263f1",
+      "size": 9841,
+      "normalized_sha256": "27380fed1b47ff4bad31697b92cfe1e65eadd6257b3df26aa5c930517be263f1"
+    },
+    "tests/bigqmt_signal_trader/test_placeholder_bars_heal.py": {
+      "role": "observe",
+      "sha256": "706873679f2499cc2e69e6b55420847549cf5778f2643986896217e4e079b9d5",
+      "size": 8904,
+      "normalized_sha256": "706873679f2499cc2e69e6b55420847549cf5778f2643986896217e4e079b9d5"
+    },
+    "tests/bigqmt_signal_trader/test_position_missing_quantity.py": {
+      "role": "observe",
+      "sha256": "f5559a4fcd82d20fdf53c97ca8316a24346024216db422eae00f05293090e0d1",
+      "size": 6486,
+      "normalized_sha256": "f5559a4fcd82d20fdf53c97ca8316a24346024216db422eae00f05293090e0d1"
+    },
+    "tests/bigqmt_signal_trader/test_preclose_lag_scope.py": {
+      "role": "observe",
+      "sha256": "8d7fa842fa25d2d21a7474ef116499bd0d43d3603786b6b8b879584ff76a8657",
+      "size": 3608,
+      "normalized_sha256": "8d7fa842fa25d2d21a7474ef116499bd0d43d3603786b6b8b879584ff76a8657"
+    },
+    "tests/bigqmt_signal_trader/test_presysid_hold.py": {
+      "role": "observe",
+      "sha256": "a03d163022b3e5653f9d31ffbc4cf199fd5a7172bc918c0394298da538bd8038",
+      "size": 7539,
+      "normalized_sha256": "a03d163022b3e5653f9d31ffbc4cf199fd5a7172bc918c0394298da538bd8038"
+    },
+    "tests/bigqmt_signal_trader/test_price_engine.py": {
+      "role": "observe",
+      "sha256": "e01fd3f9422868a9f2d4005177552b1126970d8aad90bae0d0aab1962e4ab96b",
+      "size": 1109,
+      "normalized_sha256": "e01fd3f9422868a9f2d4005177552b1126970d8aad90bae0d0aab1962e4ab96b"
+    },
+    "tests/bigqmt_signal_trader/test_prime_snapshot_narrowing.py": {
+      "role": "observe",
+      "sha256": "e43dcae8b5f3cd8bb9bb3519f743b08cb8d906e74276455b650ad4ad288be448",
+      "size": 7930,
+      "normalized_sha256": "e43dcae8b5f3cd8bb9bb3519f743b08cb8d906e74276455b650ad4ad288be448"
+    },
+    "tests/bigqmt_signal_trader/test_production_failures.py": {
+      "role": "observe",
+      "sha256": "244f5a039770890a29a9cc9fd9f340d5c102c610a18fca7980880394785f1ebe",
+      "size": 6707,
+      "normalized_sha256": "244f5a039770890a29a9cc9fd9f340d5c102c610a18fca7980880394785f1ebe"
+    },
+    "tests/bigqmt_signal_trader/test_qmt_bundled_xtconstant.py": {
+      "role": "observe",
+      "sha256": "e08be383e29d7717f2f29746f1ec6430db10d703fca46e7f8ec820259975ab94",
+      "size": 10479,
+      "normalized_sha256": "e08be383e29d7717f2f29746f1ec6430db10d703fca46e7f8ec820259975ab94"
+    },
+    "tests/bigqmt_signal_trader/test_qmt_cli_behavior.py": {
+      "role": "observe",
+      "sha256": "2e79b5e30534f502d668585d95ae8c33ed06539a4ca908e0d50df7d347dc9610",
+      "size": 11433,
+      "normalized_sha256": "2e79b5e30534f502d668585d95ae8c33ed06539a4ca908e0d50df7d347dc9610"
+    },
+    "tests/bigqmt_signal_trader/test_qmt_cli_dry_run.py": {
+      "role": "observe",
+      "sha256": "68cd54ad4fd13f0fa087cbec8d6f8c09b73a91db77a380e7eb0dde1484eb3b37",
+      "size": 4994,
+      "normalized_sha256": "68cd54ad4fd13f0fa087cbec8d6f8c09b73a91db77a380e7eb0dde1484eb3b37"
+    },
+    "tests/bigqmt_signal_trader/test_qmt_cli_table.py": {
+      "role": "observe",
+      "sha256": "7a5cc93bdfefd1aff2b2cfb7cf96bd13abce5585115da918b62419c26cabd152",
+      "size": 11172,
+      "normalized_sha256": "7a5cc93bdfefd1aff2b2cfb7cf96bd13abce5585115da918b62419c26cabd152"
+    },
+    "tests/bigqmt_signal_trader/test_qmt_global_arity.py": {
+      "role": "observe",
+      "sha256": "a9876604b502283db9da95fa0d30ec881093d657c637ebe68d7281ec567ff668",
+      "size": 13665,
+      "normalized_sha256": "a9876604b502283db9da95fa0d30ec881093d657c637ebe68d7281ec567ff668"
+    },
+    "tests/bigqmt_signal_trader/test_qmt_launcher.py": {
+      "role": "observe",
+      "sha256": "d71e05789e8795889d0a079d2a78051d6bc0703b1c6eefbeccfd32f14c077191",
+      "size": 13176,
+      "normalized_sha256": "d71e05789e8795889d0a079d2a78051d6bc0703b1c6eefbeccfd32f14c077191"
+    },
+    "tests/bigqmt_signal_trader/test_qmt_sandbox_loading.py": {
+      "role": "observe",
+      "sha256": "38e81e071520e6dc961337faa1d614e2c36cf6d819d37d396674df35fbfc9c8b",
+      "size": 8579,
+      "normalized_sha256": "38e81e071520e6dc961337faa1d614e2c36cf6d819d37d396674df35fbfc9c8b"
+    },
+    "tests/bigqmt_signal_trader/test_query_credit_account.py": {
+      "role": "observe",
+      "sha256": "a14b0745e9400d510100dc20c0690c315606bbb9d0cf542bce2be5ae4fc96d16",
+      "size": 22144,
+      "normalized_sha256": "a14b0745e9400d510100dc20c0690c315606bbb9d0cf542bce2be5ae4fc96d16"
+    },
+    "tests/bigqmt_signal_trader/test_query_credit_detail.py": {
+      "role": "observe",
+      "sha256": "1ffc57e6eb8662b931520b4081576160b64ecc389f764cb87c67f5d91912e48a",
+      "size": 7771,
+      "normalized_sha256": "1ffc57e6eb8662b931520b4081576160b64ecc389f764cb87c67f5d91912e48a"
+    },
+    "tests/bigqmt_signal_trader/test_query_direction_futures.py": {
+      "role": "observe",
+      "sha256": "a723350fbafb0ce43a36feb41a0c0b86094d9cce9730d3163fda638619110038",
+      "size": 3696,
+      "normalized_sha256": "a723350fbafb0ce43a36feb41a0c0b86094d9cce9730d3163fda638619110038"
+    },
+    "tests/bigqmt_signal_trader/test_query_secu_account.py": {
+      "role": "observe",
+      "sha256": "486fd9e816f4ec95ef8a9d9d606044bdc9923c01aa7a10149838d430980541fe",
+      "size": 2608,
+      "normalized_sha256": "486fd9e816f4ec95ef8a9d9d606044bdc9923c01aa7a10149838d430980541fe"
+    },
+    "tests/bigqmt_signal_trader/test_quote_on_push_wiring.py": {
+      "role": "observe",
+      "sha256": "66c5fdc07ec371817ec0b803a033d0fd047b1863b813f2467e4f0b158a60fdaa",
+      "size": 6172,
+      "normalized_sha256": "66c5fdc07ec371817ec0b803a033d0fd047b1863b813f2467e4f0b158a60fdaa"
+    },
+    "tests/bigqmt_signal_trader/test_quote_push_channel.py": {
+      "role": "observe",
+      "sha256": "8f6b9ffa0a14f94470e7d852b2622122214db8da42c88aa5bee63efd0e0671e9",
+      "size": 6590,
+      "normalized_sha256": "8f6b9ffa0a14f94470e7d852b2622122214db8da42c88aa5bee63efd0e0671e9"
+    },
+    "tests/bigqmt_signal_trader/test_quote_reconnect_log_throttle.py": {
+      "role": "observe",
+      "sha256": "b3fa7ccfd56f0bc5df0b87551379ceea61bf5a8ca30c2308509dd1c5ee9cd6b1",
+      "size": 3536,
+      "normalized_sha256": "b3fa7ccfd56f0bc5df0b87551379ceea61bf5a8ca30c2308509dd1c5ee9cd6b1"
+    },
+    "tests/bigqmt_signal_trader/test_quote_session_heartbeat.py": {
+      "role": "observe",
+      "sha256": "76cba8e8df482cd2553fdc823305179b22a6f23a5653654f360904ad57fdd33e",
+      "size": 4615,
+      "normalized_sha256": "76cba8e8df482cd2553fdc823305179b22a6f23a5653654f360904ad57fdd33e"
+    },
+    "tests/bigqmt_signal_trader/test_quote_subscription_manager.py": {
+      "role": "observe",
+      "sha256": "110f87173bf8cb65806fe59f0d56d4a4f840f91ef762c65b6961f84aa7583cf8",
+      "size": 11804,
+      "normalized_sha256": "110f87173bf8cb65806fe59f0d56d4a4f840f91ef762c65b6961f84aa7583cf8"
+    },
+    "tests/bigqmt_signal_trader/test_quote_subscription_service.py": {
+      "role": "observe",
+      "sha256": "7e0eaadccd2662b53315a796556b7a84e9103d6e6e6c243e6053849ff6adcfe1",
+      "size": 2979,
+      "normalized_sha256": "7e0eaadccd2662b53315a796556b7a84e9103d6e6e6c243e6053849ff6adcfe1"
+    },
+    "tests/bigqmt_signal_trader/test_quote_subscription_status.py": {
+      "role": "observe",
+      "sha256": "5819d25a3b68f030cd4a0b5be52ed78209071e150af4b79ea7ca99eac5fa1397",
+      "size": 4619,
+      "normalized_sha256": "5819d25a3b68f030cd4a0b5be52ed78209071e150af4b79ea7ca99eac5fa1397"
+    },
+    "tests/bigqmt_signal_trader/test_raw_credit_globals_deferred.py": {
+      "role": "observe",
+      "sha256": "b0eaf0b43b8063869147616a9863234c0e0da8143486f8b9a4a783e23d0cc864",
+      "size": 12719,
+      "normalized_sha256": "b0eaf0b43b8063869147616a9863234c0e0da8143486f8b9a4a783e23d0cc864"
+    },
+    "tests/bigqmt_signal_trader/test_reload_deployment.py": {
+      "role": "observe",
+      "sha256": "c8fa28d039ea6336c51383660670ebc645830cd27ae00774ae2035dca6f3517d",
+      "size": 15600,
+      "normalized_sha256": "c8fa28d039ea6336c51383660670ebc645830cd27ae00774ae2035dca6f3517d"
+    },
+    "tests/bigqmt_signal_trader/test_resynth_ongoing_multiday.py": {
+      "role": "observe",
+      "sha256": "ec6ec42bd4ff345ed625f2e2d6d2bb0caf5a7a8690996376211c3e98c202dd75",
+      "size": 12079,
+      "normalized_sha256": "ec6ec42bd4ff345ed625f2e2d6d2bb0caf5a7a8690996376211c3e98c202dd75"
+    },
+    "tests/bigqmt_signal_trader/test_rpc_timeout_default.py": {
+      "role": "observe",
+      "sha256": "1da170047d7f6f46397155e49fb6f55d20658c5aec1e9ce92b51cd4c8a811dd4",
+      "size": 2696,
+      "normalized_sha256": "1da170047d7f6f46397155e49fb6f55d20658c5aec1e9ce92b51cd4c8a811dd4"
+    },
+    "tests/bigqmt_signal_trader/test_runner.py": {
+      "role": "observe",
+      "sha256": "b3719d6c85b35d37f4e576617fb43f8ec29c7101ab04013f0e4d48ac6913fcf4",
+      "size": 6231,
+      "normalized_sha256": "b3719d6c85b35d37f4e576617fb43f8ec29c7101ab04013f0e4d48ac6913fcf4"
+    },
+    "tests/bigqmt_signal_trader/test_runtime_mount.py": {
+      "role": "observe",
+      "sha256": "bf4b5202f7287d5368272f1bd42e44c2043f473b71528bb0c0005a88512720b1",
+      "size": 4229,
+      "normalized_sha256": "bf4b5202f7287d5368272f1bd42e44c2043f473b71528bb0c0005a88512720b1"
+    },
+    "tests/bigqmt_signal_trader/test_runtime_quote_push_forwarding.py": {
+      "role": "observe",
+      "sha256": "34ea1819833c28cb4f725250304a05007b865ec859bc481e30a0890e0e32aa01",
+      "size": 1394,
+      "normalized_sha256": "34ea1819833c28cb4f725250304a05007b865ec859bc481e30a0890e0e32aa01"
+    },
+    "tests/bigqmt_signal_trader/test_sandbox_import_cache.py": {
+      "role": "observe",
+      "sha256": "946b60c95a3eba3bade14f2b617434503205d17537de250a778c78194fd64bfb",
+      "size": 5810,
+      "normalized_sha256": "946b60c95a3eba3bade14f2b617434503205d17537de250a778c78194fd64bfb"
+    },
+    "tests/bigqmt_signal_trader/test_secondary_exec_events.py": {
+      "role": "observe",
+      "sha256": "9d62420cc7e844e1378b4c6625ab28126b042eba38d6bef143a66706d219d720",
+      "size": 16609,
+      "normalized_sha256": "9d62420cc7e844e1378b4c6625ab28126b042eba38d6bef143a66706d219d720"
+    },
+    "tests/bigqmt_signal_trader/test_sector_write_api.py": {
+      "role": "observe",
+      "sha256": "71855c04c537c8b86c6ddfc4c4ebcc1a5bb1ea7ad482dee8b6d847366a64b00a",
+      "size": 15486,
+      "normalized_sha256": "71855c04c537c8b86c6ddfc4c4ebcc1a5bb1ea7ad482dee8b6d847366a64b00a"
+    },
+    "tests/bigqmt_signal_trader/test_serial_bridge.py": {
+      "role": "observe",
+      "sha256": "60b13beace013952bf3447737f5ca454bd7bb763587109fb963f6bc139d3a8d4",
+      "size": 32424,
+      "normalized_sha256": "6a644ef6b5a6ce2eb800b47ccc8127a624a7999bb0924ce6c003d3a82b6c239e"
+    },
+    "tests/bigqmt_signal_trader/test_settlement_reused_remark.py": {
+      "role": "observe",
+      "sha256": "ab07709e6b9911a60bd61615951d86885ac818182c54cd420cb0f0674ec643e3",
+      "size": 14794,
+      "normalized_sha256": "ab07709e6b9911a60bd61615951d86885ac818182c54cd420cb0f0674ec643e3"
+    },
+    "tests/bigqmt_signal_trader/test_shm_transport.py": {
+      "role": "observe",
+      "sha256": "13f30a44484673957dbbfd171ecf1bc1397047b4165981b152b9b71e2d6c4638",
+      "size": 16136,
+      "normalized_sha256": "13f30a44484673957dbbfd171ecf1bc1397047b4165981b152b9b71e2d6c4638"
+    },
+    "tests/bigqmt_signal_trader/test_slow_request_log.py": {
+      "role": "observe",
+      "sha256": "72521026ca8aba56df38fde16a3b581e72edd9152d4d147976efda7d473364fc",
+      "size": 10118,
+      "normalized_sha256": "72521026ca8aba56df38fde16a3b581e72edd9152d4d147976efda7d473364fc"
+    },
+    "tests/bigqmt_signal_trader/test_socket_gates.py": {
+      "role": "observe",
+      "sha256": "5edc1afd74dc3f7d5c92e16a6f1e8827dbffa1f0d3a9fabe41616e7eee2bc6d9",
+      "size": 3198,
+      "normalized_sha256": "5edc1afd74dc3f7d5c92e16a6f1e8827dbffa1f0d3a9fabe41616e7eee2bc6d9"
+    },
+    "tests/bigqmt_signal_trader/test_strategy_name_attribution.py": {
+      "role": "observe",
+      "sha256": "ccb9a91f415a89fada6d57eaf5ce403f26e5f921a9163e33098fb86b0b7d8de1",
+      "size": 12482,
+      "normalized_sha256": "ccb9a91f415a89fada6d57eaf5ce403f26e5f921a9163e33098fb86b0b7d8de1"
+    },
+    "tests/bigqmt_signal_trader/test_subscribe_passthrough.py": {
+      "role": "observe",
+      "sha256": "a29b5b09e3a93233e8315e6f30902141c56d8c667d7349d8bb24d4acbb918a80",
+      "size": 5778,
+      "normalized_sha256": "a29b5b09e3a93233e8315e6f30902141c56d8c667d7349d8bb24d4acbb918a80"
+    },
+    "tests/bigqmt_signal_trader/test_subscribe_prime_and_ready.py": {
+      "role": "observe",
+      "sha256": "5a16d1aa010a07afb7f43511afe0a87e2c18a5fcd78a5da786632b6aefd66060",
+      "size": 7188,
+      "normalized_sha256": "5a16d1aa010a07afb7f43511afe0a87e2c18a5fcd78a5da786632b6aefd66060"
+    },
+    "tests/bigqmt_signal_trader/test_subscribe_quote.py": {
+      "role": "observe",
+      "sha256": "feba64bc62a6b1807f367f924645ae3d361e7e5abb4f84e787af9bcb0cd4d4a8",
+      "size": 12549,
+      "normalized_sha256": "feba64bc62a6b1807f367f924645ae3d361e7e5abb4f84e787af9bcb0cd4d4a8"
+    },
+    "tests/bigqmt_signal_trader/test_subscription_code_case.py": {
+      "role": "observe",
+      "sha256": "1e331497b9da8f89e7c34952903877c91c4a44da3b0f8936978ae39d7e51e691",
+      "size": 5280,
+      "normalized_sha256": "1e331497b9da8f89e7c34952903877c91c4a44da3b0f8936978ae39d7e51e691"
+    },
+    "tests/bigqmt_signal_trader/test_suspend_flag_column.py": {
+      "role": "observe",
+      "sha256": "9dac78c7d40eea1a59a84529a42a9cb8236d6f7277b0dc447601e92f362734e2",
+      "size": 3868,
+      "normalized_sha256": "9dac78c7d40eea1a59a84529a42a9cb8236d6f7277b0dc447601e92f362734e2"
+    },
+    "tests/bigqmt_signal_trader/test_sync_deployment.py": {
+      "role": "observe",
+      "sha256": "f19a2649dd893e6cfb57db4ac63d9108130892b6fbe9e8179f67af622d31b3d6",
+      "size": 9318,
+      "normalized_sha256": "f19a2649dd893e6cfb57db4ac63d9108130892b6fbe9e8179f67af622d31b3d6"
+    },
+    "tests/bigqmt_signal_trader/test_to_jsonable_fastpath.py": {
+      "role": "observe",
+      "sha256": "7b8d895a6aea899487e68576303bbef0eebac90e6c036805a19898ca255d793c",
+      "size": 5633,
+      "normalized_sha256": "7b8d895a6aea899487e68576303bbef0eebac90e6c036805a19898ca255d793c"
+    },
+    "tests/bigqmt_signal_trader/test_trade_context_deferral_guard.py": {
+      "role": "observe",
+      "sha256": "e947de941d686fe3850c13649b703e5ea01af9774552ced13d82636551ce5ca4",
+      "size": 6742,
+      "normalized_sha256": "e947de941d686fe3850c13649b703e5ea01af9774552ced13d82636551ce5ca4"
+    },
+    "tests/bigqmt_signal_trader/test_transport_selection.py": {
+      "role": "observe",
+      "sha256": "191c0439f0d07e8c9a3e6c050e7ecae4104cb17564e6cf16b7698a2f94851751",
+      "size": 2129,
+      "normalized_sha256": "191c0439f0d07e8c9a3e6c050e7ecae4104cb17564e6cf16b7698a2f94851751"
+    },
+    "tests/bigqmt_signal_trader/test_transports.py": {
+      "role": "observe",
+      "sha256": "cb9ba262415a0862105633ff55657f68e54f6bbef87cbb345b683e174bd4500b",
+      "size": 9379,
+      "normalized_sha256": "cb9ba262415a0862105633ff55657f68e54f6bbef87cbb345b683e174bd4500b"
+    },
+    "tests/bigqmt_signal_trader/test_typed_payload_fastpath.py": {
+      "role": "observe",
+      "sha256": "15aa9bbb58222adef6e37a2b248b44de2ac3b1f3f69606cbfbdbb2c42158928a",
+      "size": 5981,
+      "normalized_sha256": "15aa9bbb58222adef6e37a2b248b44de2ac3b1f3f69606cbfbdbb2c42158928a"
+    },
+    "tests/bigqmt_signal_trader/test_unknown_order_type_message.py": {
+      "role": "observe",
+      "sha256": "297688a3a42e6c4afee2d5509e927f88185475e73bc1d93ce5a6d7d970a9c0e5",
+      "size": 4053,
+      "normalized_sha256": "297688a3a42e6c4afee2d5509e927f88185475e73bc1d93ce5a6d7d970a9c0e5"
+    },
+    "tests/bigqmt_signal_trader/test_vk_adapters.py": {
+      "role": "observe",
+      "sha256": "6b4f1aa7845ec109059d4cc990aedc312e6ddf024ecb761d783c7320cce8d743",
+      "size": 8178,
+      "normalized_sha256": "6b4f1aa7845ec109059d4cc990aedc312e6ddf024ecb761d783c7320cce8d743"
+    },
+    "tests/bigqmt_signal_trader/test_vk_enabled_switch.py": {
+      "role": "observe",
+      "sha256": "30df8ac7754792ee648004bd1b0df7a232a8cc7e717709d6ff48a95f5ad40cce",
+      "size": 7404,
+      "normalized_sha256": "30df8ac7754792ee648004bd1b0df7a232a8cc7e717709d6ff48a95f5ad40cce"
+    },
+    "tests/bigqmt_signal_trader/test_vk_key_ttl.py": {
+      "role": "observe",
+      "sha256": "2a8a0b3c0e6b78eb1570a6c78e5bc0f05b5bf7b11a6be33bbdab962169ff6c20",
+      "size": 7596,
+      "normalized_sha256": "2a8a0b3c0e6b78eb1570a6c78e5bc0f05b5bf7b11a6be33bbdab962169ff6c20"
+    },
+    "tests/bigqmt_signal_trader/test_vk_reply_round_trips.py": {
+      "role": "observe",
+      "sha256": "41199a4e24c99da14c2ee82afa72e95795bb1f70f44acc71a6024839914ae253",
+      "size": 6848,
+      "normalized_sha256": "41199a4e24c99da14c2ee82afa72e95795bb1f70f44acc71a6024839914ae253"
+    },
+    "tests/bigqmt_signal_trader/test_vk_rpc.py": {
+      "role": "observe",
+      "sha256": "0190031420d5e03e6f82e412c98b4b49f1d602234fff3b7d74ca2b2d74059438",
+      "size": 69788,
+      "normalized_sha256": "0190031420d5e03e6f82e412c98b4b49f1d602234fff3b7d74ca2b2d74059438"
+    },
+    "tests/bigqmt_signal_trader/test_vk_safe_value.py": {
+      "role": "observe",
+      "sha256": "5d0ec628094703a828e9f3b00953b63eff0b7788aae6c42fcbf2c828d42e13ce",
+      "size": 2677,
+      "normalized_sha256": "5d0ec628094703a828e9f3b00953b63eff0b7788aae6c42fcbf2c828d42e13ce"
+    },
+    "tests/bigqmt_signal_trader/test_vk_shutdown_quiet.py": {
+      "role": "observe",
+      "sha256": "c9d07225418fe91cf46c23a30737f79b3273e77eb47cf54684387b312c46f9d6",
+      "size": 4235,
+      "normalized_sha256": "c9d07225418fe91cf46c23a30737f79b3273e77eb47cf54684387b312c46f9d6"
+    },
+    "tests/bigqmt_signal_trader/test_vk_streams_and_downloads.py": {
+      "role": "observe",
+      "sha256": "efc047c0f47346a9792a436e2f1cf9a6c0e91ea248526d08666daff7f0263ed1",
+      "size": 4574,
+      "normalized_sha256": "efc047c0f47346a9792a436e2f1cf9a6c0e91ea248526d08666daff7f0263ed1"
+    },
+    "tests/bigqmt_signal_trader/test_weekly_pre_close_backfill.py": {
+      "role": "observe",
+      "sha256": "6973072134ab8148cf41cc84ae38d17f924b680bde17536e6d3b09475c5f7a72",
+      "size": 14705,
+      "normalized_sha256": "6973072134ab8148cf41cc84ae38d17f924b680bde17536e6d3b09475c5f7a72"
+    },
+    "tests/bigqmt_signal_trader/test_whole_quote_client.py": {
+      "role": "observe",
+      "sha256": "17e6571c66838fd0a3f7aa23ee730798edd536931af8ef569e7985c7bbdd6a75",
+      "size": 13509,
+      "normalized_sha256": "17e6571c66838fd0a3f7aa23ee730798edd536931af8ef569e7985c7bbdd6a75"
+    },
+    "tests/bigqmt_signal_trader/test_whole_quote_e2e.py": {
+      "role": "observe",
+      "sha256": "b6730d7e7190325ceb5b35b2f34861e8e8b52f4b3d4eead02c4298c65488c654",
+      "size": 7195,
+      "normalized_sha256": "b6730d7e7190325ceb5b35b2f34861e8e8b52f4b3d4eead02c4298c65488c654"
+    },
+    "tests/bigqmt_signal_trader/test_whole_quote_rpc_handlers.py": {
+      "role": "observe",
+      "sha256": "12ce5598eab1b73d17faf0964045b414592848f729824db05125be371759e0db",
+      "size": 4434,
+      "normalized_sha256": "12ce5598eab1b73d17faf0964045b414592848f729824db05125be371759e0db"
+    },
+    "tests/bigqmt_signal_trader/test_xtdata_shim.py": {
+      "role": "observe",
+      "sha256": "b1dc233e1668cd0cc4e27ed469146c8f5c87481b0472c490b45afd790c64d499",
+      "size": 4478,
+      "normalized_sha256": "b1dc233e1668cd0cc4e27ed469146c8f5c87481b0472c490b45afd790c64d499"
+    },
+    "tests/bigqmt_signal_trader/test_xtdata_whole_quote.py": {
+      "role": "observe",
+      "sha256": "89da4153603334a74b129be1525fb2c2c01f7eab02ae30595d1b54bc4263ea42",
+      "size": 3223,
+      "normalized_sha256": "89da4153603334a74b129be1525fb2c2c01f7eab02ae30595d1b54bc4263ea42"
+    },
+    "tests/bigqmt_signal_trader/test_xtquant_compat.py": {
+      "role": "observe",
+      "sha256": "5683253a1566027a14ba3b067e384e9b2ee22e2cb9f061d42c3ba2723547ea5e",
+      "size": 45397,
+      "normalized_sha256": "5683253a1566027a14ba3b067e384e9b2ee22e2cb9f061d42c3ba2723547ea5e"
+    },
+    "tests/bigqmt_signal_trader/test_xtquant_compat_contract.py": {
+      "role": "observe",
+      "sha256": "a1604cd898abf9ffe20c19b3296c5fe4172ec00cebc29b4d2ab0e77adc8a084e",
+      "size": 16487,
+      "normalized_sha256": "a1604cd898abf9ffe20c19b3296c5fe4172ec00cebc29b4d2ab0e77adc8a084e"
+    },
+    "tests/data/qmt_bundled_xtconstant_names.txt": {
+      "role": "observe",
+      "sha256": "dc032044f2f5231a99c4bc16f665f55a0f9d8f73bbc68e6cd3b7bfbcb8ac760c",
+      "size": 2711,
+      "normalized_sha256": "dc032044f2f5231a99c4bc16f665f55a0f9d8f73bbc68e6cd3b7bfbcb8ac760c"
+    },
+    "tests/test_architecture.py": {
+      "role": "observe",
+      "sha256": "1dffab36e8a64938eaa33d2a04007ec8d3bedf7c46756d721f32eeec42046065",
+      "size": 21989,
+      "normalized_sha256": "1dffab36e8a64938eaa33d2a04007ec8d3bedf7c46756d721f32eeec42046065"
+    },
+    "tests/test_credit_api_report.py": {
+      "role": "observe",
+      "sha256": "a07db634add053b2da5148752825aba2de4186a7720379420dab0b4d225bfaae",
+      "size": 17854,
+      "normalized_sha256": "a07db634add053b2da5148752825aba2de4186a7720379420dab0b4d225bfaae"
+    },
+    "tests/test_dependency_constraints.py": {
+      "role": "observe",
+      "sha256": "2d5b39dd7e0a8d1eb73e56b56ae39aa771650c04b6508bb671bf8a1d65c01019",
+      "size": 1570,
+      "normalized_sha256": "2d5b39dd7e0a8d1eb73e56b56ae39aa771650c04b6508bb671bf8a1d65c01019"
+    },
+    "tests/test_serial_bridge_gui.py": {
+      "role": "observe",
+      "sha256": "a702e5b4970250b0d3c4e67c872594bdc9920f15cf6d1a189039a42e0e4d25d5",
+      "size": 8402,
+      "normalized_sha256": "a702e5b4970250b0d3c4e67c872594bdc9920f15cf6d1a189039a42e0e4d25d5"
+    },
+    "tests/test_serial_controller_core.py": {
+      "role": "observe",
+      "sha256": "42af159dabb9d54ba6d40db8882c7fb4cfc1277d4cad4c728dacd65a6c93c4d1",
+      "size": 17094,
+      "normalized_sha256": "42af159dabb9d54ba6d40db8882c7fb4cfc1277d4cad4c728dacd65a6c93c4d1"
+    },
+    "tests/test_single_file_build.py": {
+      "role": "observe",
+      "sha256": "32066eb64ba93ba47e87eaaebfe9521ad1de4ab6d75dc9851c4a21828b294aa2",
+      "size": 11801,
+      "normalized_sha256": "32066eb64ba93ba47e87eaaebfe9521ad1de4ab6d75dc9851c4a21828b294aa2"
+    },
+    "tests/test_version_stamp.py": {
+      "role": "observe",
+      "sha256": "30beba16f6fae06cc8eae5628d911a2bd6b6bb90a7dc9f7ac2fdf38b7150bed8",
+      "size": 5785,
+      "normalized_sha256": "30beba16f6fae06cc8eae5628d911a2bd6b6bb90a7dc9f7ac2fdf38b7150bed8"
+    },
+    "tests/test_xtquant_shim_import.py": {
+      "role": "observe",
+      "sha256": "907055b9e271642a3d0f9a974a65e39b7d4d19b888b387e773e7eec5bb3595ae",
+      "size": 5749,
+      "normalized_sha256": "907055b9e271642a3d0f9a974a65e39b7d4d19b888b387e773e7eec5bb3595ae"
+    },
+    "tools/bridge_gui.py": {
+      "role": "index",
+      "sha256": "2f9a636e552d8d9440f9b091729ae9fb86cbd7b8369e53f32bc6d1201d92f4f0",
+      "size": 74914,
+      "normalized_sha256": "2f9a636e552d8d9440f9b091729ae9fb86cbd7b8369e53f32bc6d1201d92f4f0"
+    },
+    "tools/build_gui_exe.py": {
+      "role": "index",
+      "sha256": "828aec400f184fb2e43fe1c4526dc2adfcad39bf5d7f94767b1cc2b2adf9af19",
+      "size": 1884,
+      "normalized_sha256": "828aec400f184fb2e43fe1c4526dc2adfcad39bf5d7f94767b1cc2b2adf9af19"
+    },
+    "tools/build_single_file.py": {
+      "role": "index",
+      "sha256": "3f53568df4773f8934b53b79b1b2417b87d54193fde33888e5414c3d1bdac4c0",
+      "size": 16050,
+      "normalized_sha256": "3f53568df4773f8934b53b79b1b2417b87d54193fde33888e5414c3d1bdac4c0"
+    },
+    "tools/credit_api_report.py": {
+      "role": "index",
+      "sha256": "1c104449d7ef88b31f8f84ad67f15129a311f1d122ae21096cf24abe533b9363",
+      "size": 32815,
+      "normalized_sha256": "1c104449d7ef88b31f8f84ad67f15129a311f1d122ae21096cf24abe533b9363"
+    },
+    "tools/serial_controller_core.py": {
+      "role": "index",
+      "sha256": "7e36ea9262e7bd772882c5983a771a89e89ff09a750b6698793bfc2677512580",
+      "size": 44703,
+      "normalized_sha256": "7e36ea9262e7bd772882c5983a771a89e89ff09a750b6698793bfc2677512580"
+    },
+    "tools/simulate_qmt.py": {
+      "role": "index",
+      "sha256": "6a3cbac43e8ed1ada11c99d833ad6bc0531417a9ac3269b60318884e04e11dd4",
+      "size": 12196,
+      "normalized_sha256": "6a3cbac43e8ed1ada11c99d833ad6bc0531417a9ac3269b60318884e04e11dd4"
+    },
+    "uv.lock": {
+      "role": "index",
+      "sha256": "0ba3e499dedfb485b8352271453968cac27155ebf75f892d592d804c6fdf3566",
+      "size": 99323,
+      "normalized_sha256": "0ba3e499dedfb485b8352271453968cac27155ebf75f892d592d804c6fdf3566"
+    }
+  },
+  "managed_scope": {
+    "version": "managed-scope-baseline/v1",
+    "policy_identity": "d29f65271df543e1968a7b683bb115717b12c8f6e72184d433152ddb589382ee",
+    "observe_change_policy": "review_required",
+    "budget_policy_identity": "15e9b37a6c57e9bf03c9df3d0d049eb5b9a7f5540f9d34960408114e2538a32d",
+    "budget_policy": {
+      "version": "cognition-budget-policy/v1",
+      "mode": "enforce",
+      "whole_index": {
+        "target_tokens": 200000,
+        "warning_tokens": 300000,
+        "max_tokens": 400000
+      },
+      "r": [
+        {
+          "min_c": 1,
+          "max_c": 4,
+          "target_tokens": 25,
+          "max_tokens": 50
+        },
+        {
+          "min_c": 5,
+          "max_c": 7,
+          "target_tokens": 45,
+          "max_tokens": 90
+        },
+        {
+          "min_c": 8,
+          "max_c": 8,
+          "target_tokens": 70,
+          "max_tokens": 140
+        },
+        {
+          "min_c": 9,
+          "max_c": 9,
+          "target_tokens": 90,
+          "max_tokens": 180
+        }
+      ],
+      "s": [
+        {
+          "min_c": 1,
+          "max_c": 4,
+          "target_tokens": 20,
+          "max_tokens": 40
+        },
+        {
+          "min_c": 5,
+          "max_c": 7,
+          "target_tokens": 40,
+          "max_tokens": 80
+        },
+        {
+          "min_c": 8,
+          "max_c": 8,
+          "target_tokens": 70,
+          "max_tokens": 140
+        },
+        {
+          "min_c": 9,
+          "max_c": 9,
+          "target_tokens": 100,
+          "max_tokens": 200
+        }
+      ]
+    },
+    "apply_authorization_mode": "auto"
+  }
+}
