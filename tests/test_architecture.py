@@ -367,6 +367,144 @@ class ArchitectureBoundaryTest(unittest.TestCase):
                 over.append("%s: %d > %d lines" % (mod, line_count, max_lines))
         self.assertEqual(over, [], "Module size ratchet exceeded: %r" % (over,))
 
+    def test_extracted_modules_have_no_undefined_names(self):
+        """Static undefined-name check on decomposed modules to catch missing imports."""
+        import builtins as _builtins
+
+        builtin_names = set(dir(_builtins)) | {
+            "__file__", "__name__", "__doc__", "__package__", "__spec__", "__builtins__",
+        }
+        checked = (
+            "bigqmt_signal_trader._coerce",
+            "bigqmt_signal_trader.rpc_codec",
+            "bigqmt_signal_trader.rpc_methods",
+            "bigqmt_signal_trader.rpc_service",
+            "bigqmt_signal_trader.client_config",
+            "bigqmt_signal_trader.strategy_warmup",
+            "bigqmt_signal_trader.transports._ipc_common",
+            "bigqmt_signal_trader.compat.models",
+            "bigqmt_signal_trader.compat.market_data",
+            "bigqmt_signal_trader.compat.xtdata",
+            "bigqmt_signal_trader.compat.xttrader",
+            "bigqmt_signal_trader.adapters._market_frames",
+            "bigqmt_signal_trader.adapters._financial_fields",
+        )
+
+        def _collect_targets(target, scope):
+            if isinstance(target, ast.Name):
+                scope.add(target.id)
+            elif isinstance(target, (ast.Tuple, ast.List)):
+                for elem in target.elts:
+                    _collect_targets(elem, scope)
+            elif isinstance(target, ast.Starred):
+                _collect_targets(target.value, scope)
+
+        def _gather_bindings(stmts, scope):
+            for st in stmts:
+                if isinstance(st, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+                    scope.add(st.name)
+                elif isinstance(st, ast.Import):
+                    for a in st.names:
+                        scope.add(a.asname or a.name.split(".")[0])
+                elif isinstance(st, ast.ImportFrom):
+                    for a in st.names:
+                        scope.add(a.asname or a.name)
+                elif isinstance(st, ast.Assign):
+                    for t in st.targets:
+                        _collect_targets(t, scope)
+                elif isinstance(st, (ast.AugAssign, ast.AnnAssign)):
+                    _collect_targets(st.target, scope)
+                elif isinstance(st, (ast.For, ast.AsyncFor)):
+                    _collect_targets(st.target, scope)
+                    _gather_bindings(st.body, scope)
+                    _gather_bindings(st.orelse, scope)
+                elif isinstance(st, (ast.With, ast.AsyncWith)):
+                    for item in st.items:
+                        if item.optional_vars is not None:
+                            _collect_targets(item.optional_vars, scope)
+                    _gather_bindings(st.body, scope)
+                elif isinstance(st, ast.Try):
+                    _gather_bindings(st.body, scope)
+                    _gather_bindings(st.orelse, scope)
+                    _gather_bindings(st.finalbody, scope)
+                    for h in st.handlers:
+                        if h.name:
+                            scope.add(h.name)
+                        _gather_bindings(h.body, scope)
+                elif isinstance(st, (ast.If, ast.While)):
+                    _gather_bindings(st.body, scope)
+                    _gather_bindings(st.orelse, scope)
+
+        undefined = []
+        for mod in checked:
+            self.assertIn(mod, self.modules)
+            tree = self.modules[mod][2]
+            mod_scope = set(builtin_names)
+            _gather_bindings(tree.body, mod_scope)
+
+            def _visit_scope(node, parent_scope):
+                local = set(parent_scope)
+                if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                    for a in node.args.posonlyargs + node.args.args + node.args.kwonlyargs:
+                        local.add(a.arg)
+                    if node.args.vararg:
+                        local.add(node.args.vararg.arg)
+                    if node.args.kwarg:
+                        local.add(node.args.kwarg.arg)
+                _gather_bindings(getattr(node, "body", []), local)
+
+                def _check_expr(expr, scope):
+                    if isinstance(expr, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                        for d in expr.args.defaults + [x for x in expr.args.kw_defaults if x]:
+                            _check_expr(d, scope)
+                        _visit_scope(expr, scope)
+                        return
+                    if isinstance(expr, ast.ClassDef):
+                        for b in expr.bases:
+                            _check_expr(b, scope)
+                        _visit_scope(expr, scope)
+                        return
+                    if isinstance(expr, ast.Lambda):
+                        lscope = set(scope)
+                        for a in expr.args.posonlyargs + expr.args.args + expr.args.kwonlyargs:
+                            lscope.add(a.arg)
+                        if expr.args.vararg:
+                            lscope.add(expr.args.vararg.arg)
+                        if expr.args.kwarg:
+                            lscope.add(expr.args.kwarg.arg)
+                        _check_expr(expr.body, lscope)
+                        return
+                    if isinstance(expr, (ast.ListComp, ast.SetComp, ast.GeneratorExp, ast.DictComp)):
+                        cscope = set(scope)
+                        for gen in expr.generators:
+                            _check_expr(gen.iter, cscope)
+                            _collect_targets(gen.target, cscope)
+                            for cond in gen.ifs:
+                                _check_expr(cond, cscope)
+                        if isinstance(expr, ast.DictComp):
+                            _check_expr(expr.key, cscope)
+                            _check_expr(expr.value, cscope)
+                        else:
+                            _check_expr(expr.elt, cscope)
+                        return
+                    if isinstance(expr, ast.NamedExpr):
+                        _check_expr(expr.value, scope)
+                        scope.add(expr.target.id)
+                        return
+                    if isinstance(expr, ast.Name) and isinstance(expr.ctx, ast.Load):
+                        if expr.id not in scope:
+                            undefined.append("%s:%d %s" % (mod, expr.lineno, expr.id))
+                        return
+                    for child in ast.iter_child_nodes(expr):
+                        _check_expr(child, scope)
+
+                for st in getattr(node, "body", []):
+                    _check_expr(st, local)
+
+            _visit_scope(tree, mod_scope)
+
+        self.assertEqual(undefined, [], "Undefined names detected: %r" % (undefined,))
+
 
 if __name__ == "__main__":
     unittest.main()

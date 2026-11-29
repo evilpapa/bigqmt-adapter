@@ -4,7 +4,17 @@ import os
 import time
 
 from xtquant import xtconstant as _xtconstant
-from xtquant.xtconstant import ORDER_UNKNOWN, STOCK_BUY, STOCK_SELL
+from xtquant.xtconstant import (
+    CREDIT_BUY,
+    CREDIT_BUY_SECU_REPAY,
+    CREDIT_FIN_BUY,
+    CREDIT_SELL,
+    CREDIT_SELL_SECU_REPAY,
+    CREDIT_SLO_SELL,
+    ORDER_UNKNOWN,
+    STOCK_BUY,
+    STOCK_SELL,
+)
 
 from .._coerce import env_bool as _env_bool, parse_bool as _bool_value
 from ..code_utils import is_bond_code

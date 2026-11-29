@@ -78,7 +78,11 @@ class NoHardcodedFallbackLeftTest(unittest.TestCase):
 
     def test_the_name_is_spelled_out_in_exactly_one_place(self):
         """The constant. Anywhere else is a site that ignores the config."""
-        lines = [line for line in self._source().splitlines()
+        import inspect
+        from bigqmt_signal_trader import rpc_methods
+
+        combined = "\n".join([inspect.getsource(rpc_methods), self._source()])
+        lines = [line for line in combined.splitlines()
                  if '"bigqmt_rpc"' in line
                  and not line.lstrip().startswith("#")]
 

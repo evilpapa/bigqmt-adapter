@@ -18,7 +18,10 @@ except ImportError:
     # 部分券商的 Python 环境缺少 logging，使用简化的日志实现。
     logging = None
 
-from ._coerce import env_bool as _env_bool
+try:
+    from ._coerce import env_bool as _env_bool
+except ImportError:
+    from bigqmt_signal_trader._coerce import env_bool as _env_bool
 
 _LOGGER_NAME = "bigqmt"
 _initialized = False

@@ -612,6 +612,7 @@ BigQmtXtData._bar_poller_provider = staticmethod(lambda: _BarPoller)
 BigQmtXtData._quote_client_id_provider = staticmethod(lambda: _quote_client_id())
 BigQmtXtTrader._default_client_cls = BigQmtRpcClient
 BigQmtXtTrader._load_client_config = staticmethod(lambda module_name=None: load_client_config(module_name))
+BigQmtXtTrader._log_provider = staticmethod(lambda: log)
 
 XtQuantTrader = BigQmtXtTrader
 

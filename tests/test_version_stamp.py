@@ -138,5 +138,9 @@ class SandboxVisibilityTest(unittest.TestCase):
             with io.open(path, encoding="utf-8") as handle:
                 source = handle.read()
 
-            self.assertIn("from bigqmt_signal_trader.version import", source,
-                          relative)
+            self.assertTrue(
+                "from bigqmt_signal_trader.version import" in source
+                or "from .version import" in source,
+                relative,
+            )
+            self.assertNotIn("from bigqmt_signal_trader import deployment_report", source, relative)

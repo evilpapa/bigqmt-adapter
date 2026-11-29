@@ -9,7 +9,7 @@ import threading
 import time
 import uuid
 
-from xtquant.xtconstant import ORDER_UNKNOWN, STOCK_BUY
+from xtquant.xtconstant import FIX_PRICE, ORDER_UNKNOWN, STOCK_BUY
 
 from .._coerce import as_row_list as _as_list, env_bool as _env_bool, parse_bool as _bool_value
 from ..client_config import env_float as _env_float, load_client_config
@@ -51,6 +51,7 @@ log = get_logger("xtquant_compat")
 class BigQmtXtTrader:
     _default_client_cls = None
     _load_client_config = staticmethod(load_client_config)
+    _log_provider = staticmethod(lambda: log)
     def __init__(
         self,
         path=None,
@@ -358,7 +359,7 @@ class BigQmtXtTrader:
         # 类型回答每个请求。
         if declared in (getattr(self, "_server_account_types", None) or []):
             return
-        log.warning(
+        self._log_provider().warning(
             "account_type 不匹配：客户端请求 %s，但 QMT 端部署配置为 %s。"
             "客户端 StockAccount 的类型不会传到服务端；请在 QMT 端本地配置中"
             "设置 BIGQMT_ACCOUNT_TYPE = %r，然后重启策略。"

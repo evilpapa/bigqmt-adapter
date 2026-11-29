@@ -7,6 +7,7 @@ import time
 import warnings
 
 from .._coerce import as_row_list as _as_list
+from ..code_utils import is_bond_code
 from ..logging_setup import get_logger
 
 log = get_logger("xtquant_compat")
