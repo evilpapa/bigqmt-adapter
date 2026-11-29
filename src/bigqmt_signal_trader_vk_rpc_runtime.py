@@ -103,11 +103,14 @@ RPC_LISTENER_METHODS                      = ("*",)  # "*" 展开为只读 RPC �
 RPC_TRANSPORT                             = "valkey" # 将所选传输方式和对应配置传给传输工厂。
 RPC_SERIAL_CONFIG                         = {}
 RPC_PIPE_CONFIG                           = {}
+RPC_COPYDATA_CONFIG                       = {}
 RPC_SHM_CONFIG                            = {}
 RPC_NATIVE_XTDATA_ENABLED                 = None # None 表示采用默认启用行为，也可显式传 True 或 False。
 QUOTE_PUSH_CONFIG                         = {}
 SCHEDULE_ADJUST_ENABLED                   = True
 SCHEDULE_ADJUST_INTERVAL                  = "500nMilliSecond"  # 主策略线程通过 adjust 处理 RPC 队列的间隔。缩短间隔可减少排队等待。设为 3 秒以下时，用调度日志确认目标终端的 run_time 确实按该间隔触发。
+ADJUST_LOG_ENABLED                        = None
+ADJUST_LOG_INTERVAL_SECONDS               = None
 RPC_DRAIN_BUDGET_SECONDS                  = None # 每次 adjust 处理 RPC 的时间上限（#303）。 None 表示取调度间隔且至少 0.5 秒，0 表示不设上限。
 RPC_ORDER_SETTLE_TIMEOUT_SECONDS          = None # 提交或撤单后等待委托确认的时间（#396）。未设置时由处理器使用默认的 3 秒。 显式设置 order_settle_timeout_seconds 才覆盖默认值。
 RPC_HEAVY_OFFLOAD                         = True # 队列模式可把符合条件的大型读取交给单独线程（#351），例如财务数据、全市场快照、逐笔或区间行情，以及超过标的数阈值的查询。这可减少 adjust 被占用的时间，重读取应答约多等 1～2 个调度周期。
@@ -204,57 +207,82 @@ def _report_account_type():
 
 _report_deployment()
 _report_account_type()
-VK_ENABLED = bool(BIGQMT_CONFIG.get("vk_enabled", BIGQMT_CONFIG.get("valkey_enabled", VK_ENABLED)))
-VK_ENABLED_EXPLICIT = "vk_enabled" in BIGQMT_CONFIG or "valkey_enabled" in BIGQMT_CONFIG
+
 # Keep direct runtime configuration in sync with the selected transport.
 _LOCAL_IPC_TRANSPORTS = ("serial", "pipe", "shm", "copydata")
-RPC_TRANSPORT                             = str(BIGQMT_CONFIG.get("transport", RPC_TRANSPORT)).lower()
-RPC_SERIAL_CONFIG                         = dict(BIGQMT_CONFIG.get("serial") or {})
-RPC_PIPE_CONFIG                           = dict(BIGQMT_CONFIG.get("pipe") or {})
-RPC_COPYDATA_CONFIG                       = dict(BIGQMT_CONFIG.get("copydata") or {})
-RPC_SHM_CONFIG                            = dict(BIGQMT_CONFIG.get("shm") or {})
-if BIGQMT_CONFIG.get("native_xtdata_enabled") is not None:
-    RPC_NATIVE_XTDATA_ENABLED = bool(BIGQMT_CONFIG.get("native_xtdata_enabled"))
-VK_HOST                               = BIGQMT_CONFIG.get("host", VK_HOST)
-VK_PORT                               = BIGQMT_CONFIG.get("port", VK_PORT)
-VK_DB                                 = BIGQMT_CONFIG.get("db", VK_DB)
-VK_USERNAME                           = BIGQMT_CONFIG.get("username", VK_USERNAME)
-VK_PASSWORD                           = BIGQMT_CONFIG.get("password", VK_PASSWORD)
-VK_URL                                = BIGQMT_CONFIG.get("url", VK_URL)
-VK_PROTOCOL                           = BIGQMT_CONFIG.get("protocol", VK_PROTOCOL)
-RPC_ALLOW_ORDER_METHODS                   = bool(BIGQMT_CONFIG.get("rpc_allow_order_methods", RPC_ALLOW_ORDER_METHODS))
-RPC_DEFAULT_STRATEGY_NAME                 = BIGQMT_CONFIG.get("rpc_default_strategy_name", RPC_DEFAULT_STRATEGY_NAME)
-RPC_PROCESS_IN_LISTENER                   = bool(BIGQMT_CONFIG.get("rpc_process_in_listener", RPC_PROCESS_IN_LISTENER and not RPC_ALLOW_ORDER_METHODS))
-RPC_BACKGROUND_THREADS                    = bool(BIGQMT_CONFIG.get("rpc_background_threads", RPC_BACKGROUND_THREADS))
-# The strategy side only honors an EXPLICIT rpc_background_threads on non-VK transports (absent = historical default, receiver threads on). Remember whether the local config named it so _apply_config can forward accordingly.
-RPC_BACKGROUND_THREADS_EXPLICIT           = "rpc_background_threads" in BIGQMT_CONFIG
-RPC_LISTENER_METHODS                      = tuple(BIGQMT_CONFIG.get("rpc_listener_methods", RPC_LISTENER_METHODS))
-QUOTE_PUSH_CONFIG                         = dict(BIGQMT_CONFIG.get("quote_push", QUOTE_PUSH_CONFIG))
-SCHEDULE_ADJUST_ENABLED                   = bool(BIGQMT_CONFIG.get("schedule_adjust", SCHEDULE_ADJUST_ENABLED))
-if not RPC_BACKGROUND_THREADS:
-    SCHEDULE_ADJUST_ENABLED = True
-SCHEDULE_ADJUST_INTERVAL                  = str(BIGQMT_CONFIG.get("schedule_adjust_interval", SCHEDULE_ADJUST_INTERVAL))
-ADJUST_LOG_ENABLED                        = BIGQMT_CONFIG.get("adjust_log_enabled")
-ADJUST_LOG_INTERVAL_SECONDS               = BIGQMT_CONFIG.get("adjust_log_interval_seconds")
-RPC_DRAIN_BUDGET_SECONDS                  = BIGQMT_CONFIG.get("drain_budget_seconds", RPC_DRAIN_BUDGET_SECONDS)
-RPC_ORDER_SETTLE_TIMEOUT_SECONDS          = BIGQMT_CONFIG.get("order_settle_timeout_seconds", RPC_ORDER_SETTLE_TIMEOUT_SECONDS)
-RPC_HEAVY_OFFLOAD                         = bool(BIGQMT_CONFIG.get("rpc_heavy_offload", RPC_HEAVY_OFFLOAD))
-RPC_HEAVY_CODES_THRESHOLD                 = int(BIGQMT_CONFIG.get("rpc_heavy_codes_threshold", RPC_HEAVY_CODES_THRESHOLD))
-FULL_TICK_CACHE_ENABLED                   = bool(BIGQMT_CONFIG.get("full_tick_cache_enabled", FULL_TICK_CACHE_ENABLED))
-FULL_TICK_DEMAND_TTL_SECONDS              = float(BIGQMT_CONFIG.get("full_tick_demand_ttl_seconds", FULL_TICK_DEMAND_TTL_SECONDS))
-FULL_TICK_CACHE_TTL_SECONDS               = float(BIGQMT_CONFIG.get("full_tick_cache_ttl_seconds", FULL_TICK_CACHE_TTL_SECONDS))
-FULL_TICK_REFRESH_INTERVAL_SECONDS        = float(BIGQMT_CONFIG.get("full_tick_refresh_interval_seconds", FULL_TICK_REFRESH_INTERVAL_SECONDS))
-FULL_TICK_MARKET_REFRESH_INTERVAL_SECONDS = float(BIGQMT_CONFIG.get("full_tick_market_refresh_interval_seconds", FULL_TICK_MARKET_REFRESH_INTERVAL_SECONDS))
-FULL_TICK_REFRESH_MAX_WALL_SECONDS        = float(BIGQMT_CONFIG.get("full_tick_refresh_max_wall_seconds", FULL_TICK_REFRESH_MAX_WALL_SECONDS))
-FULL_TICK_MAX_REQUESTS                    = int(BIGQMT_CONFIG.get("full_tick_max_requests", FULL_TICK_MAX_REQUESTS))
-DOWNLOAD_JOBS_ENABLED                     = bool(BIGQMT_CONFIG.get("download_jobs_enabled", DOWNLOAD_JOBS_ENABLED))
-DOWNLOAD_JOB_CHUNK_SIZE                   = int(BIGQMT_CONFIG.get("download_job_chunk_size", DOWNLOAD_JOB_CHUNK_SIZE))
-DOWNLOAD_JOB_MAX_WALL_SECONDS             = float(BIGQMT_CONFIG.get("download_job_max_wall_seconds", DOWNLOAD_JOB_MAX_WALL_SECONDS))
-DOWNLOAD_JOB_TTL_SECONDS                  = int(BIGQMT_CONFIG.get("download_job_ttl_seconds", DOWNLOAD_JOB_TTL_SECONDS))
-EXEC_EVENTS_ENABLED                       = bool(BIGQMT_CONFIG.get("exec_events_enabled", EXEC_EVENTS_ENABLED))
-EXEC_EVENTS_DEBUG_RAW_FIELDS              = bool(BIGQMT_CONFIG.get("exec_events_debug_raw_fields", EXEC_EVENTS_DEBUG_RAW_FIELDS))
-# issue #161: sysid-less order events are held this long waiting for their sysid-bearing twin; 0 publishes every event immediately (old behaviour).
-EXEC_EVENTS_HOLD_PRESYSID_SECONDS         = float(BIGQMT_CONFIG.get("exec_events_hold_presysid_seconds", 0.8))
+VK_ENABLED_EXPLICIT = False
+RPC_BACKGROUND_THREADS_EXPLICIT = False
+
+# Single source of truth for parsing BIGQMT_CONFIG into module-level runtime globals.
+_RUNTIME_SIMPLE_FIELDS = (
+    ("VK_HOST",                                  "host",                                  None),
+    ("VK_PORT",                                  "port",                                  None),
+    ("VK_DB",                                    "db",                                    None),
+    ("VK_USERNAME",                              "username",                              None),
+    ("VK_PASSWORD",                              "password",                              None),
+    ("VK_URL",                                   "url",                                   None),
+    ("VK_PROTOCOL",                              "protocol",                              None),
+    ("RPC_ALLOW_ORDER_METHODS",                  "rpc_allow_order_methods",               bool),
+    ("RPC_DEFAULT_STRATEGY_NAME",                "rpc_default_strategy_name",             None),
+    ("RPC_BACKGROUND_THREADS",                   "rpc_background_threads",                bool),
+    ("RPC_LISTENER_METHODS",                     "rpc_listener_methods",                  tuple),
+    ("QUOTE_PUSH_CONFIG",                        "quote_push",                            dict),
+    ("SCHEDULE_ADJUST_INTERVAL",                 "schedule_adjust_interval",              str),
+    ("RPC_DRAIN_BUDGET_SECONDS",                 "drain_budget_seconds",                  None),
+    ("RPC_ORDER_SETTLE_TIMEOUT_SECONDS",         "order_settle_timeout_seconds",          None),
+    ("RPC_HEAVY_OFFLOAD",                        "rpc_heavy_offload",                     bool),
+    ("RPC_HEAVY_CODES_THRESHOLD",                "rpc_heavy_codes_threshold",             int),
+    ("FULL_TICK_CACHE_ENABLED",                  "full_tick_cache_enabled",               bool),
+    ("FULL_TICK_DEMAND_TTL_SECONDS",             "full_tick_demand_ttl_seconds",          float),
+    ("FULL_TICK_CACHE_TTL_SECONDS",              "full_tick_cache_ttl_seconds",           float),
+    ("FULL_TICK_REFRESH_INTERVAL_SECONDS",       "full_tick_refresh_interval_seconds",    float),
+    ("FULL_TICK_MARKET_REFRESH_INTERVAL_SECONDS","full_tick_market_refresh_interval_seconds", float),
+    ("FULL_TICK_REFRESH_MAX_WALL_SECONDS",       "full_tick_refresh_max_wall_seconds",    float),
+    ("FULL_TICK_MAX_REQUESTS",                   "full_tick_max_requests",                int),
+    ("DOWNLOAD_JOBS_ENABLED",                    "download_jobs_enabled",                 bool),
+    ("DOWNLOAD_JOB_CHUNK_SIZE",                  "download_job_chunk_size",               int),
+    ("DOWNLOAD_JOB_MAX_WALL_SECONDS",            "download_job_max_wall_seconds",         float),
+    ("DOWNLOAD_JOB_TTL_SECONDS",                 "download_job_ttl_seconds",              int),
+    ("EXEC_EVENTS_ENABLED",                      "exec_events_enabled",                   bool),
+    ("EXEC_EVENTS_DEBUG_RAW_FIELDS",             "exec_events_debug_raw_fields",          bool),
+    ("EXEC_EVENTS_HOLD_PRESYSID_SECONDS",        "exec_events_hold_presysid_seconds",     float),
+)
+
+_RUNTIME_SUBCONFIG_FIELDS = (
+    ("RPC_SERIAL_CONFIG",   "serial"),
+    ("RPC_PIPE_CONFIG",     "pipe"),
+    ("RPC_COPYDATA_CONFIG", "copydata"),
+    ("RPC_SHM_CONFIG",      "shm"),
+)
+
+
+def _update_runtime_globals(cfg):
+    """Apply a BIGQMT_CONFIG dict onto module globals (used at import and reconfiguration)."""
+    cfg = cfg or {}
+    ns = globals()
+    for attr, key in _RUNTIME_SUBCONFIG_FIELDS:
+        ns[attr] = dict(cfg.get(key) or {})
+    ns["VK_ENABLED"] = bool(cfg.get("vk_enabled", cfg.get("valkey_enabled", ns["VK_ENABLED"])))
+    ns["VK_ENABLED_EXPLICIT"] = "vk_enabled" in cfg or "valkey_enabled" in cfg
+    ns["RPC_BACKGROUND_THREADS_EXPLICIT"] = "rpc_background_threads" in cfg
+    ns["RPC_TRANSPORT"] = str(cfg.get("transport", ns["RPC_TRANSPORT"])).lower()
+    if cfg.get("native_xtdata_enabled") is not None:
+        ns["RPC_NATIVE_XTDATA_ENABLED"] = bool(cfg.get("native_xtdata_enabled"))
+    for attr, key, coercer in _RUNTIME_SIMPLE_FIELDS:
+        raw = cfg.get(key, ns[attr])
+        ns[attr] = coercer(raw) if coercer is not None else raw
+    # Process-in-listener defaults off when order methods are enabled unless explicitly set.
+    ns["RPC_PROCESS_IN_LISTENER"] = bool(
+        cfg.get("rpc_process_in_listener", ns["RPC_PROCESS_IN_LISTENER"] and not ns["RPC_ALLOW_ORDER_METHODS"])
+    )
+    # Non-background (drain) mode requires scheduled adjust so QMT pumps the queue.
+    sched = bool(cfg.get("schedule_adjust", ns["SCHEDULE_ADJUST_ENABLED"]))
+    ns["SCHEDULE_ADJUST_ENABLED"] = True if not ns["RPC_BACKGROUND_THREADS"] else sched
+    ns["ADJUST_LOG_ENABLED"] = cfg.get("adjust_log_enabled")
+    ns["ADJUST_LOG_INTERVAL_SECONDS"] = cfg.get("adjust_log_interval_seconds")
+
+
+_update_runtime_globals(BIGQMT_CONFIG)
 
 
 def _vk_block():
@@ -358,60 +386,7 @@ def configure_runtime_account(account_id):
 
 
 def configure_runtime_vk(vk_config):
-    global VK_ENABLED, VK_HOST, VK_PORT, VK_DB, VK_USERNAME, VK_PASSWORD, RPC_ALLOW_ORDER_METHODS, RPC_DEFAULT_STRATEGY_NAME, RPC_PROCESS_IN_LISTENER, RPC_BACKGROUND_THREADS, RPC_LISTENER_METHODS, SCHEDULE_ADJUST_ENABLED, SCHEDULE_ADJUST_INTERVAL, FULL_TICK_CACHE_ENABLED, FULL_TICK_DEMAND_TTL_SECONDS, FULL_TICK_CACHE_TTL_SECONDS, FULL_TICK_REFRESH_INTERVAL_SECONDS, FULL_TICK_MARKET_REFRESH_INTERVAL_SECONDS, FULL_TICK_REFRESH_MAX_WALL_SECONDS, FULL_TICK_MAX_REQUESTS, RPC_TRANSPORT, QUOTE_PUSH_CONFIG, DOWNLOAD_JOBS_ENABLED, DOWNLOAD_JOB_CHUNK_SIZE, DOWNLOAD_JOB_MAX_WALL_SECONDS, DOWNLOAD_JOB_TTL_SECONDS, EXEC_EVENTS_ENABLED, EXEC_EVENTS_DEBUG_RAW_FIELDS, EXEC_EVENTS_HOLD_PRESYSID_SECONDS, RPC_BACKGROUND_THREADS_EXPLICIT, RPC_DRAIN_BUDGET_SECONDS, RPC_HEAVY_OFFLOAD, RPC_HEAVY_CODES_THRESHOLD, VK_ENABLED_EXPLICIT, RPC_NATIVE_XTDATA_ENABLED, RPC_ORDER_SETTLE_TIMEOUT_SECONDS
-    global RPC_SERIAL_CONFIG, RPC_PIPE_CONFIG, RPC_COPYDATA_CONFIG, RPC_SHM_CONFIG, VK_URL, VK_PROTOCOL
-    global ADJUST_LOG_ENABLED, ADJUST_LOG_INTERVAL_SECONDS
-    vk_config = vk_config or {}
-    RPC_SERIAL_CONFIG                         = dict(vk_config.get("serial") or {})
-    RPC_PIPE_CONFIG                           = dict(vk_config.get("pipe") or {})
-    RPC_COPYDATA_CONFIG                       = dict(vk_config.get("copydata") or {})
-    RPC_SHM_CONFIG                            = dict(vk_config.get("shm") or {})
-    RPC_BACKGROUND_THREADS_EXPLICIT           = "rpc_background_threads" in vk_config
-    VK_ENABLED_EXPLICIT = "vk_enabled" in vk_config or "valkey_enabled" in vk_config
-    if vk_config.get("native_xtdata_enabled") is not None:
-        RPC_NATIVE_XTDATA_ENABLED = bool(vk_config.get("native_xtdata_enabled"))
-    VK_ENABLED = bool(vk_config.get("vk_enabled", vk_config.get("valkey_enabled", VK_ENABLED)))
-    VK_HOST                   = vk_config.get("host",                         VK_HOST)
-    VK_PORT                   = vk_config.get("port",                         VK_PORT)
-    VK_DB                     = vk_config.get("db",                           VK_DB)
-    VK_USERNAME               = vk_config.get("username",                     VK_USERNAME)
-    VK_PASSWORD               = vk_config.get("password",                     VK_PASSWORD)
-    VK_URL                    = vk_config.get("url",                          VK_URL)
-    VK_PROTOCOL               = vk_config.get("protocol",                     VK_PROTOCOL)
-    RPC_ALLOW_ORDER_METHODS   = bool(vk_config.get("rpc_allow_order_methods", RPC_ALLOW_ORDER_METHODS))
-    RPC_DEFAULT_STRATEGY_NAME = vk_config.get("rpc_default_strategy_name",    RPC_DEFAULT_STRATEGY_NAME)
-    RPC_PROCESS_IN_LISTENER   = bool(vk_config.get("rpc_process_in_listener", RPC_PROCESS_IN_LISTENER    and not RPC_ALLOW_ORDER_METHODS))
-    RPC_BACKGROUND_THREADS    = bool(vk_config.get("rpc_background_threads",  RPC_BACKGROUND_THREADS))
-    RPC_LISTENER_METHODS      = tuple(vk_config.get("rpc_listener_methods",   RPC_LISTENER_METHODS))
-    RPC_TRANSPORT             = str(vk_config.get("transport",                RPC_TRANSPORT)).lower()
-    QUOTE_PUSH_CONFIG         = dict(vk_config.get("quote_push",              QUOTE_PUSH_CONFIG))
-
-    # run_time 为 adjust 限频。未注册定时器时，QMT 可能高频调用 adjust，
-    # 占用 GIL，导致后台线程饥饿和 RPC 超时。非后台模式强制启用调度。
-    SCHEDULE_ADJUST_ENABLED                   = bool(vk_config.get("schedule_adjust", SCHEDULE_ADJUST_ENABLED))
-    if not RPC_BACKGROUND_THREADS:
-        SCHEDULE_ADJUST_ENABLED = True
-    SCHEDULE_ADJUST_INTERVAL                  = str(vk_config.get("schedule_adjust_interval", SCHEDULE_ADJUST_INTERVAL))
-    ADJUST_LOG_ENABLED                        = vk_config.get("adjust_log_enabled")
-    ADJUST_LOG_INTERVAL_SECONDS               = vk_config.get("adjust_log_interval_seconds")
-    RPC_DRAIN_BUDGET_SECONDS                  = vk_config.get("drain_budget_seconds", RPC_DRAIN_BUDGET_SECONDS)
-    RPC_ORDER_SETTLE_TIMEOUT_SECONDS          = vk_config.get("order_settle_timeout_seconds", RPC_ORDER_SETTLE_TIMEOUT_SECONDS)
-    RPC_HEAVY_OFFLOAD                         = bool(vk_config.get("rpc_heavy_offload", RPC_HEAVY_OFFLOAD))
-    RPC_HEAVY_CODES_THRESHOLD                 = int(vk_config.get("rpc_heavy_codes_threshold", RPC_HEAVY_CODES_THRESHOLD))
-    FULL_TICK_CACHE_ENABLED                   = bool(vk_config.get("full_tick_cache_enabled", FULL_TICK_CACHE_ENABLED))
-    FULL_TICK_DEMAND_TTL_SECONDS              = float(vk_config.get("full_tick_demand_ttl_seconds", FULL_TICK_DEMAND_TTL_SECONDS))
-    FULL_TICK_CACHE_TTL_SECONDS               = float(vk_config.get("full_tick_cache_ttl_seconds", FULL_TICK_CACHE_TTL_SECONDS))
-    FULL_TICK_REFRESH_INTERVAL_SECONDS        = float(vk_config.get("full_tick_refresh_interval_seconds", FULL_TICK_REFRESH_INTERVAL_SECONDS))
-    FULL_TICK_MARKET_REFRESH_INTERVAL_SECONDS = float(vk_config.get("full_tick_market_refresh_interval_seconds", FULL_TICK_MARKET_REFRESH_INTERVAL_SECONDS))
-    FULL_TICK_REFRESH_MAX_WALL_SECONDS        = float(vk_config.get("full_tick_refresh_max_wall_seconds", FULL_TICK_REFRESH_MAX_WALL_SECONDS))
-    FULL_TICK_MAX_REQUESTS                    = int(vk_config.get("full_tick_max_requests", FULL_TICK_MAX_REQUESTS))
-    DOWNLOAD_JOBS_ENABLED                     = bool(vk_config.get("download_jobs_enabled", DOWNLOAD_JOBS_ENABLED))
-    DOWNLOAD_JOB_CHUNK_SIZE                   = int(vk_config.get("download_job_chunk_size", DOWNLOAD_JOB_CHUNK_SIZE))
-    DOWNLOAD_JOB_MAX_WALL_SECONDS             = float(vk_config.get("download_job_max_wall_seconds", DOWNLOAD_JOB_MAX_WALL_SECONDS))
-    DOWNLOAD_JOB_TTL_SECONDS                  = int(vk_config.get("download_job_ttl_seconds", DOWNLOAD_JOB_TTL_SECONDS))
-    EXEC_EVENTS_ENABLED                       = bool(vk_config.get("exec_events_enabled", EXEC_EVENTS_ENABLED))
-    EXEC_EVENTS_DEBUG_RAW_FIELDS              = bool(vk_config.get("exec_events_debug_raw_fields", EXEC_EVENTS_DEBUG_RAW_FIELDS))
-    EXEC_EVENTS_HOLD_PRESYSID_SECONDS         = float(vk_config.get("exec_events_hold_presysid_seconds", EXEC_EVENTS_HOLD_PRESYSID_SECONDS))
+    _update_runtime_globals(vk_config)
     _apply_config(ACCOUNT_ID)
 
 

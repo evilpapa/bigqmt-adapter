@@ -30,6 +30,20 @@ from .local_cache import LocalMarketCache
 from .order_id import OrderId, order_sys_id_of
 from .option_order_type import option_order_type
 from ._coerce import as_row_list as _as_list, env_bool as _env_bool, parse_bool as _bool_value
+from .client_config import (
+    CLIENT_CONFIG_MODULE_ENV,
+    DEFAULT_CLIENT_CONFIG_MODULES,
+    ClientSetting as _ClientSetting,
+    build_quote_push_channel as _build_quote_push_channel,
+    client_local_env as _client_local_env_impl,
+    env_float as _env_float,
+    env_int as _env_int,
+    first_set as _first_set,
+    import_optional_module as _import_optional_module,
+    load_client_config,
+    missing_account_id_message as _missing_account_id_message_impl,
+    quote_client_id as _quote_client_id_impl,
+)
 from .vk_rpc import TYPED_PAYLOAD_FLAG, call_vk_rpc
 from .logging_setup import get_logger
 
@@ -53,14 +67,6 @@ DEFAULT_DOWNLOAD_FIELDS = [
 # get_market_data_ex 每批的代码数，避免一次请求的股票过多导致整批超时（#47）。
 DEFAULT_MARKET_DATA_CHUNK = 100
 _TIME_COL_NAMES = ("stime", "time", "index", "date", "datetime", "timetag")
-
-
-CLIENT_CONFIG_MODULE_ENV = "BIGQMT_CLIENT_CONFIG_MODULE"
-DEFAULT_CLIENT_CONFIG_MODULES = (
-    "bigqmt_signal_trader_client_config",
-    "bigqmt_signal_trader_qmt_config",
-)
-
 
 
 class CompatObject:
@@ -144,209 +150,19 @@ class XtQuantTraderCallback:
         pass
 
 
-def _env_int(name, default):
-    value = os.environ.get(name)
-    if value in (None, ""):
-        return default
-    return int(value)
-
-
-def _env_float(name, default):
-    value = os.environ.get(name)
-    if value in (None, ""):
-        return default
-    return float(value)
-
-
-def _first_set(*values):
-    """第一个不为 None 的值；全为 None 时返回 None。"""
-    for value in values:
-        if value is not None:
-            return value
-    return None
-
-
-class _ClientSetting(object):
-    """单个客户端功能项的取值顺序：显式 ``vk_config`` 优先，其次本地
-    .env、配置模块的 section，最后是环境变量 / 内置默认值——与构造函数对
-    host/port/password 已经承诺的顺序一致。
-
-    问题 #289：三个功能块各自以不同方式破坏了这个顺序。``local_cache``
-    先读模块 section，只把显式值当作 ``.get`` 的兜底；``formula_server``
-    用 ``or`` 把模块 section 串在显式 dict 前面，于是任何模块 section 都会
-    直接丢弃显式 dict；``full_tick`` 根本不读 ``vk_config``，所以即使
-    没有模块，它的构造参数也不起作用。
-
-    ``section`` 是 load_client_config 交过来的东西：模块专属的 dict
-    （``BIGQMT_LOCAL_CACHE_CONFIG`` 等），已经把模块自己的
-    ``BIGQMT_CONFIG`` 扁平键并入。这两者在一个文件内部如何排序，是那个
-    函数的职责，此处不变。扁平键带 section 前缀（``local_cache_enabled``），
-    section 键去掉前缀（``enabled``）；section 里也可以写扁平键，旧代码接受
-    这种写法，所以两种都会查。
-    """
-
-    def __init__(self, explicit, section, local_env):
-        self.explicit = dict(explicit or {})
-        self.section = dict(section or {})
-        self.local_env = local_env
-
-    def get(self, flat_key, section_key):
-        return _first_set(
-            self.explicit.get(flat_key),
-            self.local_env.get("BIGQMT_" + flat_key.upper()),
-            self.section.get(section_key),
-            self.section.get(flat_key),
-        )
-
-
-def _import_optional_module(module_name):
-    try:
-        return importlib.import_module(module_name)
-    except ModuleNotFoundError as exc:
-        if exc.name == module_name:
-            return None
-        raise
+def _client_local_env():
+    return _client_local_env_impl(globals())
 
 
 def _quote_client_id():
-    """全推订阅用的进程级稳定客户端 id。配置或环境变量优先；
-    否则读取/创建持久化的 id，使重启后的客户端被服务端识别为同一个订阅者。"""
-    local_env = _client_local_env()
-    client_config = load_client_config(local_env.get(CLIENT_CONFIG_MODULE_ENV))
-    configured = (local_env.get("BIGQMT_QUOTE_CLIENT_ID")
-                  or client_config.get("quote_client_id")
-                  or os.environ.get("BIGQMT_QUOTE_CLIENT_ID"))
-    if configured:
-        return str(configured)
-    cache_path = os.path.join(os.path.expanduser("~"), ".cache", "bigqmt", "quote_client_id")
-    try:
-        with open(cache_path, "r") as handle:
-            existing = handle.read().strip()
-            if existing:
-                return existing
-    except OSError:
-        pass
-    new_id = uuid.uuid4().hex
-    try:
-        os.makedirs(os.path.dirname(cache_path), exist_ok=True)
-        with open(cache_path, "w") as handle:
-            handle.write(new_id)
-    except OSError:
-        pass
-    return new_id
-
-
-def _build_quote_push_channel(client):
-    """配置了 VK 时构造 VK 推送订阅者。"""
-    from .quote_push_channel import VkQuotePushChannel
-
-    transport_name = str(getattr(client, "transport_name", "valkey") or "valkey").lower()
-    if transport_name == "shm":
-        raise RuntimeError("SHM does not support quote push; use get_full_tick polling")
-    if (transport_name not in ("valkey", "", "default")
-            and not getattr(client, "_vk_explicit", True)):
-        raise RuntimeError(
-            "transport=%s 没有全推推送通道（服务端 0.3.58 起也不再发）："
-            "请改用 get_full_tick 轮询；或在客户端配置里显式给出 VK 块，"
-            "全推才会走 VK pub/sub。" % transport_name)
-    return VkQuotePushChannel(client._vk(), account_id=client.account_id)
+    return _quote_client_id_impl(
+        env_loader=_client_local_env,
+        config_loader=load_client_config,
+    )
 
 
 def _missing_account_id_message():
-    """说明查了哪些地方、该怎么做，而不只是说缺东西。
-
-    原来的提示「Big QMT account_id 是必需的」完全没告诉读者配置去哪儿找了，
-    于是放在离运行解释器一个 sys.path 之外的配置文件，看起来和完全没有配置一样（问题 #90）。
-    """
-    searched = list(DEFAULT_CLIENT_CONFIG_MODULES)
-    selected = os.environ.get(CLIENT_CONFIG_MODULE_ENV)
-    if selected and selected not in searched:
-        searched.insert(0, selected)
-    found = None
-    try:
-        config = load_client_config()
-        found = (config or {}).get("module")
-    except Exception:
-        pass
-
-    detail = (("imported %s, but it defines no BIGQMT_ACCOUNT_ID" % found)
-              if found
-              else ("none of these modules could be imported: %s" % ", ".join(searched)))
-    lines = [
-        "Big QMT account_id is required -- %s." % detail,
-        "Fix it in any one of these ways:",
-        "  1. put bigqmt_signal_trader_client_config.py somewhere on sys.path"
-        " (the current working directory counts), with BIGQMT_ACCOUNT_ID set;",
-        "  2. set BIGQMT_ACCOUNT_ID in the current directory's .env or in the environment;",
-        "  3. call bigqmt_signal_trader.xtquant_compat.configure(account_id=...)"
-        " before use;",
-        "  or run `bigqmt-init`, which writes both config files for you.",
-        "configure() also runs at import time, so a config put in place after"
-        " importing this module needs configure() called again.",
-    ]
-    return "\n".join(lines)
-
-
-def _client_local_env():
-    if "__bigqmt_load_local_module" in globals():
-        return {}
-    from .local_env import read_local_env
-
-    return read_local_env()
-
-
-def load_client_config(module_name=None):
-    """加载本地私有客户端配置，不依赖环境变量。"""
-    candidates = []
-    selected = module_name or os.environ.get(CLIENT_CONFIG_MODULE_ENV)
-    if selected:
-        candidates.append(str(selected))
-    candidates.extend(name for name in DEFAULT_CLIENT_CONFIG_MODULES if name not in candidates)
-
-    for candidate in candidates:
-        module = _import_optional_module(candidate)
-        if module is None:
-            continue
-        vk_config = local_vk_config(module)
-        account_id = getattr(module, "BIGQMT_ACCOUNT_ID", None) or vk_config.get("account_id")
-        timeout_seconds = getattr(module, "BIGQMT_RPC_TIMEOUT_SECONDS", None)
-        if timeout_seconds is None:
-            timeout_seconds = vk_config.get("rpc_timeout_seconds")
-        download_wait_seconds = getattr(module, "BIGQMT_DOWNLOAD_WAIT_SECONDS", None)
-        if download_wait_seconds is None:
-            download_wait_seconds = vk_config.get("download_wait_seconds")
-        download_poll_interval_seconds = getattr(module, "BIGQMT_DOWNLOAD_POLL_INTERVAL_SECONDS", None)
-        if download_poll_interval_seconds is None:
-            download_poll_interval_seconds = vk_config.get("download_poll_interval_seconds")
-        full_tick_cache_config = dict(getattr(module, "BIGQMT_FULL_TICK_CACHE_CONFIG", {}) or {})
-        for key in (
-            "full_tick_cache_enabled",
-            "full_tick_demand_ttl_seconds",
-            "full_tick_cache_ttl_seconds",
-            "full_tick_wait_seconds",
-            "full_tick_poll_interval_seconds",
-        ):
-            if key in vk_config:
-                full_tick_cache_config[key] = vk_config[key]
-        local_cache_config = dict(getattr(module, "BIGQMT_LOCAL_CACHE_CONFIG", {}) or {})
-        for key in ("local_cache_enabled", "local_cache_dir", "local_cache_fallback_rpc", "local_cache_format"):
-            if key in vk_config:
-                local_cache_config[key.replace("local_cache_", "")] = vk_config[key]
-        formula_server_config = dict(getattr(module, "BIGQMT_FORMULA_SERVER_CONFIG", {}) or {})
-        formula_server_config.update(dict(vk_config.get("formula_server") or {}))
-        return {
-            "module": candidate,
-            "account_id": account_id,
-            "vk_config": vk_config,
-            "timeout_seconds": timeout_seconds,
-            "download_wait_seconds": download_wait_seconds,
-            "download_poll_interval_seconds": download_poll_interval_seconds,
-            "full_tick_cache_config": full_tick_cache_config,
-            "local_cache_config": local_cache_config,
-            "formula_server_config": formula_server_config,
-            "quote_client_id": getattr(module, "BIGQMT_QUOTE_CLIENT_ID", None),
-        }
-    return {}
+    return _missing_account_id_message_impl(config_loader=load_client_config)
 
 
 def _account_type_param(account):
