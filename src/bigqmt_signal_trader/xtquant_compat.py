@@ -29,6 +29,7 @@ from .full_tick_cache import request_full_tick_cache, wait_full_tick_cache
 from .local_cache import LocalMarketCache
 from .order_id import OrderId, order_sys_id_of
 from .option_order_type import option_order_type
+from ._coerce import as_row_list as _as_list, env_bool as _env_bool, parse_bool as _bool_value
 from .vk_rpc import TYPED_PAYLOAD_FLAG, call_vk_rpc
 from .logging_setup import get_logger
 
@@ -52,15 +53,6 @@ DEFAULT_DOWNLOAD_FIELDS = [
 # get_market_data_ex 每批的代码数，避免一次请求的股票过多导致整批超时（#47）。
 DEFAULT_MARKET_DATA_CHUNK = 100
 _TIME_COL_NAMES = ("stime", "time", "index", "date", "datetime", "timetag")
-
-
-def _as_list(value):
-    if value is None:
-        return []
-    if isinstance(value, str):
-        return [value]
-    return list(value)
-
 
 
 CLIENT_CONFIG_MODULE_ENV = "BIGQMT_CLIENT_CONFIG_MODULE"
@@ -164,21 +156,6 @@ def _env_float(name, default):
     if value in (None, ""):
         return default
     return float(value)
-
-
-def _env_bool(name, default=False):
-    value = os.environ.get(name)
-    if value in (None, ""):
-        return default
-    return str(value).strip().lower() in ("1", "true", "yes", "y", "on")
-
-
-def _bool_value(value, default=False):
-    if value is None or value == "":
-        return default
-    if isinstance(value, bool):
-        return value
-    return str(value).strip().lower() in ("1", "true", "yes", "y", "on")
 
 
 def _first_set(*values):
@@ -464,16 +441,6 @@ def _to_unix_seconds(value, default=0):
         except ValueError:
             continue
     return default
-
-
-def _as_list(value):
-    if value is None:
-        return []
-    if isinstance(value, dict):
-        return list(value.values())
-    if isinstance(value, list):
-        return value
-    return [value]
 
 
 # 大 QMT 的 m_nOpType -> MiniQMT 的两融族 order_type（#330）。27-32

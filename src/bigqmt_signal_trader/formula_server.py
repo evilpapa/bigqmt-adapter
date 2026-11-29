@@ -397,19 +397,14 @@ class FormulaServerClient(object):
 # Method mapping
 # ---------------------------------------------------------------------------
 
+from ._coerce import as_list as _as_list
+
+
 def _first(params, names, default=None):
     for name in names:
         if name in params and params[name] is not None:
             return params[name]
     return default
-
-
-def _as_list(value):
-    if value is None:
-        return []
-    if isinstance(value, str):
-        return [value]
-    return list(value)
 
 
 def _require_code(params, names):

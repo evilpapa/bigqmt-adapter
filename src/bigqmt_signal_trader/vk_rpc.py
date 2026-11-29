@@ -13,6 +13,7 @@ import time
 import traceback
 import uuid
 
+from ._coerce import parse_bool as _bool_value
 from .adapters.vk_common import decode_text
 from .code_utils import normalize_stock_code
 from . import exec_events as _exec_events
@@ -3219,14 +3220,6 @@ class BigQmtRpcHandlers:
         status = str(getattr(matches[0], "status", "") or "")
         return self._settle_cancel_from_status(
             settlement, status, order_sys_id, final)
-
-
-def _bool_value(value, default=False):
-    if value is None or value == "":
-        return default
-    if isinstance(value, bool):
-        return value
-    return str(value).strip().lower() in ("1", "true", "yes", "y", "on")
 
 
 def _credit_action_of(order_type):

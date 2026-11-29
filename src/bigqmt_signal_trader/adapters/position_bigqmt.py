@@ -1,17 +1,9 @@
 """Big QMT position and asset adapters."""
 
+from .._coerce import read_attr as _attr, safe_float_or_none as _float_or_none
 from ..account_type_map import account_type_for
 from ..code_utils import normalize_stock_code
 from ..models import AssetSnapshot, PositionSnapshot, PositionStatisticsSnapshot
-
-
-def _attr(obj, names, default=None):
-    for name in names:
-        if hasattr(obj, name):
-            value = getattr(obj, name)
-            if value is not None:
-                return value
-    return default
 
 
 def _required_count(row, names, label, code, account_id):
@@ -37,15 +29,6 @@ def _required_count(row, names, label, code, account_id):
             "missing count and a real zero must not look alike (#290)"
             % (code, account_id, label, "/".join(names)))
     return int(value)
-
-
-def _float_or_none(value):
-    if value is None:
-        return None
-    try:
-        return float(value)
-    except (TypeError, ValueError):
-        return None
 
 
 # Candidate ThinkTrader field names on the ACCOUNT row of get_trade_detail_data.

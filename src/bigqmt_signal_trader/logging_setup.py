@@ -18,6 +18,8 @@ except ImportError:
     # 部分券商的 Python 环境缺少 logging，使用简化的日志实现。
     logging = None
 
+from ._coerce import env_bool as _env_bool
+
 _LOGGER_NAME = "bigqmt"
 _initialized = False
 _EMBEDDED_STRATEGY = "__bigqmt_load_local_module" in globals()
@@ -32,13 +34,6 @@ def use_qmt_stdout():
 
 def qmt_stdout_only():
     return _EMBEDDED_STRATEGY or _qmt_stdout_only
-
-
-def _env_bool(name, default=True):
-    value = os.environ.get(name)
-    if value in (None, ""):
-        return default
-    return str(value).strip().lower() in ("1", "true", "yes", "y", "on")
 
 
 def _resolve_log_dir():

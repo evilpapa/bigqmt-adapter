@@ -105,16 +105,7 @@ def order_identity_key(account_id, user_order_id):
     )
 
 
-def _attr(obj, names, default=None):
-    for name in names:
-        if isinstance(obj, dict):
-            if name in obj and obj[name] is not None:
-                return obj[name]
-        else:
-            value = getattr(obj, name, None)
-            if value is not None:
-                return value
-    return default
+from ._coerce import read_attr as _attr
 
 
 # 报单来源. passorder's 8th argument (strategyName) comes back on the callback

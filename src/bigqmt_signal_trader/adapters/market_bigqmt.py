@@ -65,20 +65,7 @@ def normalize_market_or_stock_code(code):
     return normalize_stock_code(text)
 
 
-def _as_list(value):
-    if value is None:
-        return []
-    if isinstance(value, str):
-        return [value]
-    return list(value)
-
-
-def _float_or_none(value):
-    try:
-        number = float(value)
-    except (TypeError, ValueError):
-        return None
-    return number
+from .._coerce import as_list as _as_list, safe_float_or_none as _float_or_none
 
 
 def _int_or_default(value, default):
