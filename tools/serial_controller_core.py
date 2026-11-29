@@ -1,7 +1,7 @@
 # coding: utf-8
-"""Big QMT 串口桥接控制台的无界面逻辑。
+"""Big QMT 桥接控制台的无界面逻辑。
 
-GUI（tools/serial_bridge_gui.py）和打包后的 exe 共用这里的配置解析、子进程命令、
+GUI（tools/bridge_gui.py）和打包后的 exe 共用这里的配置解析、子进程命令、
 QMT 日志解码与 tail。模块不依赖 tkinter，便于单元测试。
 
 约束：这些代码全部在 QMT 进程之外运行；QMT 进程内的策略仍受仓库 AGENTS.md 的
@@ -29,6 +29,34 @@ DEFAULT_QMT_EXE = "XtItClient.exe"
 DEFAULT_PORT = "COM11"
 DEFAULT_BAUDRATE = 921600
 DEFAULT_MAX_FRAME_BYTES = 8388608
+DEFAULT_PIPE_NAME = "qmt_bridge"
+DEFAULT_WINDOW_NAME = "qmt_bridge"
+DEFAULT_SHM_NAMESPACE = "qmt_shm"
+DEFAULT_SHM_MAX_REQUEST_BYTES = 1024 * 1024
+DEFAULT_SHM_MAX_RESPONSE_BYTES = 32 * 1024 * 1024
+MIN_SHM_SLOT_BYTES = 4096
+MAX_SHM_SLOT_BYTES = 256 * 1024 * 1024
+
+# QMT 侧支持的四种本机 IPC 适配器。serial/pipe/copydata 需要外部桥接，
+# shm 由策略与客户端直接在同一 Windows 会话内通信，没有桥接进程。
+ADAPTER_MODES = ("serial", "pipe", "shm", "copydata")
+ADAPTER_LABELS = {
+    "serial": "串口",
+    "pipe": "命名管道",
+    "copydata": "窗口消息",
+    "shm": "共享内存",
+}
+BRIDGE_MODULES = {
+    "serial": "bigqmt_signal_trader.serial_vk_bridge",
+    "pipe": "bigqmt_signal_trader.pipe_vk_bridge",
+    "copydata": "bigqmt_signal_trader.copydata_vk_bridge",
+}
+ADAPTER_VK_ENV = {
+    "serial": "BIGQMT_SERIAL_VK_URL",
+    "pipe": "BIGQMT_PIPE_VK_URL",
+    "copydata": "BIGQMT_COPYDATA_VK_URL",
+    "shm": "BIGQMT_VK_URL",
+}
 MAX_DISPLAY_CHARS = 4000
 
 QMT_PROCESS_NAMES = ("XtItClient.exe", "XtMiniQmt.exe")
@@ -516,6 +544,14 @@ def _as_int(value, name):
         raise ConfigError("%s 不是有效整数：%r" % (name, value))
 
 
+def _as_slot_size(value, name):
+    size = _as_int(value, name)
+    if not MIN_SHM_SLOT_BYTES <= size <= MAX_SHM_SLOT_BYTES:
+        raise ConfigError("%s 须在 %s 到 %s 字节之间" % (
+            name, MIN_SHM_SLOT_BYTES, MAX_SHM_SLOT_BYTES))
+    return size
+
+
 def parse_vk_timeout(value):
     message = "VK 桥接超时必须为大于 0 且不超过 60 的秒数"
     try:
@@ -559,8 +595,14 @@ class Config(object):
         self.qmt_root = ""
         self.qmt_exe = DEFAULT_QMT_EXE
         self.qmt_mode = "exe"
+        self.adapter = "serial"
         self.port = DEFAULT_PORT
         self.baudrate = DEFAULT_BAUDRATE
+        self.pipe_name = DEFAULT_PIPE_NAME
+        self.window_name = DEFAULT_WINDOW_NAME
+        self.shm_namespace = DEFAULT_SHM_NAMESPACE
+        self.shm_max_request_bytes = DEFAULT_SHM_MAX_REQUEST_BYTES
+        self.shm_max_response_bytes = DEFAULT_SHM_MAX_RESPONSE_BYTES
         self.max_frame_bytes = DEFAULT_MAX_FRAME_BYTES
         self.pubsub = False
         self.python = ""
@@ -578,9 +620,39 @@ class Config(object):
     def qmt_log_dir(self):
         return os.path.join(self.qmt_root, "userdata", "log") if self.qmt_root else ""
 
+    @property
+    def adapter_label(self):
+        return ADAPTER_LABELS.get(self.adapter, self.adapter)
+
+    @property
+    def requires_bridge(self):
+        return self.adapter in BRIDGE_MODULES
+
+    @property
+    def adapter_endpoint(self):
+        if self.adapter == "pipe":
+            return self.pipe_name
+        if self.adapter == "copydata":
+            return self.window_name
+        if self.adapter == "shm":
+            return self.shm_namespace
+        return self.port
+
+    @property
+    def adapter_vk_env(self):
+        return ADAPTER_VK_ENV.get(self.adapter, "BIGQMT_VK_URL")
+
     def summary(self):
-        return "账号 %s  |  串口 %s@%s  |  VK %s（超时 %s 秒）  |  QMT %s" % (
-            self.account or "(未配置)", self.port, self.baudrate,
+        if self.adapter == "serial":
+            endpoint = "串口 %s@%s" % (self.port, self.baudrate)
+        elif self.adapter == "shm":
+            endpoint = "共享内存 %s（请求 %s / 应答 %s 字节）" % (
+                self.shm_namespace, self.shm_max_request_bytes,
+                self.shm_max_response_bytes)
+        else:
+            endpoint = "%s %s" % (self.adapter_label, self.adapter_endpoint)
+        return "账号 %s  |  %s  |  VK %s（超时 %s 秒）  |  QMT %s" % (
+            self.account or "(未配置)", endpoint,
             redact_url(self.vk_url), self.vk_timeout, self.qmt_root or "(未配置)")
 
     def login_credentials(self):
@@ -611,8 +683,12 @@ def load_config(overrides=None, env_file=None):
 
     account = pick("account", "BIGQMT_ACCOUNT_ID")
     qmt_dir = pick("qmt_dir", "BIGQMT_QMT_DIR")
-    vk_url = pick("vk_url", "BIGQMT_SERIAL_VK_URL")
-    if not vk_url:
+    adapter = (pick("adapter", "BIGQMT_ADAPTER", "serial") or "serial").lower()
+    if adapter not in ADAPTER_MODES:
+        raise ConfigError(
+            "适配器模式只支持 %s，当前为 %r" % (" / ".join(ADAPTER_MODES), adapter))
+    vk_url = pick("vk_url", ADAPTER_VK_ENV[adapter])
+    if not vk_url and ADAPTER_VK_ENV[adapter] != "BIGQMT_VK_URL":
         vk_url = pick("vk_url", "BIGQMT_VK_URL")
     vk_host = pick("vk_host", "BIGQMT_VK_HOST")
     vk_port = pick("vk_port", "BIGQMT_VK_PORT", "6379") or "6379"
@@ -631,6 +707,15 @@ def load_config(overrides=None, env_file=None):
     baudrate = pick("baudrate", "BIGQMT_SERIAL_BAUDRATE", str(DEFAULT_BAUDRATE))
     max_frame = pick("max_frame_bytes", "BIGQMT_SERIAL_MAX_FRAME_BYTES",
                      str(DEFAULT_MAX_FRAME_BYTES))
+    pipe_name = pick("pipe_name", "BIGQMT_PIPE_NAME", DEFAULT_PIPE_NAME) or DEFAULT_PIPE_NAME
+    window_name = (pick("window_name", "BIGQMT_COPYDATA_WINDOW", DEFAULT_WINDOW_NAME)
+                   or DEFAULT_WINDOW_NAME)
+    shm_namespace = (pick("shm_namespace", "BIGQMT_SHM_NAMESPACE", DEFAULT_SHM_NAMESPACE)
+                     or DEFAULT_SHM_NAMESPACE)
+    shm_max_request = pick("shm_max_request_bytes", "BIGQMT_SHM_MAX_REQUEST_BYTES",
+                           str(DEFAULT_SHM_MAX_REQUEST_BYTES))
+    shm_max_response = pick("shm_max_response_bytes", "BIGQMT_SHM_MAX_RESPONSE_BYTES",
+                            str(DEFAULT_SHM_MAX_RESPONSE_BYTES))
     pubsub_raw = overrides.get("pubsub")
     if pubsub_raw is None:
         pubsub_raw = values.get("BIGQMT_SERIAL_VK_PUBSUB",
@@ -678,8 +763,18 @@ def load_config(overrides=None, env_file=None):
         qmt_root=qmt_root,
         qmt_exe=qmt_exe,
         qmt_mode=qmt_mode,
+        adapter=adapter,
         port=port,
         baudrate=_as_int(baudrate, "BIGQMT_SERIAL_BAUDRATE"),
+        pipe_name=pipe_name,
+        window_name=window_name,
+        shm_namespace=shm_namespace,
+        shm_max_request_bytes=(_as_slot_size(shm_max_request, "BIGQMT_SHM_MAX_REQUEST_BYTES")
+                               if adapter == "shm" else
+                               _as_int(shm_max_request, "BIGQMT_SHM_MAX_REQUEST_BYTES")),
+        shm_max_response_bytes=(_as_slot_size(shm_max_response, "BIGQMT_SHM_MAX_RESPONSE_BYTES")
+                                if adapter == "shm" else
+                                _as_int(shm_max_response, "BIGQMT_SHM_MAX_RESPONSE_BYTES")),
         max_frame_bytes=_as_int(max_frame, "BIGQMT_SERIAL_MAX_FRAME_BYTES"),
         pubsub=_as_bool(pubsub_raw),
         python=python,
@@ -764,12 +859,18 @@ def detect_running_qmt_root():
     return ""
 
 
-# ---------------------------------------------------------- serial bridge
-_BRIDGE_MARKERS = (
-    "bigqmt_signal_trader.serial_vk_bridge",
+# ---------------------------------------------------------- bridge processes
+_BRIDGE_MARKERS = tuple(BRIDGE_MODULES.values()) + (
     "bigqmt_signal_trader.serial_valkey_bridge",
     "bigqmt-serial-bridge",
+    "bigqmt-pipe-bridge",
+    "bigqmt-copydata-bridge",
 )
+_BRIDGE_ENDPOINT_FLAGS = {
+    "serial": ("--port",),
+    "pipe": ("--pipe-name", "--name"),
+    "copydata": ("--window-name",),
+}
 
 
 def _is_bridge_command(cmdline):
@@ -778,20 +879,50 @@ def _is_bridge_command(cmdline):
 
 
 def _is_python_or_bridge_name(name):
-    """只认 python.exe / pythonw.exe / bigqmt-serial-bridge.exe，
+    """只认 python.exe / pythonw.exe 和三个桥接入口的可执行文件名，
     避免把命令行里碰巧包含模块名的 bash、编辑器或 grep 当成桥接进程。"""
     lower = str(name or "").lower()
-    return lower.startswith("python") or lower.startswith("bigqmt-serial-bridge")
+    if lower.startswith("python"):
+        return True
+    return any(marker in lower for marker in (
+        "bigqmt-serial-bridge", "bigqmt-pipe-bridge", "bigqmt-copydata-bridge"))
+
+
+def _bridge_adapter(cmdline):
+    text = cmdline if isinstance(cmdline, str) else " ".join(str(part) for part in (cmdline or []))
+    if "pipe_vk_bridge" in text or "bigqmt-pipe-bridge" in text:
+        return "pipe"
+    if "copydata_vk_bridge" in text or "bigqmt-copydata-bridge" in text:
+        return "copydata"
+    return "serial"
+
+
+def _command_line_endpoint(cmdline, adapter="serial"):
+    parts = [str(part) for part in (cmdline or [])]
+    for flag in _BRIDGE_ENDPOINT_FLAGS.get(adapter, ()):
+        for index, part in enumerate(parts):
+            if part == flag and index + 1 < len(parts):
+                return parts[index + 1]
+            if part.startswith(flag + "="):
+                return part.split("=", 1)[1]
+    if adapter == "pipe":
+        return DEFAULT_PIPE_NAME
+    if adapter == "copydata":
+        return DEFAULT_WINDOW_NAME
+    return ""
 
 
 def _command_line_port(cmdline):
-    parts = [str(part) for part in (cmdline or [])]
-    for index, part in enumerate(parts):
-        if part == "--port" and index + 1 < len(parts):
-            return parts[index + 1]
-        if part.startswith("--port="):
-            return part.split("=", 1)[1]
-    return ""
+    return _command_line_endpoint(cmdline, "serial")
+
+
+def _bridge_entry(pid, cmdline):
+    adapter = _bridge_adapter(cmdline)
+    endpoint = _command_line_endpoint(cmdline, adapter)
+    return {"pid": pid, "adapter": adapter, "endpoint": endpoint,
+            "port": endpoint if adapter == "serial" else "",
+            "cmdline": cmdline if isinstance(cmdline, str)
+            else " ".join(str(part) for part in (cmdline or []))}
 
 
 def _bridge_processes_psutil():
@@ -810,8 +941,7 @@ def _bridge_processes_psutil():
             cmdline = list(info.get("cmdline") or [])
             if (_is_python_or_bridge_name(info.get("name"))
                     and _is_bridge_command(cmdline)):
-                found.append({"pid": pid, "port": _command_line_port(cmdline),
-                              "cmdline": " ".join(cmdline)})
+                found.append(_bridge_entry(pid, cmdline))
         except (psutil.NoSuchProcess, psutil.AccessDenied, psutil.ZombieProcess):
             continue
         except Exception:
@@ -840,9 +970,8 @@ def _bridge_processes_wmic():
                     except ValueError:
                         pid = 0
                     if pid and pid != os.getpid():
-                        found.append({"pid": pid,
-                                      "port": _command_line_port(block.get("CommandLine", "").split()),
-                                      "cmdline": block.get("CommandLine", "")})
+                        found.append(_bridge_entry(
+                            pid, block.get("CommandLine", "").split()))
                 block = {}
             continue
         if "=" in line:
@@ -851,21 +980,39 @@ def _bridge_processes_wmic():
     return found
 
 
-def find_bridge_processes(port=None):
-    """找出占用指定串口的 serial_vk_bridge 进程（当前进程除外）。"""
+def find_bridge_processes(endpoint=None, adapter="serial"):
+    """找出占用指定适配器端点的桥接进程（当前进程除外）。
+
+    ``endpoint`` 既可以传端点字符串，也可以直接传 :class:`Config`
+    （此时按配置的适配器模式和端点过滤）。
+    """
+    if isinstance(endpoint, Config):
+        adapter = endpoint.adapter
+        endpoint = endpoint.adapter_endpoint
     found = _bridge_processes_psutil()
     if found is None:
         found = _bridge_processes_wmic()
-    if not port:
+    if not endpoint:
         return found
-    wanted = str(port).strip().lower()
+    wanted = str(endpoint).strip().lower()
+    default_endpoint = ""
+    if adapter == "serial":
+        default_endpoint = DEFAULT_PORT.lower()
+    elif adapter == "pipe":
+        default_endpoint = DEFAULT_PIPE_NAME.lower()
+    elif adapter == "copydata":
+        default_endpoint = DEFAULT_WINDOW_NAME.lower()
     scoped = []
     for item in found:
-        item_port = (item.get("port") or "").lower()
-        if item_port == wanted:
+        item_adapter = item.get("adapter", "serial")
+        if item_adapter != adapter:
+            continue
+        item_endpoint = (item.get("endpoint") or item.get("port") or "").lower()
+        if item_endpoint == wanted:
             scoped.append(item)
-        elif not item_port and wanted == DEFAULT_PORT.lower():
-            # 命令行没写 --port 时，桥接使用默认 COM11。
+        elif (not item_endpoint and default_endpoint
+              and wanted == default_endpoint):
+            # 命令行没写端点参数时，桥接使用该模式的默认端点。
             scoped.append(item)
     return scoped
 
@@ -976,7 +1123,10 @@ def child_env(config):
     env = os.environ.copy()
     for key in ("BIGQMT_ACCOUNT_ID", "BIGQMT_QMT_DIR", "BIGQMT_LOGIN_USER",
                 "BIGQMT_LOGIN_PASSWORD", "BIGQMT_SERIAL_VK_URL",
-                "BIGQMT_VK_URL", "BIGQMT_QMT_MODE", "BIGQMT_QMT_EXE"):
+                "BIGQMT_PIPE_VK_URL", "BIGQMT_COPYDATA_VK_URL",
+                "BIGQMT_VK_URL", "BIGQMT_QMT_MODE", "BIGQMT_QMT_EXE",
+                "BIGQMT_ADAPTER", "BIGQMT_PIPE_NAME", "BIGQMT_COPYDATA_WINDOW",
+                "BIGQMT_SHM_NAMESPACE"):
         if not env.get(key) and config.dotenv.get(key):
             env[key] = config.dotenv[key]
     if config.account:
@@ -985,17 +1135,27 @@ def child_env(config):
         env.setdefault("BIGQMT_LOGIN_USER", config.login_user)
     if config.login_password:
         env.setdefault("BIGQMT_LOGIN_PASSWORD", config.login_password)
-    env["BIGQMT_SERIAL_VK_URL"] = config.vk_url
+    env["BIGQMT_ADAPTER"] = config.adapter
+    env[config.adapter_vk_env] = config.vk_url
+    env["BIGQMT_VK_URL"] = config.vk_url
     env["PYTHONIOENCODING"] = "utf-8"
     env["PYTHONUNBUFFERED"] = "1"
     return env
 
 
 def bridge_command(python_command, config):
-    command = list(python_command) + [
-        "-m", "bigqmt_signal_trader.serial_vk_bridge",
-        "--port", config.port,
-        "--baudrate", str(config.baudrate),
+    if not config.requires_bridge:
+        raise ConfigError("共享内存模式不需要外部桥接进程")
+    module = BRIDGE_MODULES[config.adapter]
+    command = list(python_command) + ["-m", module]
+    if config.adapter == "serial":
+        command += ["--port", config.port,
+                    "--baudrate", str(config.baudrate)]
+    elif config.adapter == "pipe":
+        command += ["--pipe-name", config.pipe_name]
+    elif config.adapter == "copydata":
+        command += ["--window-name", config.window_name]
+    command += [
         "--account-id", config.account,
         "--max-frame-bytes", str(config.max_frame_bytes),
         "--vk-url", config.vk_url,

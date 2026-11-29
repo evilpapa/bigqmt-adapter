@@ -4,7 +4,7 @@
 
 ## 项目状态
 
-**券商 QMT 环境是禁止使用文件读写和 SOCKET 连接。** 本项目不改变这一限制。仓库中的相关代码与文档仅供研究。请在模拟或明确获准的环境中使用。
+***券商 QMT 环境是禁止使用文件读写和 SOCKET 连接。*** 本项目不改变这一限制。仓库中的相关代码与文档仅供研究。请在模拟或明确获准的环境中使用。
 
 ## 免责声明
 
@@ -24,11 +24,11 @@
 pip install ".[valkey]"
 ```
 
-本项目要求 **Python 3.12 或更高版本**，适用于客户端、QMT 策略和独立串口桥接。直连 VK 的 QMT 策略需在实际运行的解释器中安装 `valkey`。客户端和策略可连接同一个现有 VK 服务。部署步骤见[使用指南](docs/USER_GUIDE.md)。
+项目要求 **Python 3.12 或更高版本**，适用于客户端、QMT 策略和独立串口桥接。直连 Valkey 的 QMT 策略需在实际运行的解释器中安装 `valkey`。客户端和策略可连接同一个 Valkey 服务。部署步骤见[使用指南](docs/USER_GUIDE.md)。
 
-外部客户端、CLI 和串口桥接会读取启动目录中的 `.env`。可参照 [`.env.example`](.env.example) 设置 `BIGQMT_ACCOUNT_ID` 和 VK 连接参数。显式传入的参数优先，其次是 `.env`，再按各入口原有顺序读取其他配置。QMT 策略沿用部署配置和进程环境，`bigqmt-init` 可在 QMT 外读取 `.env` 的账号和 VK 分项值，作为生成部署配置的默认值。
+外部客户端、CLI 和串口桥接会读取启动目录中的 `.env`。可参照 [`.env.example`](.env.example) 设置 `BIGQMT_ACCOUNT_ID` 和 Valkey 连接参数。显式传入的参数优先，其次是 `.env`，再按各入口原有顺序读取其他配置。QMT 策略沿用部署配置和进程环境，`bigqmt-init` 可在 QMT 外读取 `.env` 的账号和 Valkey 分项值，作为生成部署配置的默认值。
 
-新增 windows 客户端，用于控制 com 端口接入 VK 以及 QMT 终端的启停。
+Windows 客户端，用于控制串口 / 命名管道 / 窗口消息 / 共享内存四种本机适配器接入 Valkey（共享内存不经桥接），以及 QMT 终端的启停。
 
 ![demo](docs/images/serial_bridge.png)
 

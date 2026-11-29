@@ -1,13 +1,14 @@
 # coding: utf-8
-"""把 tools/serial_bridge_gui.py 打包成单文件 Windows exe。
+"""把 tools/bridge_gui.py 打包成单文件 Windows exe。
 
     python -m pip install pyinstaller
     python tools/build_gui_exe.py
 
 产物：dist/BigQMTSerialController.exe
 
-exe 只是前端：serial_vk_bridge 和 qmt_launcher 仍由外部 Python 执行
+exe 只是前端：serial/pipe/copydata 桥接和 qmt_launcher 仍由外部 Python 执行
 （BIGQMT_PYTHON / PATH 里的 python，且该环境已安装 xtquant-big-convert）。
+共享内存（shm）模式不启动桥接进程。
 """
 
 import os
@@ -16,7 +17,7 @@ import sys
 
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SCRIPT = os.path.join(ROOT, "tools", "serial_bridge_gui.py")
+SCRIPT = os.path.join(ROOT, "tools", "bridge_gui.py")
 NAME = "BigQMTSerialController"
 DIST_DIR = os.path.join(ROOT, "dist")
 BUILD_DIR = os.path.join(ROOT, "build", "pyinstaller")

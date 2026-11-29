@@ -349,3 +349,92 @@ def test_load_config_reads_vk_parts_and_login_credentials(tmp_path, monkeypatch)
     assert config.vk_username == "valkey-user"
     assert config.vk_password == "valkey-pass"
     assert config.login_credentials() == ("login-user", "login-pass")
+
+
+def test_load_config_supports_four_local_adapter_modes(tmp_path, monkeypatch):
+    for key in ("BIGQMT_ADAPTER", "BIGQMT_PIPE_NAME", "BIGQMT_COPYDATA_WINDOW",
+                "BIGQMT_SHM_NAMESPACE", "BIGQMT_SHM_MAX_REQUEST_BYTES",
+                "BIGQMT_SHM_MAX_RESPONSE_BYTES", "BIGQMT_SERIAL_VK_URL",
+                "BIGQMT_PIPE_VK_URL", "BIGQMT_COPYDATA_VK_URL", "BIGQMT_VK_URL"):
+        monkeypatch.delenv(key, raising=False)
+    env_file = tmp_path / ".env"
+    env_file.write_text(
+        "BIGQMT_ACCOUNT_ID=123456\n"
+        "BIGQMT_ADAPTER=pipe\n"
+        "BIGQMT_PIPE_NAME=my_pipe\n"
+        "BIGQMT_COPYDATA_WINDOW=my_window\n"
+        "BIGQMT_SHM_NAMESPACE=my_shm\n"
+        "BIGQMT_SHM_MAX_REQUEST_BYTES=4096\n"
+        "BIGQMT_SHM_MAX_RESPONSE_BYTES=65536\n"
+        "BIGQMT_PIPE_VK_URL=valkey://127.0.0.1:6379/7\n",
+        encoding="utf-8")
+
+    config = core.load_config(env_file=str(env_file))
+
+    assert config.adapter == "pipe"
+    assert config.adapter_label == "命名管道"
+    assert config.requires_bridge
+    assert config.adapter_endpoint == "my_pipe"
+    assert config.vk_url == "valkey://127.0.0.1:6379/7"
+    assert config.shm_namespace == "my_shm"
+    assert config.shm_max_request_bytes == 4096
+    assert config.shm_max_response_bytes == 65536
+
+
+def test_bridge_command_uses_each_adapter_endpoint(tmp_path, monkeypatch):
+    for key in ("BIGQMT_ADAPTER", "BIGQMT_SERIAL_PORT", "BIGQMT_PIPE_NAME",
+                "BIGQMT_COPYDATA_WINDOW", "BIGQMT_PIPE_VK_URL",
+                "BIGQMT_COPYDATA_VK_URL", "BIGQMT_SERIAL_VK_URL", "BIGQMT_VK_URL"):
+        monkeypatch.delenv(key, raising=False)
+    cases = (
+        ("serial", "bigqmt_signal_trader.serial_vk_bridge", "--port", "COM12"),
+        ("pipe", "bigqmt_signal_trader.pipe_vk_bridge", "--pipe-name", "pipe-a"),
+        ("copydata", "bigqmt_signal_trader.copydata_vk_bridge",
+         "--window-name", "window-a"),
+    )
+    for adapter, module, flag, endpoint in cases:
+        env_file = tmp_path / (adapter + ".env")
+        env_file.write_text(
+            "BIGQMT_ACCOUNT_ID=123456\n"
+            "BIGQMT_ADAPTER=%s\n"
+            "BIGQMT_SERIAL_PORT=COM12\n"
+            "BIGQMT_PIPE_NAME=pipe-a\n"
+            "BIGQMT_COPYDATA_WINDOW=window-a\n" % adapter,
+            encoding="utf-8")
+        config = core.load_config(env_file=str(env_file))
+        command = core.bridge_command(["python.exe"], config)
+
+        assert command[:3] == ["python.exe", "-m", module]
+        assert command[command.index(flag) + 1] == endpoint
+        assert config.adapter_endpoint == endpoint
+
+
+def test_shm_mode_has_no_bridge_command(tmp_path, monkeypatch):
+    monkeypatch.delenv("BIGQMT_ADAPTER", raising=False)
+    env_file = tmp_path / ".env"
+    env_file.write_text(
+        "BIGQMT_ACCOUNT_ID=123456\n"
+        "BIGQMT_ADAPTER=shm\n"
+        "BIGQMT_SHM_NAMESPACE=qmt_test\n",
+        encoding="utf-8")
+    config = core.load_config(env_file=str(env_file))
+
+    assert config.adapter == "shm"
+    assert not config.requires_bridge
+    with pytest.raises(core.ConfigError):
+        core.bridge_command(["python.exe"], config)
+    assert core.child_env(config)["BIGQMT_ADAPTER"] == "shm"
+
+
+def test_find_bridge_processes_scopes_each_adapter(monkeypatch):
+    monkeypatch.setattr(core, "_bridge_processes_psutil", lambda: [
+        {"pid": 1, "adapter": "serial", "endpoint": "COM11", "port": "COM11"},
+        {"pid": 2, "adapter": "pipe", "endpoint": "pipe-a", "port": ""},
+        {"pid": 3, "adapter": "copydata", "endpoint": "window-a", "port": ""},
+    ])
+
+    assert [item["pid"] for item in core.find_bridge_processes("COM11")] == [1]
+    assert [item["pid"] for item in core.find_bridge_processes("pipe-a", "pipe")] == [2]
+    assert [item["pid"] for item in core.find_bridge_processes(
+        "window-a", "copydata")] == [3]
+    assert core.find_bridge_processes("pipe-a", "copydata") == []

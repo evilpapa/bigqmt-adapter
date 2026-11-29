@@ -1,14 +1,17 @@
 # coding: utf-8
-"""Big QMT 串口桥接控制台（tkinter GUI）。
+"""Big QMT 桥接控制台（tkinter GUI）。
 
-启动 / 停止 / 重启 serial_vk_bridge 和大 QMT，并实时 tail 两路日志：
+按配置的四种本机 IPC 适配器（串口 / 命名管道 / 共享内存 / 窗口消息）
+启动、停止、重启桥接和大 QMT，并实时 tail 两路日志：
 
-1. 桥接子进程的 stdout/stderr（``serial_vk_bridge 的启动日志``）；
+1. 桥接子进程的 stdout/stderr（串口、命名管道、窗口消息模式）；
 2. ``<QMT>/userdata/log/XtClient_FormulaOutput_YYYYMMDD.log``（QMT 策略日志）。
+
+共享内存（shm）模式没有外部桥接进程，控制台只负责启动 QMT 并查看策略日志。
 
 源码运行：
 
-    python tools/serial_bridge_gui.py
+    python tools/bridge_gui.py
 
 打包成单文件 exe：
 
@@ -33,6 +36,10 @@ import serial_controller_core as core
 LOG_LINE_LIMIT = 4000
 BRIDGE_READY_MARK = "串口桥接已启动"
 SESSION_READY_MARK = "QMT 串口会话已就绪"
+BRIDGE_READY_MARKS = ("串口桥接已启动", "命名管道桥接已启动",
+                      "窗口消息桥接已启动")
+SESSION_READY_MARKS = ("QMT 串口会话已就绪", "QMT 命名管道会话已就绪",
+                       "QMT 窗口消息会话已就绪")
 BRIDGE_CHECK_INTERVAL_MS = 20_000
 
 
@@ -95,7 +102,7 @@ class LogPane(ttk.Frame):
 
 
 class SettingsDialog(tk.Toplevel):
-    """串口 / 账户 / QMT / VK 设置；保存到 .env，密码只写入文件不回显。"""
+    """适配器 / 账户 / QMT / VK 设置；保存到 .env，密码只写入文件不回显。"""
 
     def __init__(self, app):
         super().__init__(app.root)
@@ -128,9 +135,17 @@ class SettingsDialog(tk.Toplevel):
         frame.grid(row=0, column=0, sticky="nsew")
         frame.columnconfigure(0, weight=1)
 
+        self.adapter = tk.StringVar(value=cfg.adapter)
+        self.adapter_display = tk.StringVar(
+            value=core.ADAPTER_LABELS.get(cfg.adapter, core.ADAPTER_LABELS["serial"]))
         self.port = tk.StringVar(value=cfg.port)
         self.baudrate = tk.StringVar(value=str(cfg.baudrate))
         self.max_frame = tk.StringVar(value=str(cfg.max_frame_bytes))
+        self.pipe_name = tk.StringVar(value=cfg.pipe_name)
+        self.window_name = tk.StringVar(value=cfg.window_name)
+        self.shm_namespace = tk.StringVar(value=cfg.shm_namespace)
+        self.shm_max_request = tk.StringVar(value=str(cfg.shm_max_request_bytes))
+        self.shm_max_response = tk.StringVar(value=str(cfg.shm_max_response_bytes))
         self.pubsub = tk.BooleanVar(value=cfg.pubsub)
         self.account = tk.StringVar(value=cfg.account)
         self.login_user = tk.StringVar(value=cfg.login_user)
@@ -146,15 +161,61 @@ class SettingsDialog(tk.Toplevel):
         self.vk_timeout = tk.StringVar(value=str(cfg.vk_timeout))
 
         row = 0
-        serial = ttk.LabelFrame(frame, text="串口", padding=8)
-        serial.grid(row=row, column=0, sticky="ew", pady=(0, 8))
-        serial.columnconfigure(1, weight=1)
-        self._label_entry(serial, 0, "串口", self.port)
-        self._label_entry(serial, 1, "波特率", self.baudrate)
-        self._label_entry(serial, 2, "单帧上限（字节）", self.max_frame)
-        ttk.Checkbutton(serial, text="客户端用 VK pub/sub 发请求（--vk-pubsub）",
-                        variable=self.pubsub).grid(row=3, column=0, columnspan=2,
-                                                 sticky="w", pady=(4, 0))
+        adapter_frame = ttk.LabelFrame(frame, text="QMT 适配器模式", padding=8)
+        adapter_frame.grid(row=row, column=0, sticky="ew", pady=(0, 8))
+        adapter_frame.columnconfigure(1, weight=1)
+        ttk.Label(adapter_frame, text="模式").grid(
+            row=0, column=0, sticky="w", padx=(0, 8), pady=3)
+        self.adapter_box = ttk.Combobox(
+            adapter_frame, textvariable=self.adapter_display,
+            values=tuple(core.ADAPTER_LABELS[mode] for mode in core.ADAPTER_MODES),
+            state="readonly", width=18)
+        self.adapter_box.grid(row=0, column=1, sticky="w", pady=3)
+        self.adapter_box.bind("<<ComboboxSelected>>",
+                              lambda _event: self._on_adapter_changed())
+        self.pubsub_check = ttk.Checkbutton(
+            adapter_frame, text="客户端用 VK pub/sub 发请求（--vk-pubsub）",
+            variable=self.pubsub)
+        self.pubsub_check.grid(row=1, column=0, columnspan=2,
+                               sticky="w", pady=(4, 0))
+        self.adapter_hint = ttk.Label(adapter_frame, text="", foreground="#777777",
+                                      wraplength=520, justify="left")
+        self.adapter_hint.grid(row=2, column=0, columnspan=3, sticky="w", pady=(4, 0))
+
+        row += 1
+        mode_row = row
+        self.mode_frames = {}
+
+        serial_frame = ttk.LabelFrame(frame, text="串口参数", padding=8)
+        serial_frame.columnconfigure(1, weight=1)
+        self._label_entry(serial_frame, 0, "串口", self.port)
+        self._label_entry(serial_frame, 1, "波特率", self.baudrate)
+        self._label_entry(serial_frame, 2, "单帧上限（字节）", self.max_frame)
+        self.mode_frames["serial"] = serial_frame
+
+        pipe_frame = ttk.LabelFrame(frame, text="命名管道参数", padding=8)
+        pipe_frame.columnconfigure(1, weight=1)
+        self._label_entry(pipe_frame, 0, "管道名", self.pipe_name)
+        self._label_entry(pipe_frame, 1, "单帧上限（字节）", self.max_frame)
+        self.mode_frames["pipe"] = pipe_frame
+
+        copydata_frame = ttk.LabelFrame(frame, text="窗口消息参数", padding=8)
+        copydata_frame.columnconfigure(1, weight=1)
+        self._label_entry(copydata_frame, 0, "窗口名", self.window_name)
+        self._label_entry(copydata_frame, 1, "单帧上限（字节）", self.max_frame)
+        self.mode_frames["copydata"] = copydata_frame
+
+        shm_frame = ttk.LabelFrame(frame, text="共享内存参数", padding=8)
+        shm_frame.columnconfigure(1, weight=1)
+        self._label_entry(shm_frame, 0, "命名空间", self.shm_namespace)
+        self._label_entry(shm_frame, 1, "请求槽大小（字节）", self.shm_max_request)
+        self._label_entry(shm_frame, 2, "应答槽大小（字节）", self.shm_max_response)
+        self.mode_frames["shm"] = shm_frame
+
+        for mode_frame in self.mode_frames.values():
+            mode_frame.grid(row=mode_row, column=0, sticky="ew", pady=(0, 8))
+            mode_frame.grid_remove()
+        self._on_adapter_changed()
 
         row += 1
         account = ttk.LabelFrame(frame, text="BIGQMT 账户", padding=8)
@@ -223,6 +284,31 @@ class SettingsDialog(tk.Toplevel):
         if chosen:
             self.qmt_dir.set(core.normalize_qmt_root(chosen))
 
+    def _on_adapter_changed(self):
+        label = self.adapter_display.get()
+        mode = "serial"
+        for candidate in core.ADAPTER_MODES:
+            if core.ADAPTER_LABELS[candidate] == label:
+                mode = candidate
+                break
+        self.adapter.set(mode)
+        for key, mode_frame in self.mode_frames.items():
+            if key == mode:
+                mode_frame.grid()
+            else:
+                mode_frame.grid_remove()
+        if hasattr(self, "pubsub_check"):
+            self.pubsub_check.configure(state="disabled" if mode == "shm" else "normal")
+        hints = {
+            "serial": "串口模式：外部桥接通过 COM 端口对接 QMT（com0com 虚拟串口对）。",
+            "pipe": "命名管道模式：外部桥接监听本机命名管道，无需虚拟串口。",
+            "copydata": "窗口消息模式：外部桥接用隐藏窗口接收 WM_COPYDATA。",
+            "shm": "共享内存模式：没有外部桥接进程，控制台只负责启动 QMT；"
+                   "QMT 策略与客户端须在同一 Windows 会话使用相同命名空间和槽位大小。",
+        }
+        if hasattr(self, "adapter_hint"):
+            self.adapter_hint.configure(text=hints.get(mode, ""))
+
     def _vk_fields(self):
         raw_host = self.vk_host.get().strip()
         if "://" in raw_host:
@@ -250,14 +336,43 @@ class SettingsDialog(tk.Toplevel):
         self.preview_var.set("连接串：" + core.redact_url(url))
 
     def _on_save(self):
+        def value(attr, default=""):
+            variable = getattr(self, attr, None)
+            if variable is None:
+                return default
+            return str(variable.get()).strip()
+
         try:
-            port = self.port.get().strip()
-            if not port:
+            adapter = value("adapter", "serial") or "serial"
+            if adapter not in core.ADAPTER_MODES:
+                raise ValueError("适配器模式只支持 %s" % " / ".join(core.ADAPTER_MODES))
+            port = value("port", core.DEFAULT_PORT) or core.DEFAULT_PORT
+            baudrate = int(value("baudrate", str(core.DEFAULT_BAUDRATE)))
+            max_frame = int(value("max_frame", str(core.DEFAULT_MAX_FRAME_BYTES)))
+            pipe_name = value("pipe_name", core.DEFAULT_PIPE_NAME) or core.DEFAULT_PIPE_NAME
+            window_name = (value("window_name", core.DEFAULT_WINDOW_NAME)
+                           or core.DEFAULT_WINDOW_NAME)
+            shm_namespace = (value("shm_namespace", core.DEFAULT_SHM_NAMESPACE)
+                             or core.DEFAULT_SHM_NAMESPACE)
+            shm_max_request = int(value("shm_max_request",
+                                        str(core.DEFAULT_SHM_MAX_REQUEST_BYTES)))
+            shm_max_response = int(value("shm_max_response",
+                                         str(core.DEFAULT_SHM_MAX_RESPONSE_BYTES)))
+            if adapter == "serial" and not port:
                 raise ValueError("串口不能为空")
-            baudrate = int(self.baudrate.get().strip())
-            max_frame = int(self.max_frame.get().strip())
-            if baudrate <= 0 or max_frame <= 0:
+            if adapter == "pipe" and not pipe_name:
+                raise ValueError("管道名不能为空")
+            if adapter == "copydata" and not window_name:
+                raise ValueError("窗口名不能为空")
+            if adapter == "shm" and not shm_namespace:
+                raise ValueError("共享内存命名空间不能为空")
+            if adapter != "shm" and (baudrate <= 0 or max_frame <= 0):
                 raise ValueError("波特率和帧上限必须大于 0")
+            for label, size in (("请求槽大小", shm_max_request),
+                                ("应答槽大小", shm_max_response)):
+                if not core.MIN_SHM_SLOT_BYTES <= size <= core.MAX_SHM_SLOT_BYTES:
+                    raise ValueError("%s须在 %s 到 %s 字节之间" % (
+                        label, core.MIN_SHM_SLOT_BYTES, core.MAX_SHM_SLOT_BYTES))
             account = self.account.get().strip()
             if not account:
                 raise ValueError("BIGQMT 资金账号不能为空")
@@ -272,6 +387,8 @@ class SettingsDialog(tk.Toplevel):
                 raise ValueError("login 模式需要 QMT 登录密码")
             vk_timeout = core.parse_vk_timeout(self.vk_timeout.get())
             url, host, vk_port, db, username, password = self._vk_fields()
+            pubsub_var = getattr(self, "pubsub", None)
+            pubsub = bool(pubsub_var.get()) if pubsub_var is not None else False
         except (ValueError, TypeError) as exc:
             messagebox.showerror("设置无效", str(exc), parent=self)
             return
@@ -284,17 +401,25 @@ class SettingsDialog(tk.Toplevel):
             "BIGQMT_QMT_DIR": qmt_dir,
             "BIGQMT_QMT_MODE": qmt_mode,
             "BIGQMT_QMT_EXE": qmt_exe,
+            "BIGQMT_ADAPTER": adapter,
             "BIGQMT_SERIAL_PORT": port,
             "BIGQMT_SERIAL_BAUDRATE": str(baudrate),
             "BIGQMT_SERIAL_MAX_FRAME_BYTES": str(max_frame),
-            "BIGQMT_SERIAL_VK_PUBSUB": "1" if self.pubsub.get() else "0",
+            "BIGQMT_SERIAL_VK_PUBSUB": "1" if pubsub else "0",
             "BIGQMT_SERIAL_VK_TIMEOUT": str(vk_timeout),
+            "BIGQMT_PIPE_NAME": pipe_name,
+            "BIGQMT_COPYDATA_WINDOW": window_name,
+            "BIGQMT_SHM_NAMESPACE": shm_namespace,
+            "BIGQMT_SHM_MAX_REQUEST_BYTES": str(shm_max_request),
+            "BIGQMT_SHM_MAX_RESPONSE_BYTES": str(shm_max_response),
             "BIGQMT_VK_HOST": host,
             "BIGQMT_VK_PORT": str(vk_port),
             "BIGQMT_VK_DB": str(db),
             "BIGQMT_VK_USERNAME": username,
             "BIGQMT_VK_PASSWORD": password,
             "BIGQMT_SERIAL_VK_URL": url,
+            "BIGQMT_PIPE_VK_URL": url,
+            "BIGQMT_COPYDATA_VK_URL": url,
             "BIGQMT_VK_URL": url,
         }
         try:
@@ -317,10 +442,16 @@ class SettingsDialog(tk.Toplevel):
             "qmt_dir": qmt_dir,
             "qmt_mode": qmt_mode,
             "qmt_exe": qmt_exe,
+            "adapter": adapter,
             "port": port,
             "baudrate": baudrate,
+            "pipe_name": pipe_name,
+            "window_name": window_name,
+            "shm_namespace": shm_namespace,
+            "shm_max_request_bytes": shm_max_request,
+            "shm_max_response_bytes": shm_max_response,
             "max_frame_bytes": max_frame,
-            "pubsub": bool(self.pubsub.get()),
+            "pubsub": pubsub,
             "vk_url": url,
             "vk_host": host,
             "vk_port": vk_port,
@@ -390,7 +521,7 @@ class SerialControllerApp(object):
 
     # ------------------------------------------------------------ UI layout
     def _build_ui(self):
-        self.root.title("Big QMT 串口桥接控制台")
+        self.root.title("Big QMT 桥接控制台")
         self.root.geometry("1120x760")
         self.root.minsize(880, 580)
         with suppress(tk.TclError):
@@ -433,7 +564,7 @@ class SerialControllerApp(object):
         status.grid(row=1, column=0, sticky="ew", pady=(10, 2))
         self.bridge_var = tk.StringVar(value="桥接：已停止")
         self.qmt_var = tk.StringVar(value="QMT：未知")
-        self.session_var = tk.StringVar(value="串口会话：未就绪")
+        self.session_var = tk.StringVar(value="桥接会话：未就绪")
         self.bridge_label = ttk.Label(status, textvariable=self.bridge_var)
         self.bridge_label.pack(side="left", padx=(0, 22))
         self.qmt_label = ttk.Label(status, textvariable=self.qmt_var)
@@ -447,7 +578,7 @@ class SerialControllerApp(object):
         self.elevation_label.configure(
             foreground="#1b5e20" if core.is_admin() else "#8a5a00")
 
-        self.hint_var = tk.StringVar(value="就绪。点击「启动」：先启动桥接，串口打开后再拉起 QMT。")
+        self.hint_var = tk.StringVar(value="就绪。点击「启动」：先启动桥接，端点就绪后再拉起 QMT。")
         hint = ttk.Label(main, textvariable=self.hint_var, foreground="#555555",
                          wraplength=1060, justify="left")
         hint.grid(row=2, column=0, sticky="ew", pady=(4, 0))
@@ -455,7 +586,7 @@ class SerialControllerApp(object):
         self.notebook = ttk.Notebook(main)
         self.bridge_pane = LogPane(self.notebook)
         self.qmt_pane = LogPane(self.notebook)
-        self.notebook.add(self.bridge_pane, text="serial_vk_bridge 日志")
+        self.notebook.add(self.bridge_pane, text="桥接日志")
         self.notebook.add(self.qmt_pane, text="QMT 策略日志（FormulaOutput）")
         self.notebook_visible = False
 
@@ -470,6 +601,21 @@ class SerialControllerApp(object):
     def _config_line(self):
         env = self.config.env_file or "(未找到 .env)"
         return "配置：%s    .env：%s" % (self.config.summary(), env)
+
+    def _adapter_mode(self):
+        return str(getattr(self.config, "adapter", "serial") or "serial")
+
+    def _requires_bridge(self):
+        value = getattr(self.config, "requires_bridge", None)
+        if value is not None:
+            return bool(value)
+        return self._adapter_mode() in core.BRIDGE_MODULES
+
+    def _adapter_endpoint(self):
+        endpoint = getattr(self.config, "adapter_endpoint", "")
+        if endpoint:
+            return str(endpoint)
+        return str(getattr(self.config, "port", "") or "")
 
     def _append_config_notes(self):
         problems = []
@@ -487,6 +633,20 @@ class SerialControllerApp(object):
                     "重启本控制台（需要确认 UAC）。" % os.path.basename(exe))
         if self.config.local_config:
             self.config_var.set(self._config_line() + "    VK 来自 " + self.config.local_config)
+        if self._adapter_mode() == "shm":
+            self.hint_var.set(
+                "共享内存模式：没有外部桥接进程。点击「启动」会直接拉起 QMT；"
+                "QMT 策略与客户端须在同一 Windows 会话使用相同命名空间和槽位大小。")
+        if self.config.local_config:
+            qmt_config = core.read_qmt_config_dict(self.config.local_config)
+            qmt_transport = str(qmt_config.get("transport") or "").lower()
+            mode = self._adapter_mode()
+            if qmt_transport and qmt_transport != mode:
+                self.hint_var.set(
+                    "所选适配器为 %s，但 QMT 配置 %s 的 transport=%s；"
+                    "请用 bigqmt-init 或手工同步两端后启动。"
+                    % (core.ADAPTER_LABELS.get(mode, mode),
+                       os.path.basename(self.config.local_config), qmt_transport))
 
     def env_target(self):
         return self.config.env_file or core.default_env_path()
@@ -513,6 +673,8 @@ class SerialControllerApp(object):
             return False
         if self.closing:
             return False
+        if not self._requires_bridge():
+            return True
         proc = self.bridge_proc
         return proc is not None and proc.poll() is None
 
@@ -578,8 +740,9 @@ class SerialControllerApp(object):
                 time.sleep(0.5)
 
             proc = self.bridge_proc
-            if (not self._watchdog_active or self.closing
-                    or proc is None or proc.poll() is not None):
+            bridge_gone = (self._requires_bridge()
+                           and (proc is None or proc.poll() is not None))
+            if not self._watchdog_active or self.closing or bridge_gone:
                 self._post("bridge", "[监控] 桥接已停止或程序正在退出，取消自动拉起。", "dim")
                 return
 
@@ -588,8 +751,9 @@ class SerialControllerApp(object):
                                "--exe", self.config.qmt_exe, "--no-wait"],
                 timeout=240)
             if code == 0:
-                self._post("bridge", "[监控] QMT 已重新拉起，等待策略重连串口…", "ok")
-                self._post("hint", "QMT 已重新拉起，等待策略连上串口…")
+                self._post("bridge", "[监控] QMT 已重新拉起，等待策略重连桥接…", "ok")
+                self._post("hint", "QMT 已重新拉起，等待策略连上%s…"
+                           % core.ADAPTER_LABELS.get(self._adapter_mode(), "桥接"))
                 return
 
             self._post("bridge", "[监控] 自动拉起 QMT 失败，exit=%s" % code, "error")
@@ -621,7 +785,9 @@ class SerialControllerApp(object):
         old_root = self.config.qmt_root
         config = self.config
         for key in ("account", "login_user", "login_password",
-                    "qmt_mode", "qmt_exe", "port", "baudrate",
+                    "qmt_mode", "qmt_exe", "adapter", "port", "baudrate",
+                    "pipe_name", "window_name", "shm_namespace",
+                    "shm_max_request_bytes", "shm_max_response_bytes",
                     "max_frame_bytes", "pubsub", "vk_url", "vk_host",
                     "vk_port", "vk_db", "vk_username",
                     "vk_password", "vk_timeout"):
@@ -637,17 +803,25 @@ class SerialControllerApp(object):
             "BIGQMT_QMT_DIR": config.qmt_root,
             "BIGQMT_QMT_MODE": config.qmt_mode,
             "BIGQMT_QMT_EXE": config.qmt_exe,
+            "BIGQMT_ADAPTER": config.adapter,
             "BIGQMT_SERIAL_PORT": config.port,
             "BIGQMT_SERIAL_BAUDRATE": str(config.baudrate),
             "BIGQMT_SERIAL_MAX_FRAME_BYTES": str(config.max_frame_bytes),
             "BIGQMT_SERIAL_VK_PUBSUB": "1" if config.pubsub else "0",
             "BIGQMT_SERIAL_VK_TIMEOUT": str(config.vk_timeout),
+            "BIGQMT_PIPE_NAME": config.pipe_name,
+            "BIGQMT_COPYDATA_WINDOW": config.window_name,
+            "BIGQMT_SHM_NAMESPACE": config.shm_namespace,
+            "BIGQMT_SHM_MAX_REQUEST_BYTES": str(config.shm_max_request_bytes),
+            "BIGQMT_SHM_MAX_RESPONSE_BYTES": str(config.shm_max_response_bytes),
             "BIGQMT_VK_HOST": config.vk_host,
             "BIGQMT_VK_PORT": str(config.vk_port),
             "BIGQMT_VK_DB": str(config.vk_db),
             "BIGQMT_VK_USERNAME": config.vk_username,
             "BIGQMT_VK_PASSWORD": config.vk_password,
             "BIGQMT_SERIAL_VK_URL": config.vk_url,
+            "BIGQMT_PIPE_VK_URL": config.vk_url,
+            "BIGQMT_COPYDATA_VK_URL": config.vk_url,
             "BIGQMT_VK_URL": config.vk_url,
         })
         self.config_var.set(self._config_line())
@@ -717,8 +891,11 @@ class SerialControllerApp(object):
         self._post("state")
 
     def _refresh_state(self):
+        requires_bridge = self._requires_bridge()
         running = self.bridge_proc is not None and self.bridge_proc.poll() is None
-        if self.bridge_state == "starting":
+        if not requires_bridge:
+            self.bridge_var.set("桥接：共享内存模式（无需桥接）")
+        elif self.bridge_state == "starting":
             self.bridge_var.set("桥接：启动中…")
         elif self.bridge_state == "stopping":
             self.bridge_var.set("桥接：停止中…")
@@ -735,11 +912,19 @@ class SerialControllerApp(object):
         else:
             self.qmt_var.set("QMT：已停止")
 
-        self.session_var.set("串口会话：已就绪" if self.session_ready else "串口会话：未就绪")
+        if not requires_bridge:
+            self.session_var.set("会话：共享内存直连（无桥接状态）")
+        else:
+            link = core.ADAPTER_LABELS.get(self._adapter_mode(), "桥接")
+            self.session_var.set("%s会话：%s" % (
+                link, "已就绪" if self.session_ready else "未就绪"))
+        session_ok = self.session_ready or (not requires_bridge and self.qmt_running)
         self.session_label.configure(
-            foreground="#1b5e20" if self.session_ready else "#555555")
+            foreground="#1b5e20" if session_ok else "#555555")
         self.qmt_label.configure(foreground="#1b5e20" if self.qmt_running else "#555555")
-        self.bridge_label.configure(foreground="#1b5e20" if running else "#555555")
+        self.bridge_label.configure(
+            foreground="#555555" if not requires_bridge
+            else ("#1b5e20" if running else "#555555"))
 
         if self.busy:
             state = "disabled"
@@ -812,12 +997,17 @@ class SerialControllerApp(object):
         with self.lock:
             if self.bridge_proc is not None and self.bridge_proc.poll() is None:
                 return
+        if not self._requires_bridge() and self.qmt_running:
+            self.hint_var.set("共享内存模式：QMT 已在运行，无需再次启动。")
+            return
         pending_pids = self._pending_stop_pids
         self._pending_stop_pids = []
-        try:
-            detected = core.find_bridge_processes(self.config.port)
-        except Exception:
-            detected = []
+        detected = []
+        if self._requires_bridge():
+            try:
+                detected = core.find_bridge_processes(self.config)
+            except Exception:
+                detected = []
         detected = [item for item in detected
                     if self.bridge_proc is None or item["pid"] != self.bridge_proc.pid]
         if pending_pids:
@@ -828,9 +1018,10 @@ class SerialControllerApp(object):
                 details = "\n".join("PID %s  %s" % (item["pid"], item["cmdline"][:180])
                                      for item in existing[:5])
                 if not messagebox.askyesno(
-                        "串口可能被占用",
+                        "%s可能被占用" % core.ADAPTER_LABELS.get(
+                            self._adapter_mode(), "桥接端点"),
                         "检测到已经在运行的桥接进程正在使用 %s：\n\n%s\n\n先停止它再启动吗？"
-                        % (self.config.port, details)):
+                        % (self._adapter_endpoint(), details)):
                     return
             else:
                 existing = []
@@ -896,14 +1087,34 @@ class SerialControllerApp(object):
 
     # ------------------------------------------------------------- workers
     def _start_worker(self, bridge_only=False):
+        if not self._requires_bridge():
+            try:
+                self._post("bridge", "[控制台] 共享内存模式：无需启动外部桥接。", "dim")
+                self._handle_qmt_after_bridge(None)
+                with self.lock:
+                    if not self.closing:
+                        self._watchdog_active = True
+                        self._qmt_missing_since = None
+                        self._qmt_alive_since = None
+                        self.bridge_state = "disabled"
+                self._post("state")
+                self._post("hint", "共享内存模式：QMT 已启动（或已在运行）。")
+            except Exception as exc:
+                self._post("bridge", "[控制台] %s" % exc, "error")
+                self._post("message", ("error", "启动失败", str(exc)))
+                self._post("hint", "启动失败：%s" % exc)
+            finally:
+                self._set_busy(False)
+            return
         try:
-            if bridge_only and core.find_bridge_processes(self.config.port):
-                raise core.ConfigError("检测到其他桥接进程正在使用 %s" % self.config.port)
+            if bridge_only and core.find_bridge_processes(self.config):
+                raise core.ConfigError("检测到其他桥接进程正在使用 %s"
+                                       % self._adapter_endpoint())
             existing = [] if bridge_only else self._start_options["existing_bridges"]
             if existing:
                 pids = [item["pid"] for item in existing]
                 self._post("bridge", "[控制台] 停止占用 %s 的旧桥接进程：%s"
-                           % (self.config.port, pids), "warn")
+                           % (self._adapter_endpoint(), pids), "warn")
                 core.terminate_bridge_processes(existing)
                 time.sleep(0.6)
             python_command, desc = core.resolve_python(self.config.python or None)
@@ -939,13 +1150,19 @@ class SerialControllerApp(object):
                 self._terminate_bridge(proc)
                 code = proc.poll()
                 detail = self.last_bridge_error
-                message = "桥接没有打开串口（exit=%s）。" % code
+                message = "桥接没有就绪（exit=%s）。" % code
                 if detail:
                     message += "\n\n" + detail
-                message += ("\n\n如果提示「拒绝访问」，通常是旧的桥接进程、串口工具或 QMT 占用了 %s。"
-                            "桥接应使用 QMT 串口（如 COM10）的另一端（如 COM11），"
-                            "端口可在「设置…」里修改。旧桥接如果是以管理员权限运行的，"
-                            "本程序也需要以管理员权限运行才能停止它。" % self.config.port)
+                if self._adapter_mode() == "serial":
+                    message += ("\n\n如果提示「拒绝访问」，通常是旧的桥接进程、串口工具或 QMT 占用了 %s。"
+                                "桥接应使用 QMT 串口（如 COM10）的另一端（如 COM11），"
+                                "端口可在「设置…」里修改。旧桥接如果是以管理员权限运行的，"
+                                "本程序也需要以管理员权限运行才能停止它。" % self.config.port)
+                else:
+                    message += ("\n\n请确认 %s %s 未被其他桥接进程占用；"
+                                "两端须以同一 Windows 用户运行。" % (
+                                    core.ADAPTER_LABELS.get(self._adapter_mode(), "适配器"),
+                                    self._adapter_endpoint()))
                 raise core.ConfigError(message)
             with self.lock:
                 if self.closing:
@@ -962,7 +1179,8 @@ class SerialControllerApp(object):
                         self._watchdog_active = True
                         self._qmt_missing_since = None
                         self._qmt_alive_since = None
-            self._post("hint", "桥接已运行。等待 QMT 策略连接串口…")
+            self._post("hint", "桥接已运行。等待 QMT 策略连接%s…" % core.ADAPTER_LABELS.get(
+                self._adapter_mode(), "桥接端点"))
         except Exception as exc:
             if bridge_only:
                 self._set_bridge_stopped()
@@ -994,7 +1212,7 @@ class SerialControllerApp(object):
             else:
                 self._post(
                     "bridge",
-                    "[控制台] QMT 已在运行。若串口会话未恢复，可重载 QMT 策略，"
+                    "[控制台] QMT 已在运行。若桥接会话未恢复，可重载 QMT 策略，"
                     "或勾选「启动时重启已运行的 QMT」后点「重启」。",
                     "warn")
                 return
@@ -1012,7 +1230,8 @@ class SerialControllerApp(object):
                     "请关闭本程序，右键选择「以管理员身份运行」后再启动。")
             raise core.ConfigError("QMT 启动失败，qmt_launcher exit=%s" % code)
         self._post("bridge", "[控制台] QMT 已启动，等待自动登录并运行策略。", "ok")
-        self._post("hint", "QMT 启动中：看到「QMT 串口会话已就绪」即表示策略已连上桥接。")
+        self._post("hint", "QMT 启动中：看到「QMT %s会话已就绪」即表示策略已连上桥接。"
+                   % core.ADAPTER_LABELS.get(self._adapter_mode(), "桥接"))
 
     def _pump_bridge(self, proc):
         try:
@@ -1024,11 +1243,13 @@ class SerialControllerApp(object):
                 with self.lock:
                     if proc is not self.bridge_proc:
                         continue
-                    if any(marker in line for marker in ("无法打开串口", "无法连接 VK", "无法连接 Valkey")):
+                    if any(marker in line for marker in (
+                            "无法打开串口", "无法监听本机", "无法连接 VK",
+                            "无法连接 Valkey")):
                         self.last_bridge_error = line
-                    if BRIDGE_READY_MARK in line:
+                    if any(marker in line for marker in BRIDGE_READY_MARKS):
                         self.bridge_ready.set()
-                    if SESSION_READY_MARK in line:
+                    if any(marker in line for marker in SESSION_READY_MARKS):
                         self.session_ready = True
                         self._post("state")
         finally:
@@ -1048,8 +1269,10 @@ class SerialControllerApp(object):
             with self.lock:
                 self._watchdog_active = False
                 self._qmt_missing_since = None
-            self._terminate_bridge(self.bridge_proc)
-            self._stop_external_bridges()
+            if self.bridge_proc is not None:
+                self._terminate_bridge(self.bridge_proc)
+            if self._requires_bridge():
+                self._stop_external_bridges()
             if close_qmt and self.config.qmt_root:
                 if core.running_qmt_processes(self.config.qmt_root):
                     self._post("bridge", "[控制台] 关闭 QMT…")
@@ -1069,8 +1292,10 @@ class SerialControllerApp(object):
             with self.lock:
                 self._watchdog_active = False
                 self._qmt_missing_since = None
-            self._terminate_bridge(self.bridge_proc)
-            self._stop_external_bridges()
+            if self.bridge_proc is not None:
+                self._terminate_bridge(self.bridge_proc)
+            if self._requires_bridge():
+                self._stop_external_bridges()
             if close_qmt and self.config.qmt_root:
                 if core.running_qmt_processes(self.config.qmt_root):
                     self._post("bridge", "[控制台] 重启：先关闭 QMT…")
@@ -1105,9 +1330,11 @@ class SerialControllerApp(object):
         self._post("state")
 
     def _stop_external_bridges(self):
-        """停止占用当前串口、但不是本窗口启动的桥接进程。"""
+        """停止占用当前适配器端点、但不是本窗口启动的桥接进程。"""
+        if not self._requires_bridge():
+            return
         try:
-            found = core.find_bridge_processes(self.config.port)
+            found = core.find_bridge_processes(self.config)
         except Exception:
             found = []
         own_pid = self.bridge_proc.pid if self.bridge_proc is not None else None
@@ -1116,7 +1343,7 @@ class SerialControllerApp(object):
             return
         pids = [item["pid"] for item in found]
         self._post("bridge", "[控制台] 停止占用 %s 的其他桥接进程：%s"
-                   % (self.config.port, pids), "warn")
+                   % (self._adapter_endpoint(), pids), "warn")
         core.terminate_bridge_processes(found)
         time.sleep(0.4)
 
@@ -1148,6 +1375,8 @@ class SerialControllerApp(object):
         if self.closing:
             return
         self.root.after(BRIDGE_CHECK_INTERVAL_MS, self._check_bridge_process)
+        if not self._requires_bridge():
+            return
         with self.lock:
             if not self._bridge_watchdog_active or self.busy:
                 return
@@ -1173,10 +1402,12 @@ class SerialControllerApp(object):
             main_name = self.config.qmt_exe.lower()
             mains = [item for item in procs if item[1].lower() == main_name]
             aux_count = len(procs) - len(mains)
-            try:
-                bridges = core.find_bridge_processes(self.config.port)
-            except Exception:
-                bridges = []
+            bridges = []
+            if self._requires_bridge():
+                try:
+                    bridges = core.find_bridge_processes(self.config)
+                except Exception:
+                    bridges = []
             own_pid = self.bridge_proc.pid if self.bridge_proc is not None else None
             external = [item for item in bridges if item["pid"] != own_pid]
             with self.lock:
@@ -1189,7 +1420,7 @@ class SerialControllerApp(object):
                 pids = ",".join(str(item["pid"]) for item in external[:5])
                 self._post("hint", "检测到已在运行的桥接进程（PID %s）占用 %s；"
                                    "点「启动」会先询问是否停止它，点「停止」可直接清理。"
-                           % (pids, self.config.port))
+                           % (pids, self._adapter_endpoint()))
             self._maybe_watchdog(bool(mains))
             self._post("state")
             self._closing_event.wait(2.0)
@@ -1233,12 +1464,18 @@ class SerialControllerApp(object):
             return self.bridge_proc
 
     def _on_close(self):
-        running = self.bridge_proc is not None and self.bridge_proc.poll() is None
+        requires_bridge = self._requires_bridge()
+        running = (requires_bridge and self.bridge_proc is not None
+                   and self.bridge_proc.poll() is None)
         close_qmt = bool(self.stop_qmt_on_stop.get())
         if running:
             suffix = "并关闭 QMT" if close_qmt else "（保留 QMT）"
             if not messagebox.askokcancel(
                     "退出", "桥接仍在运行。退出将停止桥接%s。继续？" % suffix):
+                return
+        elif not requires_bridge and close_qmt and self.qmt_running:
+            if not messagebox.askokcancel(
+                    "退出", "共享内存模式没有桥接进程。退出将关闭 QMT。继续？"):
                 return
         proc = self._begin_close()
         if proc is not None and proc.poll() is None:
@@ -1275,13 +1512,18 @@ class SerialControllerApp(object):
 
 def parse_args(argv=None):
     parser = argparse.ArgumentParser(
-        description="Big QMT 串口桥接控制台：启动/停止/重启桥接和 QMT，并 tail 日志。")
+        description="Big QMT 桥接控制台：按串口/命名管道/共享内存/窗口消息模式启动桥接和 QMT，并 tail 日志。")
     parser.add_argument("--env-file", default="", help=".env 路径（默认自动查找）")
     parser.add_argument("--qmt-dir", default="", help="QMT 安装目录（默认读 .env）")
     parser.add_argument("--account", default="", help="资金账号")
     parser.add_argument("--vk-url", default="", help="VK 连接串")
-    parser.add_argument("--port", default="", help="桥接侧串口，默认 COM11")
+    parser.add_argument("--adapter", choices=core.ADAPTER_MODES, default="",
+                        help="本机适配器模式，默认 serial")
+    parser.add_argument("--port", default="", help="串口模式桥接侧串口，默认 COM11")
     parser.add_argument("--baudrate", type=int, default=None)
+    parser.add_argument("--pipe-name", default="", help="命名管道模式的管道名")
+    parser.add_argument("--window-name", default="", help="窗口消息模式的窗口名")
+    parser.add_argument("--shm-namespace", default="", help="共享内存模式的命名空间")
     parser.add_argument("--max-frame-bytes", type=int, default=None)
     parser.add_argument("--python", default="",
                         help="运行桥接 / qmt_launcher 的 Python（默认自动查找）")
@@ -1302,8 +1544,12 @@ def build_overrides(args):
         "qmt_dir": args.qmt_dir or None,
         "account": args.account or None,
         "vk_url": args.vk_url or None,
+        "adapter": args.adapter or None,
         "port": args.port or None,
         "baudrate": args.baudrate,
+        "pipe_name": args.pipe_name or None,
+        "window_name": args.window_name or None,
+        "shm_namespace": args.shm_namespace or None,
         "max_frame_bytes": args.max_frame_bytes,
         "python": args.python or None,
         "qmt_mode": args.qmt_mode or None,

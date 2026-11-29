@@ -1,4 +1,17 @@
-# 独立运行的串口与 VK 桥接
+# 独立运行的桥接（串口 / 命名管道 / 窗口消息 / 共享内存）
+
+## 四种适配器模式
+
+QMT 侧和客户端都支持四种本机 IPC 适配器，外部桥接控制台可用 `BIGQMT_ADAPTER` 或「设置… → QMT 适配器模式」切换：
+
+| 模式 | 外部桥接 | 端点配置 |
+|------|----------|----------|
+| `serial` | `serial_vk_bridge` | `BIGQMT_SERIAL_PORT` / `BIGQMT_SERIAL_BAUDRATE` |
+| `pipe` | `pipe_vk_bridge` | `BIGQMT_PIPE_NAME` |
+| `copydata` | `copydata_vk_bridge` | `BIGQMT_COPYDATA_WINDOW` |
+| `shm` | 无（策略与客户端直连） | `BIGQMT_SHM_NAMESPACE`、`BIGQMT_SHM_MAX_REQUEST_BYTES`、`BIGQMT_SHM_MAX_RESPONSE_BYTES` |
+
+`serial`、`pipe`、`copydata` 经 Windows 独立桥接接回 VK；`shm` 不经桥接和 VK，QMT 策略与客户端须在同一 Windows 会话使用相同的命名空间和槽位大小。切换模式后，QMT 侧 `BIGQMT_CONFIG` 的 `transport` 及对应端点参数必须与外部桥接一致。
 
 ## 通过 com0com 接回 VK
 
@@ -37,10 +50,10 @@ QMT 配好自动登录与自动运行策略后，脚本可在串口就绪后调�
 
 ### 图形控制台 exe
 
-`tools/serial_bridge_gui.py` 可打包为单文件 `dist/BigQMTSerialController.exe`，提供「启动 / 停止 / 重启」及两个日志页签：`serial_vk_bridge 日志`（实时 tail）和 `QMT 策略日志（FormulaOutput）`（自动跨天切换 `<QMT>\userdata\log\XtClient_FormulaOutput_YYYYMMDD.log`，按行兼容 UTF-8/GBK 混排与截断多字节字符）。
+`../tools/bridge_gui.py` 可打包为单文件 `dist/BigQMTSerialController.exe`，提供「启动 / 停止 / 重启」及两个日志页签：`桥接日志`（实时 tail）和 `QMT 策略日志（FormulaOutput）`（自动跨天切换 `<QMT>\userdata\log\XtClient_FormulaOutput_YYYYMMDD.log`，按行兼容 UTF-8/GBK 混排与截断多字节字符）。控制台可选择四种适配器模式并只显示当前模式的端点参数。
 
 ```powershell
-python tools/serial_bridge_gui.py     # 源码运行
+python tools/bridge_gui.py            # 源码运行
 python -m pip install pyinstaller
 python tools/build_gui_exe.py         # 构建 dist\BigQMTSerialController.exe
 ```
@@ -49,9 +62,9 @@ python tools/build_gui_exe.py         # 构建 dist\BigQMTSerialController.exe
 - **启停与守护**：
   - 默认「启动时重启已运行的 QMT」关闭、「停止/退出时关闭 QMT」开启，操作限定在配置目录内。
   - **QMT 守护**（默认开）：主进程（文件名取 `BIGQMT_QMT_EXE`）持续缺失 8 秒后清理残留子进程（如 `miniquote` / `BrokerProxy`）并自动拉起；10 分钟内连续失败 6 次暂停提示。手动停止/重启/退出不触发。
-  - **桥接守护**：端口打开后每 20 秒巡检桥接子进程，异常退出时自动拉起（不中断 QMT），恢复以 `QMT 串口会话已就绪` 为准。
-  - **串口冲突与提权**：启动检测到串口被旧桥接占用会弹窗确认清理；「停止」也会清理占用同一串口的其他桥接进程。检测到 `XtItClient.exe` manifest 含 `requireAdministrator`（避免 `WinError 740`）时提示以管理员身份带 `--autostart` 重启。
-- **设置面板**：右上角「设置…」可改串口（端口/波特率/单帧上限/VK pub/sub）、账户（资金账号/登录账密）、QMT（目录/`exe` 或 `login`/exe 名）和 VK（地址/端口/DB/账密/桥接命令超时），保留注释写回 `.env`（同步写 `BIGQMT_SERIAL_VK_URL` 与 `BIGQMT_VK_*`），运行中会询问是否重启生效。
+  - **桥接守护**：`serial` / `pipe` / `copydata` 模式下，桥接就绪后每 20 秒巡检子进程，异常退出时自动拉起（不中断 QMT），恢复以 `QMT <模式>会话已就绪` 为准；`shm` 模式没有桥接进程，控制台只负责 QMT 启停和日志。
+  - **端点冲突与提权**：启动检测到同一端点被旧桥接占用会弹窗确认清理；「停止」也会清理占用同一端点的其他桥接进程。检测到 `XtItClient.exe` manifest 含 `requireAdministrator`（避免 `WinError 740`）时提示以管理员身份带 `--autostart` 重启。
+- **设置面板**：右上角「设置…」可改适配器模式及对应端点（串口/波特率/单帧上限、管道名、窗口名，或共享内存命名空间/槽位大小）、VK pub/sub、账户（资金账号/登录账密）、QMT（目录/`exe` 或 `login`/exe 名）和 VK（地址/端口/DB/账密/桥接命令超时），保留注释写回 `.env`（同步写 `BIGQMT_ADAPTER`、模式端点键、`BIGQMT_*_VK_URL` 与 `BIGQMT_VK_*`），运行中会询问是否重启生效。
 
 ## 协议与运行约束
 

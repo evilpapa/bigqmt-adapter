@@ -11,7 +11,7 @@ import pytest
 pytest.importorskip("tkinter")
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
 
-import serial_bridge_gui as gui
+import bridge_gui as gui
 
 
 @pytest.fixture
@@ -150,3 +150,66 @@ def test_settings_saves_vk_timeout_and_passes_it_to_bridge(app, monkeypatch, tmp
     command = gui.core.bridge_command(["python"], reloaded)
     assert command[command.index("--vk-timeout") + 1] == "7.5"
     assert "超时 7.5 秒" in app.config_var.set.call_args.args[0]
+
+
+def _save_dialog(app, monkeypatch, fields, vk_fields=None):
+    dialog = SimpleNamespace(
+        app=app, destroy=Mock(),
+        _vk_fields=lambda: vk_fields or (
+            "valkey://127.0.0.1:6379/5", "127.0.0.1", 6379, 5, "", ""),
+    )
+    for name, value in fields.items():
+        setattr(dialog, name, Mock(get=Mock(return_value=value)))
+    gui.SettingsDialog._on_save(dialog)
+
+
+def test_settings_saves_pipe_adapter_endpoint(app, monkeypatch, tmp_path):
+    env_file = tmp_path / ".env"
+    app.config = gui.core.Config(env_file=str(env_file))
+    app.config_var = Mock()
+    monkeypatch.setattr(gui.messagebox, "showwarning", Mock())
+    fields = {
+        "adapter": "pipe", "port": "COM11", "baudrate": "921600",
+        "max_frame": "8388608", "pipe_name": "pipe-a",
+        "window_name": "window-a", "shm_namespace": "shm-a",
+        "shm_max_request": "4096", "shm_max_response": "65536",
+        "account": "test-account", "qmt_dir": str(tmp_path), "qmt_mode": "exe",
+        "qmt_exe": "", "login_user": "", "login_password": "", "pubsub": False,
+        "vk_timeout": "5",
+    }
+
+    _save_dialog(app, monkeypatch, fields)
+
+    assert app.config.adapter == "pipe"
+    reloaded = gui.core.load_config(env_file=str(env_file))
+    assert reloaded.adapter == "pipe"
+    assert reloaded.adapter_endpoint == "pipe-a"
+    command = gui.core.bridge_command(["python"], reloaded)
+    assert command[:3] == ["python", "-m", "bigqmt_signal_trader.pipe_vk_bridge"]
+    assert command[command.index("--pipe-name") + 1] == "pipe-a"
+
+
+def test_settings_saves_shm_adapter_without_bridge(app, monkeypatch, tmp_path):
+    env_file = tmp_path / ".env"
+    app.config = gui.core.Config(env_file=str(env_file))
+    app.config_var = Mock()
+    monkeypatch.setattr(gui.messagebox, "showwarning", Mock())
+    fields = {
+        "adapter": "shm", "port": "COM11", "baudrate": "921600",
+        "max_frame": "8388608", "pipe_name": "pipe-a",
+        "window_name": "window-a", "shm_namespace": "shm-a",
+        "shm_max_request": "4096", "shm_max_response": "65536",
+        "account": "test-account", "qmt_dir": str(tmp_path), "qmt_mode": "exe",
+        "qmt_exe": "", "login_user": "", "login_password": "", "pubsub": False,
+        "vk_timeout": "5",
+    }
+
+    _save_dialog(app, monkeypatch, fields)
+
+    assert app.config.adapter == "shm"
+    assert not app.config.requires_bridge
+    reloaded = gui.core.load_config(env_file=str(env_file))
+    assert reloaded.adapter == "shm"
+    assert reloaded.shm_namespace == "shm-a"
+    assert reloaded.shm_max_request_bytes == 4096
+    assert reloaded.shm_max_response_bytes == 65536
