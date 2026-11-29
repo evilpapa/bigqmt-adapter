@@ -9,7 +9,7 @@ import datetime as _dt
 import json
 import math
 
-from .adapters.vk_common import decode_text
+from ._coerce import decode_text
 
 
 # 请求载荷混淆编码（避免 QMT 侧客户端拦截含股票代码的明文数字）。

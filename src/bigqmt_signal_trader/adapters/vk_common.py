@@ -2,6 +2,8 @@
 
 import os
 
+from .._coerce import decode_text
+
 
 def local_vk_config(module):
     return dict(getattr(module, "BIGQMT_CONFIG", None) or {})
@@ -68,12 +70,6 @@ def build_vk_client(config=None, *, environ=None):
         health_check_interval=int(config.get("health_check_interval", 30)),
     )
     return client_class(**kwargs)
-
-
-def decode_text(value):
-    if isinstance(value, bytes):
-        return value.decode("utf-8")
-    return str(value)
 
 
 def vk_mapping_to_text(mapping):

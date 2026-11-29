@@ -57,6 +57,13 @@ def as_row_list(value):
     return [value]
 
 
+def decode_text(value):
+    """Decode UTF-8 bytes or stringify any other value."""
+    if isinstance(value, bytes):
+        return value.decode("utf-8")
+    return str(value)
+
+
 def read_attr(obj, names, default=None):
     """Return the first non-None field from ``names`` on a dict or object."""
     for name in names:
