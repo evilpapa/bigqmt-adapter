@@ -291,7 +291,7 @@ def _init():
     except ImportError as e:
         _err(
             "无法导入 bigqmt_signal_trader。请确保：\n"
-            "  1) 已 pip install xtquant-big-convert，或\n"
+            "  1) 已 pip install bigqmt-adapter，或\n"
             "  2) 仓库 src/ 在 PYTHONPATH 中，或\n"
             "  3) 在仓库目录下运行",
             detail=str(e),

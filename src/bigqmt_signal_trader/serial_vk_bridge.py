@@ -453,7 +453,7 @@ def _bridge_main(argv, local_bridge=None):
         from valkey.retry import Retry
     except ImportError:
         extras = "valkey,serial" if local_bridge is None else "valkey"
-        parser.exit(1, f"请在桥接进程的 Python 环境中安装 xtquant-big-convert[{extras}]。\n")
+        parser.exit(1, f"请在桥接进程的 Python 环境中安装 bigqmt-adapter[{extras}]。\n")
 
     client = port = None
     endpoint = _vk_endpoint(args.vk_url)

@@ -359,7 +359,7 @@ def build_single_file(repo_root, deployment, answers, out_path=None):
     if builder is None:
         raise ValueError(
             "找不到构建器 %s（已检查 %s 和安装包内的 "
-            "bigqmt_signal_trader/_singlefile）。请升级 xtquant-big-convert，"
+            "bigqmt_signal_trader/_singlefile）。请升级 bigqmt-adapter，"
             "或通过 --repo-root 指定源码仓库。" % (script, os.path.join(repo_root, "tools", script)))
     target = out_path or os.path.join(os.getcwd(), default_name)
     env = dict(os.environ, BIGQMT_BUILD_OUT=target, PYTHONIOENCODING="utf-8")

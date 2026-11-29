@@ -21,7 +21,7 @@ def vk_client_class():
     try:
         from valkey import Valkey
     except ImportError as exc:
-        raise RuntimeError("Install xtquant-big-convert[valkey] to use VK.") from exc
+        raise RuntimeError("Install bigqmt-adapter[valkey] to use VK.") from exc
     return Valkey
 
 

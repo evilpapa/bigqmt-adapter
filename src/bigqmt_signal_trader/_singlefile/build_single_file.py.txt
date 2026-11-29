@@ -32,7 +32,7 @@ def resolve_source_dirs(root=ROOT):
         return top_dir, package_dir
     raise SystemExit(
         "找不到 bigqmt_signal_trader 源码。请使用带 src/ 的源码仓库，"
-        "或安装包含顶层策略模块的 xtquant-big-convert。")
+        "或安装包含顶层策略模块的 bigqmt-adapter。")
 
 
 # 配置向导只在部署时运行，包含 QMT 策略不需要的 subprocess 和 getpass 依赖。
@@ -140,7 +140,7 @@ import types
 import warnings
 
 if sys.version_info < (3, 12):
-    raise RuntimeError("xtquant-big-convert 需要 Python 3.12 或更高版本。")
+    raise RuntimeError("bigqmt-adapter 需要 Python 3.12 或更高版本。")
 
 # =========================== 配置区 ===========================
 BIGQMT_ACCOUNT_ID = os.environ.get("BIGQMT_ACCOUNT_ID", "").strip()

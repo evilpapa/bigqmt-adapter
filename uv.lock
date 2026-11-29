@@ -451,7 +451,7 @@ wheels = [
 ]
 
 [[package]]
-name = "xtquant-big-convert"
+name = "bigqmt-adapter"
 version = "0.5.3"
 source = { editable = "." }
 dependencies = [

@@ -58,7 +58,7 @@ python -m pip install pyinstaller
 python tools/build_gui_exe.py         # 构建 dist\BigQMTSerialController.exe
 ```
 
-- **运行环境**：exe 仅为前端，实际由外部 Python（优先级：`--python` / `BIGQMT_PYTHON` / `PATH` 中的 `python`，须安装 `xtquant-big-convert[valkey,serial]`）执行桥接与 `qmt_launcher`；`.env` 按 `--env-file`、`BIGQMT_ENV_FILE`、exe 同级、上一级目录、当前目录顺序查找。
+- **运行环境**：exe 仅为前端，实际由外部 Python（优先级：`--python` / `BIGQMT_PYTHON` / `PATH` 中的 `python`，须安装 `bigqmt-adapter[valkey,serial]`）执行桥接与 `qmt_launcher`；`.env` 按 `--env-file`、`BIGQMT_ENV_FILE`、exe 同级、上一级目录、当前目录顺序查找。
 - **启停与守护**：
   - 默认「启动时重启已运行的 QMT」关闭、「停止/退出时关闭 QMT」开启，操作限定在配置目录内。
   - **QMT 守护**（默认开）：主进程（文件名取 `BIGQMT_QMT_EXE`）持续缺失 8 秒后清理残留子进程（如 `miniquote` / `BrokerProxy`）并自动拉起；10 分钟内连续失败 6 次暂停提示。手动停止/重启/退出不触发。

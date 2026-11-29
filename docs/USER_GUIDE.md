@@ -14,7 +14,7 @@ BIGQMT 运行环境里的 RPC 桥接包：将 BIGQMT 内置 Python（行情、�
 
 | 角色 | 运行位置 | 安装方式 |
 |------|---------|---------|
-| **客户端**（外部程序） | 开发机 / 策略机 | 源码目录：`pip install ".[valkey]"`（若走 PyPI：`pip install "xtquant-big-convert[valkey]"`） |
+| **客户端**（外部程序） | 开发机 / 策略机 | 源码目录：`pip install ".[valkey]"`（若走 PyPI：`pip install "bigqmt-adapter[valkey]"`） |
 | **服务端**（QMT 内直连 VK） | QMT 策略所用 Python 3.12+ | `python -m pip install "valkey>=6.1,<7"` |
 
 服务端安装后在对应解释器验证：

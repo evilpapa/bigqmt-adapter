@@ -1,6 +1,6 @@
 # Architecture Overview
 
-`xtquant-big-convert` bridges external Python clients (using a MiniQMT-compatible `xtquant` interface) to Big QMT's embedded Python strategy runtime over pluggable transports (VK/Valkey, ZMQ, MySQL, Serial, Named Pipe, Shared Memory, WM_COPYDATA).
+`bigqmt-adapter` bridges external Python clients (using a MiniQMT-compatible `xtquant` interface) to Big QMT's embedded Python strategy runtime over pluggable transports (VK/Valkey, ZMQ, MySQL, Serial, Named Pipe, Shared Memory, WM_COPYDATA).
 
 ## Layered Dependency DAG
 

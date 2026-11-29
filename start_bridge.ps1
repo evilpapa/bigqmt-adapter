@@ -249,7 +249,7 @@ function Resolve-BridgeEntry([string]$Explicit) {
     if ($cmd) { return @{ Exe = $cmd.Source; Prefix = @() } }
     $py = Get-Command "python" -ErrorAction SilentlyContinue
     if ($py) { return @{ Exe = $py.Source; Prefix = @("-m", "bigqmt_signal_trader.serial_vk_bridge") } }
-    throw "找不到 bigqmt-serial-bridge，也没有 python。请先 pip install -e . 或 pip install `"xtquant-big-convert[valkey,serial]`"。"
+    throw "找不到 bigqmt-serial-bridge，也没有 python。请先 pip install -e . 或 pip install `"bigqmt-adapter[valkey,serial]`"。"
 }
 
 function Resolve-Python($Entry) {
@@ -361,7 +361,7 @@ if ((-not $VkUrl -or [string]::IsNullOrWhiteSpace($Account) -or -not $QmtDir -or
         (Test-Path -LiteralPath ".env" -PathType Leaf)) {
     if (-not $pyExe) { throw "读取 .env 需要外部 Python，请检查 PATH 或指定 -BridgeExe。" }
     $result = Invoke-Capture $pyExe @("-c", "import json; from bigqmt_signal_trader.local_env import local_serial_settings; print(json.dumps(local_serial_settings()))")
-    if ($result.Code -ne 0) { throw "无法读取 .env，请确认同一 Python 环境已安装最新版 xtquant-big-convert。" }
+    if ($result.Code -ne 0) { throw "无法读取 .env，请确认同一 Python 环境已安装最新版 bigqmt-adapter。" }
     $dotenv = $result.Output[-1] | ConvertFrom-Json
 }
 
@@ -495,7 +495,7 @@ else {
         Say-Probe $probe.Output
         Say-Detail "桥接默认连 valkey://127.0.0.1:6379/5，请用 -VkUrl 或 BIGQMT_SERIAL_VK_URL 指向 QMT 策略用的同一个 VK 和 db。"
         if (($probe.Output -join "`n") -match "No module named 'valkey'") {
-            Say-Detail '缺少 VK 客户端：pip install "xtquant-big-convert[valkey,serial]"'
+            Say-Detail '缺少 VK 客户端：pip install "bigqmt-adapter[valkey,serial]"'
         }
     }
 
@@ -511,7 +511,7 @@ else {
         Say-Probe $probe.Output
         Say-Detail ("确认 com0com 已建立端口对（如 COM10 <-> COM11），端口名拼写正确，且 QMT 或另一个桥接没有占用 " + $Port + " 这一端。")
         if (($probe.Output -join "`n") -match "No module named 'serial'") {
-            Say-Detail '缺少 pyserial：pip install "xtquant-big-convert[valkey,serial]"'
+            Say-Detail '缺少 pyserial：pip install "bigqmt-adapter[valkey,serial]"'
         }
     }
 
@@ -530,7 +530,7 @@ if ($qmtEnabled) {
         $statusText = ($status.Output -join "`n")
         if ($statusText -match "Traceback|No module named") {
             $preflightOk = $false
-            Say-Fail "无法调用 qmt_launcher（同一 Python 环境需要安装 xtquant-big-convert）"
+            Say-Fail "无法调用 qmt_launcher（同一 Python 环境需要安装 bigqmt-adapter）"
             Say-Probe $status.Output
             Say-Detail "只启动桥接可加 -NoQmt。"
         }

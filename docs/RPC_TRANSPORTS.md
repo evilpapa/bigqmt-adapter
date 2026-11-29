@@ -5,7 +5,7 @@ RPC 支持 `valkey`（默认）、`serial`、`pipe`（Windows 本机命名管道
 Windows 图形控制台（`tools/bridge_gui.py`）可在 `serial` / `pipe` / `copydata` / `shm` 四种本机适配器之间切换：前三种由控制台启动对应桥接进程，`shm` 只负责 QMT 启停和日志。适配器、端点和 VK 配置由控制台写入 `.env`（`BIGQMT_ADAPTER`、`BIGQMT_PIPE_NAME`、`BIGQMT_COPYDATA_WINDOW`、`BIGQMT_SHM_*` 等），QMT 侧 `BIGQMT_CONFIG` 须使用相同 `transport` 和端点参数。
 
 - **配置位置**：服务端在 `bigqmt_signal_trader_qmt_config.py`、客户端在 `bigqmt_signal_trader_client_config.py` 配置 `BIGQMT_CONFIG`（`bigqmt-init` 可生成 VK 配置）。
-- **VK 依赖与连接**：外部客户端装 `xtquant-big-convert[valkey]`，直连 VK 的 QMT 策略装 `valkey>=6.1,<7`。连接支持 `host`/`port`/`db` 分项或 `url`（`valkey://`、`redis://` 均由 `valkey` 处理）：
+- **VK 依赖与连接**：外部客户端装 `bigqmt-adapter[valkey]`，直连 VK 的 QMT 策略装 `valkey>=6.1,<7`。连接支持 `host`/`port`/`db` 分项或 `url`（`valkey://`、`redis://` 均由 `valkey` 处理）：
 
 ```python
 BIGQMT_CONFIG = {
@@ -126,7 +126,7 @@ QMT 模型交易 (COM10) ←→ com0com ←→ Windows 桥接 (COM11) ←→ VK 
 ```
 
 1. 用 com0com 建虚拟串口对（如 `install PortName=COM10 PortName=COM11`），两端波特率和帧上限须一致；建议关 `EmuOverrun`（防丢字节），注意开启 `EmuBR` 会限制大包吞吐。
-2. 同步代码到 QMT，确保 **QMT 的 Python** 可导入 `serial`（`pyserial`），并在独立 Windows Python 环境中安装 `xtquant-big-convert[valkey,serial]`。
+2. 同步代码到 QMT，确保 **QMT 的 Python** 可导入 `serial`（`pyserial`），并在独立 Windows Python 环境中安装 `bigqmt-adapter[valkey,serial]`。
 3. 启动 QMT 前在进程环境设 `BIGQMT_ACCOUNT_ID`（已有进程须重启），在 `bigqmt_signal_trader_qmt_config.py` 配置串口（初次验证保持下单关闭）：
 
    ```python

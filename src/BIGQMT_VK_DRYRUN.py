@@ -10,7 +10,7 @@ import sys
 import types
 
 if sys.version_info < (3, 12):
-    raise RuntimeError("xtquant-big-convert requires Python 3.12 or newer.")
+    raise RuntimeError("bigqmt-adapter requires Python 3.12 or newer.")
 
 try:
     import importlib as _importlib
@@ -170,7 +170,7 @@ def _load_local_module(name):
                 "%s is not Python source -- its first line is one long token, "
                 "so the file was saved from something other than the code "
                 "(a download page, a mirror that served a token). Fetch it "
-                "again: pip install --upgrade xtquant-big-convert then "
+                "again: pip install --upgrade bigqmt-adapter then "
                 "xt_trader.sync_deployment(), or copy src/ from the release. "
                 "A different version will not help; every version fails the "
                 "same way on this file." % source_path)

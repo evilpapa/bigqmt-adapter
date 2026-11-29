@@ -7,7 +7,7 @@
 产物：dist/BigQMTSerialController.exe
 
 exe 只是前端：serial/pipe/copydata 桥接和 qmt_launcher 仍由外部 Python 执行
-（BIGQMT_PYTHON / PATH 里的 python，且该环境已安装 xtquant-big-convert）。
+（BIGQMT_PYTHON / PATH 里的 python，且该环境已安装 bigqmt-adapter）。
 共享内存（shm）模式不启动桥接进程。
 """
 

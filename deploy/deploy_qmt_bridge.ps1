@@ -1,7 +1,7 @@
 ﻿#Requires -Version 5.1
 <#
 .SYNOPSIS
-  在 Windows 上部署 xtquant-big-convert 的 VK 桥接。
+  在 Windows 上部署 bigqmt-adapter 的 VK 桥接。
 .DESCRIPTION
   适用于已安装并登录大 QMT 的 2 核 4 GB Windows 服务器。
   可重复运行，脚本会跳过已完成的步骤。
@@ -110,7 +110,7 @@ Ok "已找到 QMT 和 xtquant。系统 Python：$pyExe"
 New-Item -ItemType Directory -Path $WorkDir -Force | Out-Null
 
 # ---- 1. 准备客户端环境（Conda 或 venv） --------------------------
-Step "1/7 准备客户端环境（xtquant-big-convert 和 pandas）"
+Step "1/7 准备客户端环境（bigqmt-adapter 和 pandas）"
 if ($Conda) {
     $condaExe = (Get-Command conda -ErrorAction SilentlyContinue).Source
     if (-not $condaExe) {
@@ -171,7 +171,7 @@ if ($Proxy) { $pipArgs += @("--proxy",$Proxy) }
 & $vpy @pipArgs *> $null
 if (-not $BridgePackage) {
     $repoDir = Split-Path -Parent $PSScriptRoot
-    $BridgePackage = if (Test-Path "$repoDir\pyproject.toml") { $repoDir } else { "xtquant-big-convert" }
+    $BridgePackage = if (Test-Path "$repoDir\pyproject.toml") { $repoDir } else { "bigqmt-adapter" }
 }
 $installArgs = @("-m","pip","install","-i",$PipIndex,"${BridgePackage}[valkey]","pandas")
 if ($Proxy) { $installArgs += @("--proxy",$Proxy) }

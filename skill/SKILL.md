@@ -26,7 +26,7 @@ description: "通过统一 CLI 脚本驱动大 QMT 迅投量化交易端的全�
 ### 第 1 步：客户端安装包
 
 ```bash
-pip install "xtquant-big-convert[valkey]"
+pip install "bigqmt-adapter[valkey]"
 ```
 
 

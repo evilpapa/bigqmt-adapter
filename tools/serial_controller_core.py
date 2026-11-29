@@ -1097,7 +1097,7 @@ def resolve_python(explicit=None):
             candidates.append(candidate)
     if not candidates:
         raise ConfigError(
-            "找不到 Python。请安装 xtquant-big-convert，并设置 BIGQMT_PYTHON "
+            "找不到 Python。请安装 bigqmt-adapter，并设置 BIGQMT_PYTHON "
             "或用 --python 指定解释器。")
     errors = []
     for candidate in candidates:
@@ -1114,7 +1114,7 @@ def resolve_python(explicit=None):
             return command, candidate
         errors.append("%s: %s" % (candidate, decode_text(completed.stderr).strip()))
     raise ConfigError(
-        "找不到可用的 Python（需要已安装 xtquant-big-convert）。尝试过：\n"
+        "找不到可用的 Python（需要已安装 bigqmt-adapter）。尝试过：\n"
         + "\n".join(errors[:4]))
 
 
