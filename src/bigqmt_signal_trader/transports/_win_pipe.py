@@ -3,8 +3,8 @@
 import ctypes as ct
 from ctypes import wintypes as wt
 
+from ._ipc_common import bind_win32_func as _bind, local_pipe_name
 from .base import LocalIpcChannel, TransportError
-from .pipe_transport import local_pipe_name
 
 
 _k = ct.WinDLL("kernel32", use_last_error=True)
@@ -12,12 +12,6 @@ _DWORD, _BOOL, _HANDLE, _PTR = wt.DWORD, wt.BOOL, wt.HANDLE, ct.c_void_p
 _INVALID = _PTR(-1).value
 _NOWAIT = 1  # byte read mode, return immediately when empty or full
 _DISCONNECTED = {109, 232, 233}  # broken / closing / not connected
-
-
-def _bind(library, name, result, *args):
-    fn = getattr(library, name)
-    fn.restype, fn.argtypes = result, args
-    return fn
 
 
 _close = _bind(_k, "CloseHandle", _BOOL, _HANDLE)

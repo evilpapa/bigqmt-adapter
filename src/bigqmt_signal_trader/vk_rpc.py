@@ -4,11 +4,9 @@
 内存队列交给策略线程，由 drain_pending 执行。
 """
 
-import base64
 import collections
 import datetime as _dt
 import json
-import math
 import queue
 import threading
 import time
@@ -19,6 +17,19 @@ from .adapters.vk_common import decode_text
 from .code_utils import normalize_stock_code
 from . import exec_events as _exec_events
 from .models import AccountSnapshot, OrderRef, OrderRequest
+from .rpc_codec import (
+    SAFE_B64_DIGIT_DECODE,
+    SAFE_B64_DIGIT_ENCODE,
+    SAFE_B64_PREFIX,
+    TYPED_PAYLOAD_FLAG,
+    TYPED_PAYLOAD_MARKER,
+    _maybe_scalar,
+    decode_rpc_request_payload,
+    encode_rpc_request_payload,
+    is_vk_timeout as _is_vk_timeout,
+    loads_rpc_response,
+    to_jsonable,
+)
 
 
 # 用单调时钟计算确认期限，避免系统校时影响。
@@ -245,9 +256,6 @@ TERMINAL_NON_CANCEL_ORDER_STATUSES = {"56", "57"}
 # 不是失败——继续等待，到截止时间时报“已受理”，而不是报“仍为状态 51”的失败
 # （问题 #151；#148 假阴性的窄窗口孪生）。
 CANCEL_IN_FLIGHT_STATUSES = {"51", "52"}
-SAFE_B64_PREFIX = "b64s:"
-SAFE_B64_DIGIT_ENCODE = str.maketrans("0123456789", "!#$%&()*~?")
-SAFE_B64_DIGIT_DECODE = str.maketrans("!#$%&()*~?", "0123456789")
 MARKET_DATA_METHODS = {
     "get_instrument_type",
     "get_market_data",
@@ -406,135 +414,6 @@ HEAVY_READ_CODE_METHODS = frozenset([
     "get_local_data",
 ])
 HEAVY_READ_CODES_THRESHOLD = 20
-
-
-def _maybe_scalar(value):
-    item = getattr(value, "item", None)
-    if callable(item):
-        try:
-            return item()
-        except Exception:
-            return value
-    return value
-
-
-def _is_vk_timeout(exc):
-    name = exc.__class__.__name__.lower()
-    module = getattr(exc.__class__, "__module__", "")
-    text = str(exc).lower()
-    return (module.startswith("valkey.") and "timeout" in name
-            or "timeout reading from socket" in text)
-
-
-def to_jsonable(value):
-    # 行情载荷里占主导的几种形状的快路径。全市场快照有 190 万个节点，过去每个
-    # 都要走下面完整的类型探测链——从对每个普通 float 都落空的
-    # getattr(value, "item") 开始。在 51285 个标的上实测：628.7ms -> 328.0ms，
-    # 输出字节完全相同。
-    #
-    # 有意按精确类型而不是 isinstance 判断：numpy 的 float64 是 float 的子类，
-    # 用身份检查能让它落到完整路径、由 _maybe_scalar 解包。这里的提速不能改变
-    # 任何东西序列化后的结果。
-    kind = type(value)
-    if kind is float:
-        return None if (math.isnan(value) or math.isinf(value)) else value
-    if kind is int or kind is str or kind is bool or value is None:
-        return value
-    if kind is dict:
-        return {str(key): to_jsonable(item) for key, item in value.items()}
-    if kind is list:
-        return [to_jsonable(item) for item in value]
-
-    value = _maybe_scalar(value)
-    if value is None or isinstance(value, (str, int, float, bool)):
-        if isinstance(value, float) and (math.isnan(value) or math.isinf(value)):
-            return None
-        return value
-    if isinstance(value, (_dt.datetime, _dt.date)):
-        return value.strftime("%Y-%m-%d %H:%M:%S")
-    if hasattr(value, "isoformat") and value.__class__.__module__.startswith("pandas"):
-        try:
-            return value.isoformat()
-        except Exception:
-            return str(value)
-    if hasattr(value, "to_dict") and hasattr(value, "columns") and hasattr(value, "index"):
-        try:
-            columns = value.columns
-            if getattr(columns, "nlevels", 1) > 1:
-                # Python 3.12 的 QMT 终端对 get_financial_data /
-                # get_top10_share_holder / get_market_data 的多股票形式用
-                # MultiIndex DataFrame 作答，而那里过去是 pandas.Panel（pandas
-                # 1.0 移除了 Panel；3.12 运行时自带 3.0）。下面的
-                # reset_index()/to_dict 会把元组列标签压平成字符串——
-                # "('000002.SZ', 'close')"——客户端就会重建一个无法按代码索引的
-                # frame。改为按第一层切片并复用 Panel 信封，它的客户端重建结果是
-                # {code: DataFrame}：两代 pandas 都提供的同一个 df[code] 子表形状。
-                codes = list(columns.get_level_values(0).unique())
-                return {
-                    "__bigqmt_type__": "Panel",
-                    "items": [str(code) for code in codes],
-                    "major_axis": [str(item) for item in list(value.index)],
-                    "minor_axis": [
-                        str(item) for item in list(columns.get_level_values(1).unique())
-                    ],
-                    "data": {str(code): to_jsonable(value[code]) for code in codes},
-                }
-            frame = value.reset_index()
-            return {
-                "__bigqmt_type__": "DataFrame",
-                "columns": [str(col) for col in frame.columns],
-                "records": to_jsonable(frame.to_dict("records")),
-            }
-        except Exception:
-            return str(value)
-    if hasattr(value, "to_dict") and hasattr(value, "index") and not isinstance(value, dict):
-        try:
-            return {
-                "__bigqmt_type__": "Series",
-                "data": to_jsonable(value.to_dict()),
-            }
-        except Exception:
-            return str(value)
-    # pandas Panel（三维）。QMT 自带 pandas 0.22，其中 get_financial_data 在多
-    # 股票且多日期时仍返回一个。Panel 没有 .columns 也没有 .index，于是它越过
-    # DataFrame 和 Series 分支一路落到 __dict__ 兜底——而 vars(panel) 是
-    # {'_data': ..., 'is_copy': None}，经下划线过滤后只剩 {'is_copy': None}。
-    # 这正是调用方当时拿到的（问题 #115）：不是错误，只是该对象恰好有的那个
-    # 公开属性。
-    # pandas 1.0 移除了 Panel，所以即使把轴发过去客户端也重建不出来。改为每项
-    # 发一个 DataFrame；它到达时是 dict。
-    if (hasattr(value, "major_axis") and hasattr(value, "minor_axis")
-            and hasattr(value, "items") and not isinstance(value, dict)):
-        try:
-            labels = [str(item) for item in value.items]
-            return {
-                "__bigqmt_type__": "Panel",
-                "items": labels,
-                "major_axis": [str(item) for item in value.major_axis],
-                "minor_axis": [str(item) for item in value.minor_axis],
-                "data": {str(item): to_jsonable(value[item]) for item in value.items},
-            }
-        except Exception:
-            return str(value)
-    if hasattr(value, "tolist") and not isinstance(value, (str, bytes, bytearray)):
-        try:
-            return to_jsonable(value.tolist())
-        except Exception:
-            pass
-    if isinstance(value, dict):
-        return {str(key): to_jsonable(item) for key, item in value.items()}
-    if isinstance(value, (list, tuple, set)):
-        return [to_jsonable(item) for item in value]
-    enum_value = getattr(value, "value", None)
-    if isinstance(enum_value, (str, int, float, bool)):
-        return enum_value
-    if hasattr(value, "__dict__"):
-        return {
-            key: to_jsonable(item)
-            for key, item in vars(value).items()
-            if not key.startswith("_")
-        }
-    return str(value)
 
 
 def _rows_for_this_submit(orders, remark, stock_code, action, submitted_at):
@@ -840,7 +719,7 @@ class BigQmtRpcHandlers:
             pass
         try:
             # 子模块：QMT 沙箱从不执行根包。
-            from bigqmt_signal_trader.version import deployment_report
+            from .version import deployment_report
 
             version, package_dir = deployment_report()
             info["version"] = version
@@ -2506,7 +2385,7 @@ class BigQmtRpcHandlers:
     def _deployed_version():
         """从不抛异常：它只在构造错误消息时运行。"""
         try:
-            from bigqmt_signal_trader.version import __version__
+            from .version import __version__
 
             return __version__
         except Exception:
@@ -3352,7 +3231,7 @@ def _bool_value(value, default=False):
 
 def _credit_action_of(order_type):
     try:
-        from bigqmt_signal_trader.adapters.order_bigqmt import credit_action_of
+        from .adapters.order_bigqmt import credit_action_of
 
         return credit_action_of(order_type)
     except Exception:
@@ -3361,7 +3240,7 @@ def _credit_action_of(order_type):
 
 def _credit_optype_of(order_type):
     try:
-        from bigqmt_signal_trader.adapters.order_bigqmt import credit_optype_of
+        from .adapters.order_bigqmt import credit_optype_of
 
         return credit_optype_of(order_type)
     except Exception:
@@ -3370,7 +3249,7 @@ def _credit_optype_of(order_type):
 
 def _convertible_optype_of(order_type):
     try:
-        from bigqmt_signal_trader.adapters.order_bigqmt import convertible_optype_of
+        from .adapters.order_bigqmt import convertible_optype_of
 
         return convertible_optype_of(order_type)
     except Exception:
@@ -3387,7 +3266,7 @@ def _is_cash_repay_order_type(order_type):
 
 def _is_sideless_order_type(order_type):
     try:
-        from bigqmt_signal_trader.adapters.order_bigqmt import is_sideless_order_type
+        from .adapters.order_bigqmt import is_sideless_order_type
 
         return is_sideless_order_type(order_type)
     except Exception:
@@ -3396,7 +3275,7 @@ def _is_sideless_order_type(order_type):
 
 def _sideless_default_action():
     try:
-        from bigqmt_signal_trader.adapters.order_bigqmt import SIDELESS_DEFAULT_ACTION
+        from .adapters.order_bigqmt import SIDELESS_DEFAULT_ACTION
 
         return SIDELESS_DEFAULT_ACTION
     except Exception:
@@ -3405,7 +3284,7 @@ def _sideless_default_action():
 
 def _passthrough_optype_of(order_type):
     try:
-        from bigqmt_signal_trader.adapters.order_bigqmt import passthrough_optype_of
+        from .adapters.order_bigqmt import passthrough_optype_of
 
         return passthrough_optype_of(order_type)
     except Exception:
@@ -3414,7 +3293,7 @@ def _passthrough_optype_of(order_type):
 
 def _passthrough_action_of(order_type):
     try:
-        from bigqmt_signal_trader.adapters.order_bigqmt import passthrough_action_of
+        from .adapters.order_bigqmt import passthrough_action_of
 
         return passthrough_action_of(order_type)
     except Exception:
@@ -3424,7 +3303,7 @@ def _passthrough_action_of(order_type):
 def _deployed_version():
     """此处实际运行的桥接层版本，未知时返回 ""。"""
     try:
-        from bigqmt_signal_trader.version import __version__
+        from .version import __version__
 
         return __version__
     except Exception:
@@ -3507,37 +3386,6 @@ def _normalize_grouped_detail_rows(rows):
         else:
             result.extend(_normalize_detail_rows([entry]))
     return result
-
-
-# 只在响应含 DataFrame、Series 或 Panel 类型标记时递归还原。
-# 对 51285 个标的的全市场快照，扫描原文比遍历结构快（实测 345.9 毫秒降至 3.7 毫秒）。
-TYPED_PAYLOAD_MARKER = '"__bigqmt_type__"'
-TYPED_PAYLOAD_FLAG = "__bigqmt_typed__"
-
-
-def loads_rpc_response(raw):
-    """解析应答并标记其中是否包含需还原的类型。"""
-    text = decode_text(raw)
-    response = json.loads(text)
-    if isinstance(response, dict):
-        response[TYPED_PAYLOAD_FLAG] = TYPED_PAYLOAD_MARKER in text
-    return response
-
-
-def encode_rpc_request_payload(request):
-    """按 RPC 载荷格式编码请求 JSON。"""
-
-    raw = json.dumps(request, ensure_ascii=False).encode("utf-8")
-    encoded = base64.b64encode(raw).decode("ascii").translate(SAFE_B64_DIGIT_ENCODE)
-    return SAFE_B64_PREFIX + encoded
-
-
-def decode_rpc_request_payload(text):
-    text = str(text)
-    if not text.startswith(SAFE_B64_PREFIX):
-        return text
-    encoded = text[len(SAFE_B64_PREFIX):].translate(SAFE_B64_DIGIT_DECODE)
-    return base64.b64decode(encoded.encode("ascii")).decode("utf-8")
 
 
 class VkPubSubRpcService:

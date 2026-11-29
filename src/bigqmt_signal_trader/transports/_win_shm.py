@@ -8,6 +8,7 @@ import ctypes as ct
 from contextlib import contextmanager
 from ctypes import wintypes as wt
 
+from ._ipc_common import bind_win32_func
 from .base import TransportError
 
 
@@ -15,10 +16,7 @@ _kernel = ct.WinDLL("kernel32", use_last_error=True)
 
 
 def _bind(name, result, *arguments):
-    func = getattr(_kernel, name)
-    func.restype = result
-    func.argtypes = arguments
-    return func
+    return bind_win32_func(_kernel, name, result, *arguments)
 
 
 _HANDLE, _DWORD, _TEXT, _BOOL, _PTR = wt.HANDLE, wt.DWORD, wt.LPCWSTR, wt.BOOL, ct.c_void_p

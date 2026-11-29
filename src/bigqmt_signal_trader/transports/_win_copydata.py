@@ -10,8 +10,8 @@ from ctypes import wintypes as wt
 import hashlib
 import threading
 
+from ._ipc_common import DEFAULT_SEND_TIMEOUT_MS, bind_win32_func as _bind, local_window_title
 from .base import LocalIpcChannel, TransportError
-from .copydata_transport import DEFAULT_SEND_TIMEOUT_MS, local_window_title
 
 
 _u = ct.WinDLL("user32", use_last_error=True)
@@ -86,12 +86,6 @@ class _WNDCLASSEXW(ct.Structure):
 
 
 _WNDPROC = ct.WINFUNCTYPE(_LRESULT, _HWND, _UINT, _WPARAM, _LPARAM)
-
-
-def _bind(library, name, result, *args):
-    fn = getattr(library, name)
-    fn.restype, fn.argtypes = result, args
-    return fn
 
 
 _get_module_handle = _bind(_k, "GetModuleHandleW", _HINSTANCE, _LPCWSTR)

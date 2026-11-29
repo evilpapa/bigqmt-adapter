@@ -47,9 +47,10 @@ except (ImportError, LookupError):
     pass
 
 from ..adapters.vk_common import decode_text
-from ..vk_rpc import (
+from ..rpc_codec import (
     decode_rpc_request_payload,
     encode_rpc_request_payload,
+    is_vk_timeout as _is_vk_timeout,
 )
 from .base import RpcTransport, TransportTimeout
 
@@ -79,14 +80,6 @@ def _loads(raw_payload):
     if not isinstance(payload, dict):
         raise ValueError("rpc payload must be a json object")
     return payload
-
-
-def _is_vk_timeout(exc):
-    name = exc.__class__.__name__.lower()
-    module = getattr(exc.__class__, "__module__", "")
-    text = str(exc).lower()
-    return (module.startswith("valkey.") and "timeout" in name
-            or "timeout reading from socket" in text)
 
 
 def _slim_pipeline_error(exc, keep_chars=500):

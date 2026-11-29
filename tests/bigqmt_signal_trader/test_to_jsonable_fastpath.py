@@ -145,13 +145,9 @@ class ExactTypeGuardTest(unittest.TestCase):
     """Pin the mechanism, not just the outcome."""
 
     def test_the_fast_path_uses_identity_not_isinstance(self):
-        import io
+        import inspect
 
-        path = os.path.join(ROOT, "src", "bigqmt_signal_trader", "vk_rpc.py")
-        with io.open(path, encoding="utf-8") as handle:
-            source = handle.read()
-        start = source.index("def to_jsonable(value):")
-        body = source[start:start + 1400]
+        body = inspect.getsource(to_jsonable)[:1400]
 
         self.assertIn("kind = type(value)", body)
         self.assertIn("kind is float", body)

@@ -176,7 +176,7 @@ class SharedMemoryTransport(RpcTransport):
 
     def _decode_response(self, raw, request_id, method):
         try:
-            from ..vk_rpc import loads_rpc_response
+            from ..rpc_codec import loads_rpc_response
 
             response = loads_rpc_response(raw.decode("utf-8"))
         except (ValueError, TypeError, AttributeError, RecursionError) as exc:
