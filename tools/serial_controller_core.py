@@ -16,6 +16,7 @@ import re
 import shutil
 import subprocess
 import sys
+import tempfile
 import time
 from urllib.parse import quote, unquote, urlsplit
 
@@ -26,6 +27,7 @@ CREATE_NEW_PROCESS_GROUP = 0x00000200 if IS_WINDOWS else 0
 DEFAULT_VK_URL = "valkey://127.0.0.1:6379/5"
 DEFAULT_VK_TIMEOUT = 5.0
 DEFAULT_QMT_EXE = "XtItClient.exe"
+DEFAULT_SINGLE_FILE_NAME = "BIGQMT_VK_DRYRUN_ALL_IN_ONE.py"
 DEFAULT_PORT = "COM11"
 DEFAULT_BAUDRATE = 921600
 DEFAULT_MAX_FRAME_BYTES = 8388608
@@ -37,8 +39,8 @@ DEFAULT_SHM_MAX_RESPONSE_BYTES = 32 * 1024 * 1024
 MIN_SHM_SLOT_BYTES = 4096
 MAX_SHM_SLOT_BYTES = 256 * 1024 * 1024
 
-# QMT 侧支持的四种本机 IPC 适配器。serial/pipe/copydata 需要外部桥接，
-# shm 由策略与客户端直接在同一 Windows 会话内通信，没有桥接进程。
+# QMT 侧支持的四种本机 IPC 适配器。四者均可经外部独立桥接接回 VK；
+# shm 也可关闭独立桥接（BIGQMT_SHM_BRIDGE=0），仅由 Windows 本机 Python 客户端直连。
 ADAPTER_MODES = ("serial", "pipe", "shm", "copydata")
 ADAPTER_LABELS = {
     "serial": "串口",
@@ -50,12 +52,13 @@ BRIDGE_MODULES = {
     "serial": "bigqmt_signal_trader.serial_vk_bridge",
     "pipe": "bigqmt_signal_trader.pipe_vk_bridge",
     "copydata": "bigqmt_signal_trader.copydata_vk_bridge",
+    "shm": "bigqmt_signal_trader.shm_vk_bridge",
 }
 ADAPTER_VK_ENV = {
     "serial": "BIGQMT_SERIAL_VK_URL",
     "pipe": "BIGQMT_PIPE_VK_URL",
     "copydata": "BIGQMT_COPYDATA_VK_URL",
-    "shm": "BIGQMT_VK_URL",
+    "shm": "BIGQMT_SHM_VK_URL",
 }
 MAX_DISPLAY_CHARS = 4000
 
@@ -65,6 +68,18 @@ _QMT_ALL_PROCESS_NAMES = QMT_PROCESS_NAMES + (
 _TRUTHY = frozenset(("1", "true", "yes", "y", "on"))
 _ENV_LINE = re.compile(r"^\s*(?:export\s+)?([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(.*)$")
 _INLINE_COMMENT = re.compile(r"\s+#")
+_INVALID_FILENAME_CHARS = re.compile(r'[<>:"/\\|?*\x00-\x1f]')
+_PACKAGED_BUILDER_RUNNER = (
+    "import os, pkgutil, runpy, tempfile\n"
+    "data = pkgutil.get_data('bigqmt_signal_trader', '_singlefile/build_single_file.py.txt')\n"
+    "if not data:\n"
+    "    raise SystemExit('找不到内嵌单文件构建器 bigqmt_signal_trader/_singlefile/build_single_file.py.txt')\n"
+    "with tempfile.TemporaryDirectory(prefix='bigqmt-builder-') as tmp:\n"
+    "    script = os.path.join(tmp, 'build_single_file.py')\n"
+    "    with open(script, 'wb') as handle:\n"
+    "        handle.write(data)\n"
+    "    runpy.run_path(script, run_name='__main__')\n"
+)
 
 
 class ConfigError(RuntimeError):
@@ -578,6 +593,21 @@ def normalize_qmt_root(path):
     return absolute
 
 
+def normalize_single_file_name(value):
+    """校验并规范化单文件策略目标文件名；留空返回默认文件名。"""
+    name = str(value or "").strip()
+    if not name:
+        return DEFAULT_SINGLE_FILE_NAME
+    if (name in (".", "..")
+            or "/" in name or "\\" in name
+            or os.path.basename(name) != name
+            or _INVALID_FILENAME_CHARS.search(name)):
+        raise ConfigError("单文件目标文件名不能包含路径或非法字符：%r" % name)
+    if not name.lower().endswith(".py") or len(name) <= 3:
+        raise ConfigError("单文件目标文件名必须以 .py 结尾：%r" % name)
+    return name
+
+
 class Config(object):
     """控制台运行所需的全部配置。凭据只放在内存和子进程环境里。"""
 
@@ -595,6 +625,7 @@ class Config(object):
         self.qmt_root = ""
         self.qmt_exe = DEFAULT_QMT_EXE
         self.qmt_mode = "exe"
+        self.single_file_name = DEFAULT_SINGLE_FILE_NAME
         self.adapter = "serial"
         self.port = DEFAULT_PORT
         self.baudrate = DEFAULT_BAUDRATE
@@ -603,6 +634,7 @@ class Config(object):
         self.shm_namespace = DEFAULT_SHM_NAMESPACE
         self.shm_max_request_bytes = DEFAULT_SHM_MAX_REQUEST_BYTES
         self.shm_max_response_bytes = DEFAULT_SHM_MAX_RESPONSE_BYTES
+        self.shm_bridge = True
         self.max_frame_bytes = DEFAULT_MAX_FRAME_BYTES
         self.pubsub = False
         self.python = ""
@@ -617,6 +649,19 @@ class Config(object):
         return os.path.join(self.qmt_root, "bin.x64") if self.qmt_root else ""
 
     @property
+    def qmt_python_dir(self):
+        return os.path.join(self.qmt_root, "python") if self.qmt_root else ""
+
+    @property
+    def single_file_path(self):
+        if not self.qmt_root:
+            return ""
+        return os.path.join(
+            self.qmt_python_dir,
+            normalize_single_file_name(self.single_file_name),
+        )
+
+    @property
     def qmt_log_dir(self):
         return os.path.join(self.qmt_root, "userdata", "log") if self.qmt_root else ""
 
@@ -626,6 +671,8 @@ class Config(object):
 
     @property
     def requires_bridge(self):
+        if self.adapter == "shm":
+            return bool(self.shm_bridge)
         return self.adapter in BRIDGE_MODULES
 
     @property
@@ -646,11 +693,15 @@ class Config(object):
         if self.adapter == "serial":
             endpoint = "串口 %s@%s" % (self.port, self.baudrate)
         elif self.adapter == "shm":
-            endpoint = "共享内存 %s（请求 %s / 应答 %s 字节）" % (
-                self.shm_namespace, self.shm_max_request_bytes,
+            mode_desc = "独立桥接" if self.shm_bridge else "仅本机直连"
+            endpoint = "共享内存 %s（%s，请求 %s / 应答 %s 字节）" % (
+                self.shm_namespace, mode_desc, self.shm_max_request_bytes,
                 self.shm_max_response_bytes)
         else:
             endpoint = "%s %s" % (self.adapter_label, self.adapter_endpoint)
+        if not self.requires_bridge:
+            return "账号 %s  |  %s  |  QMT %s" % (
+                self.account or "(未配置)", endpoint, self.qmt_root or "(未配置)")
         return "账号 %s  |  %s  |  VK %s（超时 %s 秒）  |  QMT %s" % (
             self.account or "(未配置)", endpoint,
             redact_url(self.vk_url), self.vk_timeout, self.qmt_root or "(未配置)")
@@ -716,12 +767,19 @@ def load_config(overrides=None, env_file=None):
                            str(DEFAULT_SHM_MAX_REQUEST_BYTES))
     shm_max_response = pick("shm_max_response_bytes", "BIGQMT_SHM_MAX_RESPONSE_BYTES",
                             str(DEFAULT_SHM_MAX_RESPONSE_BYTES))
+    shm_bridge_raw = overrides.get("shm_bridge")
+    if shm_bridge_raw is None:
+        shm_bridge_raw = values.get("BIGQMT_SHM_BRIDGE",
+                                    os.environ.get("BIGQMT_SHM_BRIDGE"))
     pubsub_raw = overrides.get("pubsub")
     if pubsub_raw is None:
         pubsub_raw = values.get("BIGQMT_SERIAL_VK_PUBSUB",
                                 os.environ.get("BIGQMT_SERIAL_VK_PUBSUB"))
     qmt_mode = pick("qmt_mode", "BIGQMT_QMT_MODE", "exe").lower()
     qmt_exe = pick("qmt_exe", "BIGQMT_QMT_EXE", DEFAULT_QMT_EXE) or DEFAULT_QMT_EXE
+    single_file_name = normalize_single_file_name(
+        pick("single_file_name", "BIGQMT_SINGLE_FILE_NAME", DEFAULT_SINGLE_FILE_NAME)
+    )
 
     if qmt_mode not in ("exe", "login"):
         raise ConfigError("QMT 启动方式只支持 exe / login，当前为 %r" % qmt_mode)
@@ -763,6 +821,7 @@ def load_config(overrides=None, env_file=None):
         qmt_root=qmt_root,
         qmt_exe=qmt_exe,
         qmt_mode=qmt_mode,
+        single_file_name=single_file_name,
         adapter=adapter,
         port=port,
         baudrate=_as_int(baudrate, "BIGQMT_SERIAL_BAUDRATE"),
@@ -775,6 +834,7 @@ def load_config(overrides=None, env_file=None):
         shm_max_response_bytes=(_as_slot_size(shm_max_response, "BIGQMT_SHM_MAX_RESPONSE_BYTES")
                                 if adapter == "shm" else
                                 _as_int(shm_max_response, "BIGQMT_SHM_MAX_RESPONSE_BYTES")),
+        shm_bridge=_as_bool(shm_bridge_raw, default=True),
         max_frame_bytes=_as_int(max_frame, "BIGQMT_SERIAL_MAX_FRAME_BYTES"),
         pubsub=_as_bool(pubsub_raw),
         python=python,
@@ -865,11 +925,13 @@ _BRIDGE_MARKERS = tuple(BRIDGE_MODULES.values()) + (
     "bigqmt-serial-bridge",
     "bigqmt-pipe-bridge",
     "bigqmt-copydata-bridge",
+    "bigqmt-shm-bridge",
 )
 _BRIDGE_ENDPOINT_FLAGS = {
     "serial": ("--port",),
     "pipe": ("--pipe-name", "--name"),
     "copydata": ("--window-name",),
+    "shm": ("--shm-namespace",),
 }
 
 
@@ -879,13 +941,14 @@ def _is_bridge_command(cmdline):
 
 
 def _is_python_or_bridge_name(name):
-    """只认 python.exe / pythonw.exe 和三个桥接入口的可执行文件名，
+    """只认 python.exe / pythonw.exe 和四个桥接入口的可执行文件名，
     避免把命令行里碰巧包含模块名的 bash、编辑器或 grep 当成桥接进程。"""
     lower = str(name or "").lower()
     if lower.startswith("python"):
         return True
     return any(marker in lower for marker in (
-        "bigqmt-serial-bridge", "bigqmt-pipe-bridge", "bigqmt-copydata-bridge"))
+        "bigqmt-serial-bridge", "bigqmt-pipe-bridge",
+        "bigqmt-copydata-bridge", "bigqmt-shm-bridge"))
 
 
 def _bridge_adapter(cmdline):
@@ -894,6 +957,8 @@ def _bridge_adapter(cmdline):
         return "pipe"
     if "copydata_vk_bridge" in text or "bigqmt-copydata-bridge" in text:
         return "copydata"
+    if "shm_vk_bridge" in text or "bigqmt-shm-bridge" in text:
+        return "shm"
     return "serial"
 
 
@@ -909,6 +974,8 @@ def _command_line_endpoint(cmdline, adapter="serial"):
         return DEFAULT_PIPE_NAME
     if adapter == "copydata":
         return DEFAULT_WINDOW_NAME
+    if adapter == "shm":
+        return DEFAULT_SHM_NAMESPACE
     return ""
 
 
@@ -1002,6 +1069,8 @@ def find_bridge_processes(endpoint=None, adapter="serial"):
         default_endpoint = DEFAULT_PIPE_NAME.lower()
     elif adapter == "copydata":
         default_endpoint = DEFAULT_WINDOW_NAME.lower()
+    elif adapter == "shm":
+        default_endpoint = DEFAULT_SHM_NAMESPACE.lower()
     scoped = []
     for item in found:
         item_adapter = item.get("adapter", "serial")
@@ -1124,9 +1193,11 @@ def child_env(config):
     for key in ("BIGQMT_ACCOUNT_ID", "BIGQMT_QMT_DIR", "BIGQMT_LOGIN_USER",
                 "BIGQMT_LOGIN_PASSWORD", "BIGQMT_SERIAL_VK_URL",
                 "BIGQMT_PIPE_VK_URL", "BIGQMT_COPYDATA_VK_URL",
-                "BIGQMT_VK_URL", "BIGQMT_QMT_MODE", "BIGQMT_QMT_EXE",
-                "BIGQMT_ADAPTER", "BIGQMT_PIPE_NAME", "BIGQMT_COPYDATA_WINDOW",
-                "BIGQMT_SHM_NAMESPACE"):
+                "BIGQMT_SHM_VK_URL", "BIGQMT_VK_URL", "BIGQMT_QMT_MODE",
+                "BIGQMT_QMT_EXE", "BIGQMT_SINGLE_FILE_NAME", "BIGQMT_ADAPTER",
+                "BIGQMT_PIPE_NAME", "BIGQMT_COPYDATA_WINDOW",
+                "BIGQMT_SHM_NAMESPACE", "BIGQMT_SHM_MAX_REQUEST_BYTES",
+                "BIGQMT_SHM_MAX_RESPONSE_BYTES", "BIGQMT_SHM_BRIDGE"):
         if not env.get(key) and config.dotenv.get(key):
             env[key] = config.dotenv[key]
     if config.account:
@@ -1136,6 +1207,7 @@ def child_env(config):
     if config.login_password:
         env.setdefault("BIGQMT_LOGIN_PASSWORD", config.login_password)
     env["BIGQMT_ADAPTER"] = config.adapter
+    env["BIGQMT_SHM_BRIDGE"] = "1" if getattr(config, "shm_bridge", True) else "0"
     env[config.adapter_vk_env] = config.vk_url
     env["BIGQMT_VK_URL"] = config.vk_url
     env["PYTHONIOENCODING"] = "utf-8"
@@ -1145,19 +1217,27 @@ def child_env(config):
 
 def bridge_command(python_command, config):
     if not config.requires_bridge:
-        raise ConfigError("共享内存模式不需要外部桥接进程")
+        raise ConfigError("共享内存仅本机直连模式不需要外部桥接进程")
     module = BRIDGE_MODULES[config.adapter]
     command = list(python_command) + ["-m", module]
     if config.adapter == "serial":
         command += ["--port", config.port,
-                    "--baudrate", str(config.baudrate)]
+                    "--baudrate", str(config.baudrate),
+                    "--max-frame-bytes", str(config.max_frame_bytes)]
     elif config.adapter == "pipe":
-        command += ["--pipe-name", config.pipe_name]
+        command += ["--pipe-name", config.pipe_name,
+                    "--max-frame-bytes", str(config.max_frame_bytes)]
     elif config.adapter == "copydata":
-        command += ["--window-name", config.window_name]
+        command += ["--window-name", config.window_name,
+                    "--max-frame-bytes", str(config.max_frame_bytes)]
+    elif config.adapter == "shm":
+        command += [
+            "--shm-namespace", config.shm_namespace,
+            "--shm-max-request-bytes", str(config.shm_max_request_bytes),
+            "--shm-max-response-bytes", str(config.shm_max_response_bytes),
+        ]
     command += [
         "--account-id", config.account,
-        "--max-frame-bytes", str(config.max_frame_bytes),
         "--vk-url", config.vk_url,
         "--vk-timeout", str(config.vk_timeout),
     ]
@@ -1189,6 +1269,115 @@ def run_capture(command, cwd=None, env=None, timeout=180):
     except OSError as exc:
         return 1, str(exc)
     return completed.returncode, decode_text(completed.stdout)
+
+
+def find_single_file_builder(config=None):
+    """查找源码仓库内的 build_single_file.py；打包环境找不到时返回空串。"""
+    base = app_dir()
+    candidates = [
+        os.path.join(base, "build_single_file.py"),
+        os.path.join(os.path.dirname(base), "tools", "build_single_file.py"),
+    ]
+    env_dir = getattr(config, "env_dir", "") if config is not None else ""
+    if env_dir:
+        candidates.append(os.path.join(env_dir, "tools", "build_single_file.py"))
+    return _first_existing(candidates)
+
+
+def single_file_build_command(python_command, config=None):
+    """返回生成单文件策略的子进程命令（源码优先，缺失时回退安装包内嵌构建器）。"""
+    builder = find_single_file_builder(config)
+    if builder:
+        return list(python_command) + [builder]
+    return list(python_command) + ["-c", _PACKAGED_BUILDER_RUNNER]
+
+
+def _single_file_env_values(config):
+    """构造单文件构建所需的非敏感 .env 配置，保留原有下单开关与 QMT 串口设置。"""
+    values = {}
+    env_file = getattr(config, "env_file", "")
+    if env_file and os.path.isfile(env_file):
+        values.update({
+            key: value for key, value in parse_env_file(env_file).items()
+            if key.startswith("BIGQMT_")
+        })
+    dotenv = getattr(config, "dotenv", None) or {}
+    values.update({
+        key: value for key, value in dotenv.items()
+        if key.startswith("BIGQMT_")
+    })
+    values.update({
+        "BIGQMT_ADAPTER": str(getattr(config, "adapter", "pipe") or "pipe"),
+        "BIGQMT_SERIAL_BAUDRATE": str(getattr(config, "baudrate", DEFAULT_BAUDRATE)),
+        "BIGQMT_SERIAL_MAX_FRAME_BYTES": str(
+            getattr(config, "max_frame_bytes", DEFAULT_MAX_FRAME_BYTES)),
+        "BIGQMT_PIPE_NAME": str(getattr(config, "pipe_name", DEFAULT_PIPE_NAME)),
+        "BIGQMT_COPYDATA_WINDOW": str(getattr(config, "window_name", DEFAULT_WINDOW_NAME)),
+        "BIGQMT_SHM_NAMESPACE": str(getattr(config, "shm_namespace", DEFAULT_SHM_NAMESPACE)),
+        "BIGQMT_SHM_MAX_REQUEST_BYTES": str(
+            getattr(config, "shm_max_request_bytes", DEFAULT_SHM_MAX_REQUEST_BYTES)),
+        "BIGQMT_SHM_MAX_RESPONSE_BYTES": str(
+            getattr(config, "shm_max_response_bytes", DEFAULT_SHM_MAX_RESPONSE_BYTES)),
+    })
+    for secret_key in (
+        "BIGQMT_LOGIN_PASSWORD", "BIGQMT_VK_PASSWORD",
+        "BIGQMT_VK_URL", "BIGQMT_SERIAL_VK_URL",
+        "BIGQMT_PIPE_VK_URL", "BIGQMT_COPYDATA_VK_URL",
+        "BIGQMT_SHM_VK_URL",
+    ):
+        values.pop(secret_key, None)
+    return values
+
+
+def generate_single_file(python_command, config, out_path=None, timeout=120):
+    """按当前配置生成 QMT 单文件策略并原子替换写入目标路径。"""
+    if out_path:
+        target_path = os.path.abspath(out_path)
+        target_dir = os.path.dirname(target_path)
+        if target_dir:
+            os.makedirs(target_dir, exist_ok=True)
+    else:
+        qmt_root = normalize_qmt_root(getattr(config, "qmt_root", ""))
+        if not qmt_root:
+            raise ConfigError("未配置 QMT 软件目录，无法生成单文件。")
+        if not os.path.isdir(qmt_root):
+            raise ConfigError("QMT 软件目录不存在：%s" % qmt_root)
+        filename = normalize_single_file_name(
+            getattr(config, "single_file_name", DEFAULT_SINGLE_FILE_NAME))
+        target_dir = os.path.join(qmt_root, "python")
+        os.makedirs(target_dir, exist_ok=True)
+        target_path = os.path.join(target_dir, filename)
+
+    fd, tmp_out = tempfile.mkstemp(
+        prefix=".bigqmt_single_", suffix=".tmp", dir=os.path.dirname(target_path))
+    os.close(fd)
+    try:
+        with tempfile.TemporaryDirectory(prefix="bigqmt-single-env-") as env_tmp:
+            update_env_file(
+                os.path.join(env_tmp, ".env"),
+                _single_file_env_values(config),
+            )
+            env = os.environ.copy()
+            env["BIGQMT_BUILD_OUT"] = tmp_out
+            env["PYTHONIOENCODING"] = "utf-8"
+            env["PYTHONUNBUFFERED"] = "1"
+            command = single_file_build_command(python_command, config)
+            code, output = run_capture(command, cwd=env_tmp, env=env, timeout=timeout)
+        if code != 0:
+            detail = output.strip()
+            raise ConfigError(
+                "生成单文件失败（exit=%s）%s" % (code, ("：\n" + detail) if detail else ""))
+        if not os.path.isfile(tmp_out):
+            raise ConfigError("单文件构建未生成输出文件：%s" % target_path)
+        try:
+            os.replace(tmp_out, target_path)
+        except OSError as exc:
+            raise ConfigError("写入单文件失败：%s" % exc) from exc
+        return target_path, output
+    finally:
+        if os.path.exists(tmp_out):
+            with suppress(OSError):
+                os.remove(tmp_out)
 
 
 # ------------------------------------------------------------------ log tail

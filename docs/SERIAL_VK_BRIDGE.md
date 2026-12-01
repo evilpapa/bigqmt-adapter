@@ -9,9 +9,9 @@ QMT 侧和客户端都支持四种本机 IPC 适配器，外部桥接控制台�
 | `serial` | `serial_vk_bridge` | `BIGQMT_SERIAL_PORT` / `BIGQMT_SERIAL_BAUDRATE` |
 | `pipe` | `pipe_vk_bridge` | `BIGQMT_PIPE_NAME` |
 | `copydata` | `copydata_vk_bridge` | `BIGQMT_COPYDATA_WINDOW` |
-| `shm` | 无（策略与客户端直连） | `BIGQMT_SHM_NAMESPACE`、`BIGQMT_SHM_MAX_REQUEST_BYTES`、`BIGQMT_SHM_MAX_RESPONSE_BYTES` |
+| `shm` | `shm_vk_bridge`（默认启用；设 `BIGQMT_SHM_BRIDGE=0` 可关闭桥接，仅保留本机 Python 直连） | `BIGQMT_SHM_NAMESPACE`、`BIGQMT_SHM_MAX_REQUEST_BYTES`、`BIGQMT_SHM_MAX_RESPONSE_BYTES`、`BIGQMT_SHM_BRIDGE` |
 
-`serial`、`pipe`、`copydata` 经 Windows 独立桥接接回 VK；`shm` 不经桥接和 VK，QMT 策略与客户端须在同一 Windows 会话使用相同的命名空间和槽位大小。切换模式后，QMT 侧 `BIGQMT_CONFIG` 的 `transport` 及对应端点参数必须与外部桥接一致。
+四种模式均可通过 Windows 独立桥接接回 VK；其中 `shm` 还保留了 Windows 本机 Python 环境直连（`transport="shm"`），开启独立桥接时远程 VK 客户端与本机直连客户端也可共享同一 QMT 共享内存端点。切换模式后，QMT 侧 `BIGQMT_CONFIG` 的 `transport` 及对应端点参数必须与外部桥接一致。
 
 ## 通过 com0com 接回 VK
 
@@ -62,9 +62,9 @@ python tools/build_gui_exe.py         # 构建 dist\BigQMTSerialController.exe
 - **启停与守护**：
   - 默认「启动时重启已运行的 QMT」关闭、「停止/退出时关闭 QMT」开启，操作限定在配置目录内。
   - **QMT 守护**（默认开）：主进程（文件名取 `BIGQMT_QMT_EXE`）持续缺失 8 秒后清理残留子进程（如 `miniquote` / `BrokerProxy`）并自动拉起；10 分钟内连续失败 6 次暂停提示。手动停止/重启/退出不触发。
-  - **桥接守护**：`serial` / `pipe` / `copydata` 模式下，桥接就绪后每 20 秒巡检子进程，异常退出时自动拉起（不中断 QMT），恢复以 `QMT <模式>会话已就绪` 为准；`shm` 模式没有桥接进程，控制台只负责 QMT 启停和日志。
+  - **桥接守护**：`serial` / `pipe` / `copydata` 以及启用独立桥接的 `shm` 模式下，桥接就绪后每 20 秒巡检子进程，异常退出时自动拉起（不中断 QMT），恢复以 `QMT <模式>会话已就绪` 为准；仅当 `shm` 关闭独立桥接（`BIGQMT_SHM_BRIDGE=0`）时控制台只负责 QMT 启停和日志。
   - **端点冲突与提权**：启动检测到同一端点被旧桥接占用会弹窗确认清理；「停止」也会清理占用同一端点的其他桥接进程。检测到 `XtItClient.exe` manifest 含 `requireAdministrator`（避免 `WinError 740`）时提示以管理员身份带 `--autostart` 重启。
-- **设置面板**：右上角「设置…」可改适配器模式及对应端点（串口/波特率/单帧上限、管道名、窗口名，或共享内存命名空间/槽位大小）、VK pub/sub、账户（资金账号/登录账密）、QMT（目录/`exe` 或 `login`/exe 名）和 VK（地址/端口/DB/账密/桥接命令超时），保留注释写回 `.env`（同步写 `BIGQMT_ADAPTER`、模式端点键、`BIGQMT_*_VK_URL` 与 `BIGQMT_VK_*`），运行中会询问是否重启生效。
+- **设置面板**：右上角「设置…」可改适配器模式及对应端点（串口/波特率/单帧上限、管道名、窗口名，或共享内存命名空间/槽位大小/是否启用独立桥接）、VK pub/sub、账户（资金账号/登录账密）、QMT（目录/`exe` 或 `login`/exe 名）和 VK（地址/端口/DB/账密/桥接命令超时），保留注释写回 `.env`（同步写 `BIGQMT_ADAPTER`、模式端点键、`BIGQMT_SHM_BRIDGE`、`BIGQMT_*_VK_URL` 与 `BIGQMT_VK_*`），运行中会询问是否重启生效。
 
 ## 协议与运行约束
 

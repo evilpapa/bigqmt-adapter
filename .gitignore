@@ -43,6 +43,7 @@ xtquant/
 .vscode/
 
 # AOCI agent host integration (machine-bound; do not commit)
+.agents/plugins/aoci/
 .codex/config.toml
 .codex/config.toml.backup.*
 .mcp.json

@@ -288,11 +288,14 @@ def main():
     sys.dont_write_bytecode = True
     try:
         if args.strategy is None:
-            with tempfile.NamedTemporaryFile(suffix=".py", delete_on_close=False) as output:
-                output.close()
+            with tempfile.TemporaryDirectory() as build_dir:
+                build_path = Path(build_dir)
+                (build_path / ".env").write_text("BIGQMT_ADAPTER=serial\n", encoding="utf-8")
+                output = build_path / "strategy.py"
                 subprocess.run([sys.executable, str(BUILDER)], check=True,
-                               env=dict(os.environ, BIGQMT_BUILD_OUT=output.name))
-                code = compile_strategy(Path(output.name))
+                               cwd=build_dir,
+                               env=dict(os.environ, BIGQMT_BUILD_OUT=str(output)))
+                code = compile_strategy(output)
         else:
             code = compile_strategy(args.strategy)
         script = Path(__file__).resolve()

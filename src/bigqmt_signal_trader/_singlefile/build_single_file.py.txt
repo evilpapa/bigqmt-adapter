@@ -38,6 +38,143 @@ def resolve_source_dirs(root=ROOT):
 # 配置向导只在部署时运行，包含 QMT 策略不需要的 subprocess 和 getpass 依赖。
 EXCLUDED_MODULES = ("init_config.py",)
 
+SUPPORTED_TRANSPORTS = ("pipe", "serial", "copydata", "shm", "valkey")
+DEFAULT_TRANSPORT = "pipe"
+DEFAULT_QMT_SERIAL_PORT = "COM10"
+DEFAULT_SERIAL_BAUDRATE = 921600
+DEFAULT_PIPE_NAME = "qmt_bridge"
+DEFAULT_COPYDATA_WINDOW = "qmt_bridge"
+DEFAULT_SHM_NAMESPACE = "qmt_shm"
+
+
+def _parse_positive_int(values, key, default=None):
+    raw = (values.get(key) or "").strip()
+    if not raw:
+        return default
+    try:
+        parsed = int(raw)
+    except ValueError as exc:
+        raise SystemExit("%s 需要整数，当前为 %r" % (key, raw)) from exc
+    if parsed <= 0:
+        raise SystemExit("%s 需要正整数，当前为 %r" % (key, raw))
+    return parsed
+
+
+def _format_inline_dict(mapping):
+    items = ['"%s": %s' % (key, ascii(value)) for key, value in mapping.items()]
+    return "{%s}" % ", ".join(items)
+
+
+def resolve_transport_config(values):
+    """从 .env 读取单文件策略的 transport 及对应端点配置，未配置时默认 pipe。"""
+    transport = (values.get("BIGQMT_ADAPTER") or "").strip().lower() or DEFAULT_TRANSPORT
+    if transport not in SUPPORTED_TRANSPORTS:
+        raise SystemExit(
+            "不支持的 BIGQMT_ADAPTER=%r，可选值：%s"
+            % (transport, " / ".join(SUPPORTED_TRANSPORTS))
+        )
+
+    endpoints = {
+        "pipe": {"name": DEFAULT_PIPE_NAME},
+        "serial": {"port": DEFAULT_QMT_SERIAL_PORT, "baudrate": DEFAULT_SERIAL_BAUDRATE},
+        "copydata": {"window_name": DEFAULT_COPYDATA_WINDOW},
+        "shm": {"namespace": DEFAULT_SHM_NAMESPACE},
+    }
+
+    if transport == "pipe":
+        endpoints["pipe"]["name"] = (values.get("BIGQMT_PIPE_NAME") or "").strip() or DEFAULT_PIPE_NAME
+        max_frame = _parse_positive_int(values, "BIGQMT_SERIAL_MAX_FRAME_BYTES")
+        if max_frame is not None:
+            endpoints["pipe"]["max_frame_bytes"] = max_frame
+    elif transport == "serial":
+        endpoints["serial"]["port"] = (
+            (values.get("BIGQMT_QMT_SERIAL_PORT") or "").strip() or DEFAULT_QMT_SERIAL_PORT
+        )
+        endpoints["serial"]["baudrate"] = _parse_positive_int(
+            values, "BIGQMT_SERIAL_BAUDRATE", DEFAULT_SERIAL_BAUDRATE
+        )
+        max_frame = _parse_positive_int(values, "BIGQMT_SERIAL_MAX_FRAME_BYTES")
+        if max_frame is not None:
+            endpoints["serial"]["max_frame_bytes"] = max_frame
+    elif transport == "copydata":
+        endpoints["copydata"]["window_name"] = (
+            (values.get("BIGQMT_COPYDATA_WINDOW") or "").strip() or DEFAULT_COPYDATA_WINDOW
+        )
+        max_frame = _parse_positive_int(values, "BIGQMT_SERIAL_MAX_FRAME_BYTES")
+        if max_frame is not None:
+            endpoints["copydata"]["max_frame_bytes"] = max_frame
+    elif transport == "shm":
+        endpoints["shm"]["namespace"] = (
+            (values.get("BIGQMT_SHM_NAMESPACE") or "").strip() or DEFAULT_SHM_NAMESPACE
+        )
+        max_req = _parse_positive_int(values, "BIGQMT_SHM_MAX_REQUEST_BYTES")
+        max_resp = _parse_positive_int(values, "BIGQMT_SHM_MAX_RESPONSE_BYTES")
+        if max_req is not None:
+            endpoints["shm"]["max_request_bytes"] = max_req
+        if max_resp is not None:
+            endpoints["shm"]["max_response_bytes"] = max_resp
+
+    return transport, endpoints
+
+
+def render_transport_block(transport, endpoints):
+    """生成 BIGQMT_CONFIG 的传输配置片段（选中模式生效，其余模式以注释保留）。"""
+    sections = (
+        (
+            "pipe",
+            "Windows 本机命名管道，搭配独立 bigqmt-pipe-bridge（仅模拟或获准）：",
+            [
+                '"transport": "pipe",',
+                '"pipe": %s,' % _format_inline_dict(endpoints["pipe"]),
+            ],
+        ),
+        (
+            "serial",
+            "虚拟串口，搭配独立 bigqmt-serial-bridge：",
+            [
+                '"transport": "serial",',
+                '"serial": %s,' % _format_inline_dict(endpoints["serial"]),
+            ],
+        ),
+        (
+            "copydata",
+            "Windows 窗口消息（WM_COPYDATA），搭配独立 bigqmt-copydata-bridge（仅模拟或获准）：",
+            [
+                '"transport": "copydata",',
+                '"copydata": %s,' % _format_inline_dict(endpoints["copydata"]),
+            ],
+        ),
+        (
+            "shm",
+            "Windows 同一登录会话内的本机 IPC（启用前确认部署环境许可）：",
+            [
+                '"transport": "shm",',
+                '"shm": %s,' % _format_inline_dict(endpoints["shm"]),
+            ],
+        ),
+        (
+            "valkey",
+            "直连 VK（仅模拟或获准，凭据请在部署副本中填写）：",
+            [
+                '"transport": "valkey",',
+                '"host": "127.0.0.1",',
+                '"port": 6379,',
+                '"db": 5,',
+                '"username": "",',
+                '"password": "",',
+            ],
+        ),
+    )
+
+    ordered = [s for s in sections if s[0] == transport] + [s for s in sections if s[0] != transport]
+    lines = []
+    for name, comment, entries in ordered:
+        lines.append("    # %s" % comment)
+        prefix = "    " if name == transport else "    # "
+        for entry in entries:
+            lines.append("%s%s" % (prefix, entry))
+    return "\n".join(lines).encode("ascii", "backslashreplace").decode("ascii")
+
 
 def _assert_unused(pkg_dir, excluded):
     """构建时检查待排除的模块是否仍被引用，避免生成无法加载的策略。"""
@@ -97,7 +234,8 @@ def main():
     local_env = runpy.run_path(os.path.join(package_dir, "local_env.py"))
     values = local_env["read_local_env"]()
     allow_order_methods = local_env["rpc_order_methods_enabled"](values)
-    serial_port = values.get("BIGQMT_QMT_SERIAL_PORT", "").strip() or "COM10"
+    transport, endpoints = resolve_transport_config(values)
+    transport_block = render_transport_block(transport, endpoints)
     sources = collect_package(package_dir, top_dir)
     extra = {}
     for name in ("bigqmt_signal_trader_strategy.py",
@@ -112,14 +250,15 @@ def main():
     template = TEMPLATE.encode("ascii", "backslashreplace").decode("ascii")
     generated_at = datetime.now().astimezone().isoformat(sep=" ", timespec="seconds")
     template = template.replace("__GENERATED_AT__", generated_at, 1)
+    template = template.replace("__TRANSPORT_CONFIG_BLOCK__", transport_block, 1)
     template = template.replace("__RPC_ALLOW_ORDER_METHODS__", repr(allow_order_methods), 1)
     template = template.replace("__EMBEDDED_SOURCES_BLOCK__", embedded)
-    template = template.replace("__QMT_SERIAL_PORT__", ascii(serial_port), 1)
 
     total = sum(len(v) for v in sources.values()) + sum(len(v) for v in extra.values())
     with open(OUT_PATH, "w", encoding="utf-8", newline="\n") as f:
         f.write(template)
     print("已生成 %s" % OUT_PATH)
+    print("传输模式：%s" % transport)
     print("已嵌入 %d 个包内模块和 %d 个顶层模块" % (len(sources), len(extra)))
     print("内嵌源码共 %d 字节" % total)
 
@@ -150,23 +289,7 @@ if not BIGQMT_ACCOUNT_ID:
 BIGQMT_ACCOUNT_TYPE = "STOCK"
 
 BIGQMT_CONFIG = {
-    "transport": "serial",
-    "serial": {"port": __QMT_SERIAL_PORT__, "baudrate": 921600},
-    # Windows 本机命名管道，搭配独立 bigqmt-pipe-bridge（仅模拟或获准）：
-    # "transport": "pipe",
-    # "pipe": {"name": "qmt_bridge"},
-    # Windows 窗口消息（WM_COPYDATA），搭配独立 bigqmt-copydata-bridge（仅模拟或获准）：
-    # "transport": "copydata",
-    # "copydata": {"window_name": "qmt_bridge"},
-    # Windows 同一登录会话内的本机 IPC（启用前确认部署环境许可）：
-    # "transport": "shm",
-    # "shm": {"namespace": "qmt_shm"},
-    # "transport": "valkey",
-    # "host": "127.0.0.1",
-    # "port": 6379,
-    # "db": 5,
-    # "username": "",
-    # "password": "",
+__TRANSPORT_CONFIG_BLOCK__
     "rpc_allow_order_methods": __RPC_ALLOW_ORDER_METHODS__,
     # 请求通过 QMT 的 run_time("adjust", ...) 回调在主策略线程中排队。
     # get_trade_detail_data 在其他线程中返回 EMPTY，因此

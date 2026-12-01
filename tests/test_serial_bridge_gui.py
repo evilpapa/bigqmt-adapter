@@ -189,12 +189,12 @@ def test_settings_saves_pipe_adapter_endpoint(app, monkeypatch, tmp_path):
     assert command[command.index("--pipe-name") + 1] == "pipe-a"
 
 
-def test_settings_saves_shm_adapter_without_bridge(app, monkeypatch, tmp_path):
+def test_settings_saves_shm_adapter_with_bridge_and_direct_only(app, monkeypatch, tmp_path):
     env_file = tmp_path / ".env"
     app.config = gui.core.Config(env_file=str(env_file))
     app.config_var = Mock()
     monkeypatch.setattr(gui.messagebox, "showwarning", Mock())
-    fields = {
+    base_fields = {
         "adapter": "shm", "port": "COM11", "baudrate": "921600",
         "max_frame": "8388608", "pipe_name": "pipe-a",
         "window_name": "window-a", "shm_namespace": "shm-a",
@@ -204,12 +204,221 @@ def test_settings_saves_shm_adapter_without_bridge(app, monkeypatch, tmp_path):
         "vk_timeout": "5",
     }
 
-    _save_dialog(app, monkeypatch, fields)
-
+    _save_dialog(app, monkeypatch, dict(base_fields, shm_bridge=True))
     assert app.config.adapter == "shm"
-    assert not app.config.requires_bridge
+    assert app.config.shm_bridge is True
+    assert app.config.requires_bridge is True
     reloaded = gui.core.load_config(env_file=str(env_file))
     assert reloaded.adapter == "shm"
+    assert reloaded.shm_bridge is True
+    assert reloaded.requires_bridge is True
     assert reloaded.shm_namespace == "shm-a"
     assert reloaded.shm_max_request_bytes == 4096
     assert reloaded.shm_max_response_bytes == 65536
+    command = gui.core.bridge_command(["python"], reloaded)
+    assert command[:3] == ["python", "-m", "bigqmt_signal_trader.shm_vk_bridge"]
+    assert command[command.index("--shm-namespace") + 1] == "shm-a"
+
+    _save_dialog(app, monkeypatch, dict(base_fields, shm_bridge=False))
+    assert app.config.shm_bridge is False
+    assert not app.config.requires_bridge
+    reloaded_direct = gui.core.load_config(env_file=str(env_file))
+    assert reloaded_direct.shm_bridge is False
+    assert not reloaded_direct.requires_bridge
+
+
+def test_pump_bridge_tracks_shm_bridge_ready_and_disconnect(app):
+    proc = Mock()
+    proc.stdout = io.BytesIO((
+        "2026-12-01 INFO VK 共享内存桥接已启动，命名空间 qmt_shm\n"
+        "2026-12-01 INFO QMT 共享内存会话已就绪\n"
+        "2026-12-01 WARNING QMT 共享内存服务端已断开（server stopped）\n"
+    ).encode("utf-8"))
+    proc.wait.return_value = 0
+    app.bridge_proc = proc
+    seen_ready = []
+    orig_post = app._post
+
+    def capture(kind, payload=None, tag=None):
+        if kind == "state":
+            seen_ready.append(app.session_ready)
+        return orig_post(kind, payload, tag)
+
+    app._post = capture
+    app._pump_bridge(proc)
+    assert app.bridge_ready.is_set()
+    assert seen_ready == [True, False]
+    assert app.session_ready is False
+
+
+def test_settings_dialog_uses_compact_multi_column_layout():
+    try:
+        root = gui.tk.Tk()
+    except gui.tk.TclError:
+        pytest.skip("tkinter display unavailable")
+    root.withdraw()
+    try:
+        app = SimpleNamespace(
+            root=root,
+            config=gui.core.Config(),
+            env_target=lambda: "D:/bigqmt-adapter/.env",
+        )
+        dialog = object.__new__(gui.SettingsDialog)
+        gui.tk.Toplevel.__init__(dialog, root)
+        dialog.withdraw()
+        dialog.app = app
+        dialog.config = app.config
+        dialog._build()
+        assert dialog.single_file_name.get() == gui.core.DEFAULT_SINGLE_FILE_NAME
+
+        for mode in gui.core.ADAPTER_MODES:
+            dialog.adapter_display.set(gui.core.ADAPTER_LABELS[mode])
+            dialog._on_adapter_changed()
+            dialog.update_idletasks()
+            assert dialog.adapter.get() == mode
+            assert dialog.winfo_reqheight() < 700
+            assert dialog.winfo_reqwidth() < 800
+            if mode == "shm":
+                assert str(dialog.pubsub_check.cget("state")) == "normal"
+                dialog.shm_bridge.set(False)
+                dialog._on_adapter_changed()
+                dialog.update_idletasks()
+                assert str(dialog.pubsub_check.cget("state")) == "disabled"
+                assert dialog.winfo_reqheight() < 700
+    finally:
+        root.destroy()
+
+
+def test_settings_saves_single_file_name_and_auto_generates_single_file(app, monkeypatch, tmp_path):
+    env_file = tmp_path / ".env"
+    qmt_dir = tmp_path / "qmt"
+    qmt_dir.mkdir()
+    app.config = gui.core.Config(env_file=str(env_file))
+    app.config_var = Mock()
+    app._post = Mock()
+    monkeypatch.setattr(gui.messagebox, "showwarning", Mock())
+    fields = {
+        "adapter": "pipe", "port": "COM11", "baudrate": "921600",
+        "max_frame": "8388608", "pipe_name": "auto_pipe",
+        "window_name": "window-a", "shm_namespace": "shm-a",
+        "shm_max_request": "4096", "shm_max_response": "65536",
+        "account": "test-account", "qmt_dir": str(qmt_dir), "qmt_mode": "exe",
+        "qmt_exe": "", "single_file_name": "CUSTOM_SINGLE.py",
+        "login_user": "", "login_password": "", "pubsub": False,
+        "vk_timeout": "5",
+    }
+
+    _save_dialog(app, monkeypatch, fields)
+
+    assert app.config.single_file_name == "CUSTOM_SINGLE.py"
+    assert app.config.dotenv["BIGQMT_SINGLE_FILE_NAME"] == "CUSTOM_SINGLE.py"
+    reloaded = gui.core.load_config(env_file=str(env_file))
+    assert reloaded.single_file_name == "CUSTOM_SINGLE.py"
+    gui.threading.Thread.assert_called_once_with(
+        target=app._build_single_file_worker,
+        kwargs={"reason": "save", "restart_after": False, "post_hint": ""},
+        daemon=True,
+    )
+
+    monkeypatch.setattr(gui.core, "resolve_python", lambda _p: ([sys.executable], sys.executable))
+    app._build_single_file_worker(reason="save")
+    generated = qmt_dir / "python" / "CUSTOM_SINGLE.py"
+    assert generated.is_file()
+    source = generated.read_text(encoding="ascii")
+    assert '"transport": "pipe",' in source
+    assert "auto_pipe" in source
+    assert not app.busy
+
+
+def test_settings_rejects_invalid_single_file_name(app, monkeypatch, tmp_path):
+    env_file = tmp_path / ".env"
+    app.config = gui.core.Config(env_file=str(env_file))
+    app.config_var = Mock()
+    showerror = Mock()
+    monkeypatch.setattr(gui.messagebox, "showerror", showerror)
+    fields = {
+        "adapter": "pipe", "port": "COM11", "baudrate": "921600",
+        "max_frame": "8388608", "pipe_name": "pipe-a",
+        "window_name": "window-a", "shm_namespace": "shm-a",
+        "shm_max_request": "4096", "shm_max_response": "65536",
+        "account": "test-account", "qmt_dir": str(tmp_path), "qmt_mode": "exe",
+        "qmt_exe": "", "single_file_name": "../bad.py",
+        "login_user": "", "login_password": "", "pubsub": False,
+        "vk_timeout": "5",
+    }
+
+    _save_dialog(app, monkeypatch, fields)
+
+    showerror.assert_called_once()
+    assert not env_file.exists()
+    gui.threading.Thread.assert_not_called()
+
+
+def test_settings_save_while_running_restarts_after_single_file_build(app, monkeypatch, tmp_path):
+    env_file = tmp_path / ".env"
+    qmt_dir = tmp_path / "qmt"
+    qmt_dir.mkdir()
+    app.config = gui.core.Config(env_file=str(env_file), qmt_root=str(qmt_dir))
+    app.config_var = Mock()
+    app._post = Mock()
+    running = Mock()
+    running.poll.return_value = None
+    app.bridge_proc = running
+    monkeypatch.setattr(gui.messagebox, "showwarning", Mock())
+    monkeypatch.setattr(gui.messagebox, "askyesno", Mock(return_value=True))
+    fields = {
+        "adapter": "pipe", "port": "COM11", "baudrate": "921600",
+        "max_frame": "8388608", "pipe_name": "pipe-restart",
+        "window_name": "window-a", "shm_namespace": "shm-a",
+        "shm_max_request": "4096", "shm_max_response": "65536",
+        "account": "test-account", "qmt_dir": str(qmt_dir), "qmt_mode": "exe",
+        "qmt_exe": "", "single_file_name": "RESTART_QMT.py",
+        "login_user": "", "login_password": "", "pubsub": False,
+        "vk_timeout": "5",
+    }
+
+    _save_dialog(app, monkeypatch, fields)
+
+    gui.threading.Thread.assert_called_once_with(
+        target=app._build_single_file_worker,
+        kwargs={"reason": "save", "restart_after": True, "post_hint": ""},
+        daemon=True,
+    )
+    monkeypatch.setattr(gui.core, "resolve_python", lambda _p: ([sys.executable], sys.executable))
+    app._build_single_file_worker(reason="save", restart_after=True)
+    assert (qmt_dir / "python" / "RESTART_QMT.py").is_file()
+    app._post.assert_any_call("request_restart")
+
+
+def test_manual_build_single_file_button_and_worker(app, monkeypatch, tmp_path):
+    qmt_dir = tmp_path / "qmt"
+    qmt_dir.mkdir()
+    app.config = gui.core.Config(
+        qmt_root="",
+        adapter="pipe",
+        pipe_name="manual_pipe",
+        single_file_name="MANUAL_QMT.py",
+    )
+    app._post = Mock()
+    showerror = Mock()
+    monkeypatch.setattr(gui.messagebox, "showerror", showerror)
+
+    app._on_build_single_file()
+    showerror.assert_called_once()
+    gui.threading.Thread.assert_not_called()
+
+    app.config.qmt_root = str(qmt_dir)
+    app._on_build_single_file()
+    gui.threading.Thread.assert_called_once_with(
+        target=app._build_single_file_worker,
+        kwargs={"reason": "manual", "restart_after": False, "post_hint": ""},
+        daemon=True,
+    )
+
+    monkeypatch.setattr(gui.core, "resolve_python", lambda _p: ([sys.executable], sys.executable))
+    app._build_single_file_worker(reason="manual")
+    expected = qmt_dir / "python" / "MANUAL_QMT.py"
+    assert expected.is_file()
+    assert not app.busy
+    app._post.assert_any_call(
+        "message", ("info", "生成单文件", "已生成 QMT 单文件：\n%s" % expected))

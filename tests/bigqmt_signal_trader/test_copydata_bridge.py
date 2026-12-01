@@ -142,18 +142,15 @@ def test_bridge_drops_inflight_write_on_disconnect_and_keeps_listening():
 
 def _build_copydata_strategy(tmp_path, name):
     artifact = tmp_path / "copydata_strategy.py"
+    (tmp_path / ".env").write_text(
+        f"BIGQMT_ADAPTER=copydata\nBIGQMT_COPYDATA_WINDOW={name}\n",
+        encoding="utf-8",
+    )
     env = {key: value for key, value in os.environ.items() if not key.startswith("BIGQMT_")}
     env.update(BIGQMT_BUILD_OUT=str(artifact), BIGQMT_ACCOUNT_ID="qmt-simulator",
                BIGQMT_VK_PORT="unused-bad-port", PYTHONIOENCODING="utf-8")
     subprocess.run([sys.executable, str(ROOT / "tools/build_single_file.py")],
                    cwd=tmp_path, env=env, check=True, capture_output=True, timeout=20)
-    source = artifact.read_text(encoding="ascii")
-    source = source.replace(
-        '"transport": "serial",',
-        f'"transport": "copydata",\n    "copydata": {{"window_name": {name!r}}},',
-        1,
-    )
-    artifact.write_text(source, encoding="ascii")
     return artifact, env
 
 

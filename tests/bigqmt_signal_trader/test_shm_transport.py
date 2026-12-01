@@ -315,17 +315,18 @@ def test_strategy_uses_adjust_and_preserves_default_order_gate(config, monkeypat
 @pytest.mark.parametrize("startup_failure", [False, True])
 def test_generated_strategy_attempts_no_file_or_socket_io(tmp_path, startup_failure):
     artifact = tmp_path / "strategy.py"
+    config = {"namespace": uuid4().hex, "max_response_bytes": 4096}
+    (tmp_path / ".env").write_text(
+        "BIGQMT_ADAPTER=shm\n"
+        f"BIGQMT_SHM_NAMESPACE={config['namespace']}\n"
+        f"BIGQMT_SHM_MAX_RESPONSE_BYTES={config['max_response_bytes']}\n",
+        encoding="utf-8",
+    )
     env = {key: value for key, value in os.environ.items() if not key.startswith("BIGQMT_")}
     env.update(BIGQMT_BUILD_OUT=str(artifact), BIGQMT_ACCOUNT_ID="qmt-simulator",
                BIGQMT_VK_PORT="unused-invalid-port", PYTHONIOENCODING="utf-8")
     subprocess.run([sys.executable, str(ROOT / "tools/build_single_file.py")], cwd=tmp_path,
                    env=env, check=True, capture_output=True, timeout=15)
-    source = artifact.read_text(encoding="ascii")
-    source = source.replace('"transport": "serial",', '"transport": "shm",', 1)
-    config = {"namespace": uuid4().hex, "max_response_bytes": 4096}
-    source = source.replace('    "rpc_allow_order_methods":',
-                            f'    "shm": {config!r},\n    "rpc_allow_order_methods":', 1)
-    artifact.write_text(source, encoding="ascii")
     script = """
 import sys, threading, time
 from pathlib import Path

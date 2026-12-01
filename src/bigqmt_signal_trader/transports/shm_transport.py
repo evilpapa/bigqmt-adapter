@@ -26,6 +26,9 @@ _TIMEOUT = 0x102
 _ABANDONED = 0x80
 _MIN_BYTES = 4096
 _MAX_BYTES = 256 * 1024 * 1024
+DEFAULT_SHM_NAMESPACE = "qmt_shm"
+DEFAULT_SHM_MAX_REQUEST_BYTES = 1024 * 1024
+DEFAULT_SHM_MAX_RESPONSE_BYTES = 32 * 1024 * 1024
 
 
 def _slot_size(value):
@@ -98,6 +101,24 @@ class SharedMemoryTransport(RpcTransport):
         if req_len > req_cap or resp_len > resp_cap or not math.isfinite(deadline):
             raise TransportError("Invalid SHM header; restart the SHM server")
         return ticket, deadline, req_len, resp_len
+
+    def probe_server(self, timeout_ms=0):
+        """Non-intrusively check whether the SHM server endpoint is alive and matches slot sizes.
+
+        Opens and immediately closes the kernel handles so an external bridge
+        never prevents the QMT strategy from recreating the section on restart.
+        """
+        try:
+            with self._open(create=False) as wire:
+                with wire.locked(wire.guard, max(0, int(timeout_ms))) as state:
+                    if state == _TIMEOUT:
+                        return True
+                    self._read_header(wire, state)
+                    return True
+        except TransportError:
+            raise
+        except OSError as exc:
+            raise TransportError("SHM IPC probe failed: %s" % exc) from exc
 
     def start_receiving(self, on_request, background_threads=False):
         if background_threads:

@@ -6,7 +6,7 @@
 
 ## 项目状态
 
-***券商 QMT 环境是禁止使用文件读写和 SOCKET 连接。*** 本项目不改变这一限制。仓库中的相关代码与文档仅供研究。请在模拟或明确获准的环境中使用。
+> ***券商 QMT 环境是禁止使用文件读写和 SOCKET 连接。*** 本项目不改变这一限制。仓库中的相关代码与文档仅供研究。请在模拟或明确获准的环境中使用。
 
 ## 免责声明
 
@@ -18,9 +18,26 @@
 
 使用本项目即表示你已阅读、理解并接受以上全部条款。
 
+## 项目架构
+
+```mermaid
+
+flowchart LR
+    subgraph Windows["Windows"]
+        direction LR
+        BigQMT("BigQMT") -->|"shm / pipe / wm_copydata / serial"| Bridge("bridge<br/>Windows app")
+    end
+
+    Bridge --> Valkey("valkey[redis]")
+    Client("Client Python") -->|rpc| Valkey
+
+    style Windows fill:none,stroke:#888,stroke-width:2px,stroke-dasharray:6 5
+
+```
+
 ## 安装
 
-项目不提供 pypi 包，请使用源码安装，并自行安装客户端和 Valkey 依赖：
+项目不提供 pypi 包，请使用源码安装，并自行安装 Valkey 客户端和其依赖：
 
 ```bash
 pip install ".[valkey]"
@@ -30,7 +47,7 @@ pip install ".[valkey]"
 
 外部客户端、CLI 和串口桥接会读取启动目录中的 `.env`。可参照 [`.env.example`](.env.example) 设置 `BIGQMT_ACCOUNT_ID` 和 Valkey 连接参数。显式传入的参数优先，其次是 `.env`，再按各入口原有顺序读取其他配置。QMT 策略沿用部署配置和进程环境，`bigqmt-init` 可在 QMT 外读取 `.env` 的账号和 Valkey 分项值，作为生成部署配置的默认值。
 
-Windows 客户端，用于控制串口 / 命名管道 / 窗口消息 / 共享内存四种本机适配器接入 Valkey（共享内存不经桥接），以及 QMT 终端的启停。
+Windows 客户端，用于控制串口 / 命名管道 / 窗口消息 / 共享内存四种本机适配器经独立桥接接入 VK（共享内存亦支持关闭桥接、仅保留 Windows 本机 Python 直连），以及 QMT 终端的启停。
 
 ![demo](docs/images/serial_bridge.png)
 

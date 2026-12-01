@@ -4,10 +4,11 @@
 按配置的四种本机 IPC 适配器（串口 / 命名管道 / 共享内存 / 窗口消息）
 启动、停止、重启桥接和大 QMT，并实时 tail 两路日志：
 
-1. 桥接子进程的 stdout/stderr（串口、命名管道、窗口消息模式）；
+1. 桥接子进程的 stdout/stderr（串口、命名管道、窗口消息，以及启用独立桥接的共享内存模式）；
 2. ``<QMT>/userdata/log/XtClient_FormulaOutput_YYYYMMDD.log``（QMT 策略日志）。
 
-共享内存（shm）模式没有外部桥接进程，控制台只负责启动 QMT 并查看策略日志。
+共享内存（shm）默认通过独立桥接接入 VK，同时也保留关闭独立桥接、仅由
+Windows 本机 Python 客户端以 ``transport="shm"`` 直连的模式。
 
 源码运行：
 
@@ -37,9 +38,11 @@ LOG_LINE_LIMIT = 4000
 BRIDGE_READY_MARK = "串口桥接已启动"
 SESSION_READY_MARK = "QMT 串口会话已就绪"
 BRIDGE_READY_MARKS = ("串口桥接已启动", "命名管道桥接已启动",
-                      "窗口消息桥接已启动")
+                      "窗口消息桥接已启动", "共享内存桥接已启动")
 SESSION_READY_MARKS = ("QMT 串口会话已就绪", "QMT 命名管道会话已就绪",
-                       "QMT 窗口消息会话已就绪")
+                       "QMT 窗口消息会话已就绪", "QMT 共享内存会话已就绪")
+SESSION_LOST_MARKS = ("QMT 命名管道已断开", "QMT 窗口消息连接已断开",
+                      "QMT 共享内存服务端已断开")
 BRIDGE_CHECK_INTERVAL_MS = 20_000
 
 
@@ -118,20 +121,23 @@ class SettingsDialog(tk.Toplevel):
         self.protocol("WM_DELETE_WINDOW", self.destroy)
 
     # ------------------------------------------------------------ layout
-    def _label_entry(self, parent, row, label, variable, width=42, show=None,
-                     browse=None):
-        ttk.Label(parent, text=label).grid(row=row, column=0, sticky="w",
-                                           padx=(0, 8), pady=3)
+    def _label_entry(self, parent, row, label, variable, width=20, show=None,
+                     browse=None, column=0, columnspan=1):
+        label_padx = (0, 6) if column == 0 else (14, 6)
+        ttk.Label(parent, text=label).grid(row=row, column=column, sticky="w",
+                                           padx=label_padx, pady=3)
         entry = ttk.Entry(parent, textvariable=variable, width=width, show=show)
-        entry.grid(row=row, column=1, sticky="ew", pady=3)
+        entry.grid(row=row, column=column + 1, columnspan=columnspan,
+                   sticky="ew", pady=3)
         if browse:
             ttk.Button(parent, text="浏览…", width=7, command=browse).grid(
-                row=row, column=2, sticky="w", padx=(6, 0), pady=3)
+                row=row, column=column + 1 + columnspan, sticky="w",
+                padx=(6, 0), pady=3)
         return entry
 
     def _build(self):
         cfg = self.config
-        frame = ttk.Frame(self, padding=12)
+        frame = ttk.Frame(self, padding=10)
         frame.grid(row=0, column=0, sticky="nsew")
         frame.columnconfigure(0, weight=1)
 
@@ -146,6 +152,7 @@ class SettingsDialog(tk.Toplevel):
         self.shm_namespace = tk.StringVar(value=cfg.shm_namespace)
         self.shm_max_request = tk.StringVar(value=str(cfg.shm_max_request_bytes))
         self.shm_max_response = tk.StringVar(value=str(cfg.shm_max_response_bytes))
+        self.shm_bridge = tk.BooleanVar(value=bool(getattr(cfg, "shm_bridge", True)))
         self.pubsub = tk.BooleanVar(value=cfg.pubsub)
         self.account = tk.StringVar(value=cfg.account)
         self.login_user = tk.StringVar(value=cfg.login_user)
@@ -153,6 +160,9 @@ class SettingsDialog(tk.Toplevel):
         self.qmt_dir = tk.StringVar(value=cfg.qmt_root)
         self.qmt_mode = tk.StringVar(value=cfg.qmt_mode)
         self.qmt_exe = tk.StringVar(value=cfg.qmt_exe)
+        self.single_file_name = tk.StringVar(
+            value=getattr(cfg, "single_file_name", core.DEFAULT_SINGLE_FILE_NAME)
+            or core.DEFAULT_SINGLE_FILE_NAME)
         self.vk_host = tk.StringVar(value=cfg.vk_host)
         self.vk_port = tk.StringVar(value=str(cfg.vk_port))
         self.vk_db = tk.StringVar(value=str(cfg.vk_db))
@@ -161,117 +171,149 @@ class SettingsDialog(tk.Toplevel):
         self.vk_timeout = tk.StringVar(value=str(cfg.vk_timeout))
 
         row = 0
-        adapter_frame = ttk.LabelFrame(frame, text="QMT 适配器模式", padding=8)
-        adapter_frame.grid(row=row, column=0, sticky="ew", pady=(0, 8))
-        adapter_frame.columnconfigure(1, weight=1)
+        adapter_frame = ttk.LabelFrame(frame, text="QMT 适配器模式", padding=(8, 6))
+        adapter_frame.grid(row=row, column=0, sticky="ew", pady=(0, 6))
+        adapter_frame.columnconfigure(2, weight=1)
         ttk.Label(adapter_frame, text="模式").grid(
-            row=0, column=0, sticky="w", padx=(0, 8), pady=3)
+            row=0, column=0, sticky="w", padx=(0, 6), pady=3)
         self.adapter_box = ttk.Combobox(
             adapter_frame, textvariable=self.adapter_display,
             values=tuple(core.ADAPTER_LABELS[mode] for mode in core.ADAPTER_MODES),
-            state="readonly", width=18)
+            state="readonly", width=14)
         self.adapter_box.grid(row=0, column=1, sticky="w", pady=3)
         self.adapter_box.bind("<<ComboboxSelected>>",
                               lambda _event: self._on_adapter_changed())
         self.pubsub_check = ttk.Checkbutton(
             adapter_frame, text="客户端用 VK pub/sub 发请求（--vk-pubsub）",
             variable=self.pubsub)
-        self.pubsub_check.grid(row=1, column=0, columnspan=2,
-                               sticky="w", pady=(4, 0))
+        self.pubsub_check.grid(row=0, column=2, sticky="w", padx=(16, 0), pady=3)
         self.adapter_hint = ttk.Label(adapter_frame, text="", foreground="#777777",
-                                      wraplength=520, justify="left")
-        self.adapter_hint.grid(row=2, column=0, columnspan=3, sticky="w", pady=(4, 0))
+                                      wraplength=640, justify="left")
+        self.adapter_hint.grid(row=1, column=0, columnspan=3, sticky="w", pady=(2, 0))
 
         row += 1
         mode_row = row
         self.mode_frames = {}
 
-        serial_frame = ttk.LabelFrame(frame, text="串口参数", padding=8)
+        serial_frame = ttk.LabelFrame(frame, text="串口参数", padding=(8, 6))
         serial_frame.columnconfigure(1, weight=1)
-        self._label_entry(serial_frame, 0, "串口", self.port)
-        self._label_entry(serial_frame, 1, "波特率", self.baudrate)
-        self._label_entry(serial_frame, 2, "单帧上限（字节）", self.max_frame)
+        serial_frame.columnconfigure(3, weight=1)
+        serial_frame.columnconfigure(5, weight=1)
+        self._label_entry(serial_frame, 0, "串口", self.port, width=12, column=0)
+        self._label_entry(serial_frame, 0, "波特率", self.baudrate, width=12, column=2)
+        self._label_entry(serial_frame, 0, "单帧上限（字节）", self.max_frame, width=14, column=4)
         self.mode_frames["serial"] = serial_frame
 
-        pipe_frame = ttk.LabelFrame(frame, text="命名管道参数", padding=8)
-        pipe_frame.columnconfigure(1, weight=1)
-        self._label_entry(pipe_frame, 0, "管道名", self.pipe_name)
-        self._label_entry(pipe_frame, 1, "单帧上限（字节）", self.max_frame)
+        pipe_frame = ttk.LabelFrame(frame, text="命名管道参数", padding=(8, 6))
+        pipe_frame.columnconfigure(1, weight=2)
+        pipe_frame.columnconfigure(3, weight=1)
+        self._label_entry(pipe_frame, 0, "管道名", self.pipe_name, width=26, column=0)
+        self._label_entry(pipe_frame, 0, "单帧上限（字节）", self.max_frame, width=14, column=2)
         self.mode_frames["pipe"] = pipe_frame
 
-        copydata_frame = ttk.LabelFrame(frame, text="窗口消息参数", padding=8)
-        copydata_frame.columnconfigure(1, weight=1)
-        self._label_entry(copydata_frame, 0, "窗口名", self.window_name)
-        self._label_entry(copydata_frame, 1, "单帧上限（字节）", self.max_frame)
+        copydata_frame = ttk.LabelFrame(frame, text="窗口消息参数", padding=(8, 6))
+        copydata_frame.columnconfigure(1, weight=2)
+        copydata_frame.columnconfigure(3, weight=1)
+        self._label_entry(copydata_frame, 0, "窗口名", self.window_name, width=26, column=0)
+        self._label_entry(copydata_frame, 0, "单帧上限（字节）", self.max_frame, width=14, column=2)
         self.mode_frames["copydata"] = copydata_frame
 
-        shm_frame = ttk.LabelFrame(frame, text="共享内存参数", padding=8)
-        shm_frame.columnconfigure(1, weight=1)
-        self._label_entry(shm_frame, 0, "命名空间", self.shm_namespace)
-        self._label_entry(shm_frame, 1, "请求槽大小（字节）", self.shm_max_request)
-        self._label_entry(shm_frame, 2, "应答槽大小（字节）", self.shm_max_response)
+        shm_frame = ttk.LabelFrame(frame, text="共享内存参数", padding=(8, 6))
+        shm_frame.columnconfigure(1, weight=2)
+        shm_frame.columnconfigure(3, weight=1)
+        shm_frame.columnconfigure(5, weight=1)
+        self._label_entry(shm_frame, 0, "命名空间", self.shm_namespace, width=18, column=0)
+        self._label_entry(shm_frame, 0, "请求槽大小（字节）", self.shm_max_request, width=12, column=2)
+        self._label_entry(shm_frame, 0, "应答槽大小（字节）", self.shm_max_response, width=12, column=4)
+        self.shm_bridge_check = ttk.Checkbutton(
+            shm_frame,
+            text="启用独立桥接接回 VK（关闭则仅 Windows 本机 Python 直连）",
+            variable=self.shm_bridge,
+            command=self._on_adapter_changed)
+        self.shm_bridge_check.grid(row=1, column=0, columnspan=6, sticky="w", pady=(3, 0))
         self.mode_frames["shm"] = shm_frame
 
         for mode_frame in self.mode_frames.values():
-            mode_frame.grid(row=mode_row, column=0, sticky="ew", pady=(0, 8))
+            mode_frame.grid(row=mode_row, column=0, sticky="ew", pady=(0, 6))
             mode_frame.grid_remove()
         self._on_adapter_changed()
 
         row += 1
-        account = ttk.LabelFrame(frame, text="BIGQMT 账户", padding=8)
-        account.grid(row=row, column=0, sticky="ew", pady=(0, 8))
+        account = ttk.LabelFrame(frame, text="BIGQMT 账户", padding=(8, 6))
+        account.grid(row=row, column=0, sticky="ew", pady=(0, 6))
         account.columnconfigure(1, weight=1)
-        self._label_entry(account, 0, "资金账号", self.account)
-        self._label_entry(account, 1, "QMT 登录账号", self.login_user)
-        self._label_entry(account, 2, "QMT 登录密码", self.login_password, show="*")
+        account.columnconfigure(3, weight=1)
+        account.columnconfigure(5, weight=1)
+        self._label_entry(account, 0, "资金账号", self.account, width=16, column=0)
+        self._label_entry(account, 0, "QMT 登录账号", self.login_user, width=16, column=2)
+        self._label_entry(account, 0, "QMT 登录密码", self.login_password, width=16,
+                          show="*", column=4)
         ttk.Label(account, text="登录账号留空时使用资金账号；密码只写入 .env，不会显示在日志里。",
-                  foreground="#777777").grid(row=3, column=0, columnspan=3,
-                                             sticky="w", pady=(4, 0))
+                  foreground="#777777").grid(row=1, column=0, columnspan=6,
+                                             sticky="w", pady=(2, 0))
 
         row += 1
-        qmt = ttk.LabelFrame(frame, text="QMT 软件目录", padding=8)
-        qmt.grid(row=row, column=0, sticky="ew", pady=(0, 8))
+        qmt = ttk.LabelFrame(frame, text="QMT 软件目录", padding=(8, 6))
+        qmt.grid(row=row, column=0, sticky="ew", pady=(0, 6))
         qmt.columnconfigure(1, weight=1)
-        self._label_entry(qmt, 0, "目录", self.qmt_dir, browse=self._browse_qmt_dir)
+        qmt.columnconfigure(3, weight=2)
+        self._label_entry(qmt, 0, "目录", self.qmt_dir, width=48,
+                          browse=self._browse_qmt_dir, column=0, columnspan=3)
         ttk.Label(qmt, text="启动方式").grid(row=1, column=0, sticky="w",
-                                           padx=(0, 8), pady=3)
+                                           padx=(0, 6), pady=3)
         ttk.Combobox(qmt, textvariable=self.qmt_mode, values=("exe", "login"),
-                     state="readonly", width=16).grid(row=1, column=1, sticky="w", pady=3)
-        self._label_entry(qmt, 2, "可执行文件", self.qmt_exe)
-        ttk.Label(qmt, text="exe：依赖 QMT 自己的自动登录；login：由 qmt_launcher 代输账号密码。",
-                  foreground="#777777").grid(row=3, column=0, columnspan=3,
-                                             sticky="w", pady=(4, 0))
+                     state="readonly", width=14).grid(row=1, column=1, sticky="ew", pady=3)
+        self._label_entry(qmt, 1, "可执行文件", self.qmt_exe, width=26,
+                          column=2, columnspan=2)
+        self._label_entry(qmt, 2, "单文件目标文件名", self.single_file_name, width=48,
+                          column=0, columnspan=4)
+        ttk.Label(
+            qmt,
+            text="exe：依赖 QMT 自己的自动登录；login：由 qmt_launcher 代输账号密码；"
+                 "保存后自动生成单文件到 <QMT目录>/python/<目标文件名>。",
+            foreground="#777777",
+            wraplength=640,
+            justify="left",
+        ).grid(row=3, column=0, columnspan=5, sticky="w", pady=(2, 0))
 
         row += 1
-        vk_frame = ttk.LabelFrame(frame, text="VK", padding=8)
-        vk_frame.grid(row=row, column=0, sticky="ew", pady=(0, 8))
-        vk_frame.columnconfigure(1, weight=1)
-        self._label_entry(vk_frame, 0, "地址 / 主机", self.vk_host)
-        self._label_entry(vk_frame, 1, "端口", self.vk_port)
-        self._label_entry(vk_frame, 2, "DB", self.vk_db)
-        self._label_entry(vk_frame, 3, "用户名（可空）", self.vk_user)
-        self._label_entry(vk_frame, 4, "密码（可空）", self.vk_password, show="*")
-        self._label_entry(vk_frame, 5, "桥接命令超时（秒）", self.vk_timeout)
+        vk_frame = ttk.LabelFrame(frame, text="VK", padding=(8, 6))
+        vk_frame.grid(row=row, column=0, sticky="ew", pady=(0, 6))
+        vk_frame.columnconfigure(1, weight=3)
+        vk_frame.columnconfigure(3, weight=1)
+        vk_frame.columnconfigure(5, weight=1)
+        self._label_entry(vk_frame, 0, "地址 / 主机", self.vk_host, width=24, column=0)
+        self._label_entry(vk_frame, 0, "端口", self.vk_port, width=10, column=2)
+        self._label_entry(vk_frame, 0, "DB", self.vk_db, width=8, column=4)
+        self._label_entry(vk_frame, 1, "用户名（可空）", self.vk_user, width=24, column=0)
+        self._label_entry(vk_frame, 1, "密码（可空）", self.vk_password, width=12,
+                          show="*", column=2)
+        self._label_entry(vk_frame, 1, "桥接命令超时（秒）", self.vk_timeout, width=8, column=4)
         ttk.Label(vk_frame, text="地址可填主机名或完整 valkey:// URL；用户名 / 密码留空表示无认证。",
-                  foreground="#777777").grid(row=6, column=0, columnspan=3,
-                                             sticky="w", pady=(4, 0))
+                  foreground="#777777").grid(row=2, column=0, columnspan=6,
+                                             sticky="w", pady=(2, 0))
 
+        footer = ttk.Frame(frame)
+        footer.grid(row=row + 1, column=0, sticky="ew", pady=(2, 0))
+        footer.columnconfigure(0, weight=1)
+
+        info = ttk.Frame(footer)
+        info.grid(row=0, column=0, sticky="ew", padx=(0, 12))
         self.preview_var = tk.StringVar()
-        ttk.Label(frame, textvariable=self.preview_var, foreground="#777777",
-                  wraplength=520, justify="left").grid(row=row + 1, column=0,
-                                                        sticky="w", pady=(0, 6))
+        ttk.Label(info, textvariable=self.preview_var, foreground="#777777",
+                  wraplength=480, justify="left").grid(row=0, column=0, sticky="w")
         for variable in (self.vk_host, self.vk_port, self.vk_db,
                          self.vk_user, self.vk_password):
             variable.trace_add("write", lambda *_args: self._update_preview())
         self._update_preview()
 
         self.target_var = tk.StringVar(value="保存到：" + self.app.env_target())
-        ttk.Label(frame, textvariable=self.target_var, foreground="#777777",
-                  wraplength=520, justify="left").grid(row=row + 2, column=0,
-                                                        sticky="w", pady=(0, 8))
+        ttk.Label(info, textvariable=self.target_var, foreground="#777777",
+                  wraplength=480, justify="left").grid(row=1, column=0, sticky="w",
+                                                       pady=(2, 0))
 
-        buttons = ttk.Frame(frame)
-        buttons.grid(row=row + 3, column=0, sticky="e")
+        buttons = ttk.Frame(footer)
+        buttons.grid(row=0, column=1, sticky="se")
         ttk.Button(buttons, text="取消", width=10,
                    command=self.destroy).pack(side="right", padx=(8, 0))
         ttk.Button(buttons, text="保存", width=10,
@@ -297,14 +339,23 @@ class SettingsDialog(tk.Toplevel):
                 mode_frame.grid()
             else:
                 mode_frame.grid_remove()
+        shm_bridge_enabled = (bool(self.shm_bridge.get())
+                              if hasattr(self, "shm_bridge") else True)
         if hasattr(self, "pubsub_check"):
-            self.pubsub_check.configure(state="disabled" if mode == "shm" else "normal")
+            self.pubsub_check.configure(
+                state="disabled" if (mode == "shm" and not shm_bridge_enabled) else "normal")
+        shm_hint = (
+            "共享内存模式（独立桥接）：外部桥接通过本机共享内存对接 QMT 并接回 VK，"
+            "同时仍保留 Windows 本机 Python 以 transport=\"shm\" 直连。"
+            if shm_bridge_enabled else
+            "共享内存模式（仅本机直连）：不启动外部桥接和 VK，控制台只负责启停 QMT；"
+            "本机 Python 客户端与 QMT 策略须在同一 Windows 会话使用相同命名空间和槽位大小。"
+        )
         hints = {
             "serial": "串口模式：外部桥接通过 COM 端口对接 QMT（com0com 虚拟串口对）。",
             "pipe": "命名管道模式：外部桥接监听本机命名管道，无需虚拟串口。",
             "copydata": "窗口消息模式：外部桥接用隐藏窗口接收 WM_COPYDATA。",
-            "shm": "共享内存模式：没有外部桥接进程，控制台只负责启动 QMT；"
-                   "QMT 策略与客户端须在同一 Windows 会话使用相同命名空间和槽位大小。",
+            "shm": shm_hint,
         }
         if hasattr(self, "adapter_hint"):
             self.adapter_hint.configure(text=hints.get(mode, ""))
@@ -381,15 +432,19 @@ class SettingsDialog(tk.Toplevel):
                 raise ValueError("QMT 软件目录不能为空")
             qmt_mode = self.qmt_mode.get()
             qmt_exe = self.qmt_exe.get().strip() or core.DEFAULT_QMT_EXE
+            single_file_name = core.normalize_single_file_name(
+                value("single_file_name", core.DEFAULT_SINGLE_FILE_NAME))
             login_user = self.login_user.get().strip() or account
             login_password = self.login_password.get()
             if qmt_mode == "login" and not login_password:
                 raise ValueError("login 模式需要 QMT 登录密码")
             vk_timeout = core.parse_vk_timeout(self.vk_timeout.get())
             url, host, vk_port, db, username, password = self._vk_fields()
+            shm_bridge_var = getattr(self, "shm_bridge", None)
+            shm_bridge = bool(shm_bridge_var.get()) if shm_bridge_var is not None else True
             pubsub_var = getattr(self, "pubsub", None)
             pubsub = bool(pubsub_var.get()) if pubsub_var is not None else False
-        except (ValueError, TypeError) as exc:
+        except (ValueError, TypeError, core.ConfigError) as exc:
             messagebox.showerror("设置无效", str(exc), parent=self)
             return
 
@@ -401,6 +456,7 @@ class SettingsDialog(tk.Toplevel):
             "BIGQMT_QMT_DIR": qmt_dir,
             "BIGQMT_QMT_MODE": qmt_mode,
             "BIGQMT_QMT_EXE": qmt_exe,
+            "BIGQMT_SINGLE_FILE_NAME": single_file_name,
             "BIGQMT_ADAPTER": adapter,
             "BIGQMT_SERIAL_PORT": port,
             "BIGQMT_SERIAL_BAUDRATE": str(baudrate),
@@ -412,6 +468,7 @@ class SettingsDialog(tk.Toplevel):
             "BIGQMT_SHM_NAMESPACE": shm_namespace,
             "BIGQMT_SHM_MAX_REQUEST_BYTES": str(shm_max_request),
             "BIGQMT_SHM_MAX_RESPONSE_BYTES": str(shm_max_response),
+            "BIGQMT_SHM_BRIDGE": "1" if shm_bridge else "0",
             "BIGQMT_VK_HOST": host,
             "BIGQMT_VK_PORT": str(vk_port),
             "BIGQMT_VK_DB": str(db),
@@ -420,6 +477,7 @@ class SettingsDialog(tk.Toplevel):
             "BIGQMT_SERIAL_VK_URL": url,
             "BIGQMT_PIPE_VK_URL": url,
             "BIGQMT_COPYDATA_VK_URL": url,
+            "BIGQMT_SHM_VK_URL": url,
             "BIGQMT_VK_URL": url,
         }
         try:
@@ -442,6 +500,7 @@ class SettingsDialog(tk.Toplevel):
             "qmt_dir": qmt_dir,
             "qmt_mode": qmt_mode,
             "qmt_exe": qmt_exe,
+            "single_file_name": single_file_name,
             "adapter": adapter,
             "port": port,
             "baudrate": baudrate,
@@ -450,6 +509,7 @@ class SettingsDialog(tk.Toplevel):
             "shm_namespace": shm_namespace,
             "shm_max_request_bytes": shm_max_request,
             "shm_max_response_bytes": shm_max_response,
+            "shm_bridge": shm_bridge,
             "max_frame_bytes": max_frame,
             "pubsub": pubsub,
             "vk_url": url,
@@ -547,7 +607,11 @@ class SerialControllerApp(object):
         self.restart_button.pack(side="left", padx=(0, 10))
         self.settings_button = ttk.Button(top, text="设置…", width=10,
                                           command=self._on_settings)
-        self.settings_button.pack(side="left", padx=(0, 18))
+        self.settings_button.pack(side="left", padx=(0, 6))
+        self.build_single_file_button = ttk.Button(
+            top, text="生成单文件", width=11,
+            command=self._on_build_single_file)
+        self.build_single_file_button.pack(side="left", padx=(0, 14))
 
         self.restart_qmt_on_start = tk.BooleanVar(value=self._startup_restart_qmt)
         self.stop_qmt_on_stop = tk.BooleanVar(value=self._startup_stop_qmt)
@@ -634,9 +698,14 @@ class SerialControllerApp(object):
         if self.config.local_config:
             self.config_var.set(self._config_line() + "    VK 来自 " + self.config.local_config)
         if self._adapter_mode() == "shm":
-            self.hint_var.set(
-                "共享内存模式：没有外部桥接进程。点击「启动」会直接拉起 QMT；"
-                "QMT 策略与客户端须在同一 Windows 会话使用相同命名空间和槽位大小。")
+            if self._requires_bridge():
+                self.hint_var.set(
+                    "共享内存模式（独立桥接）：先启动共享内存桥接接回 VK，再拉起 QMT；"
+                    "Windows 本机 Python 客户端仍可用 transport=\"shm\" 直连同一 QMT 端点。")
+            else:
+                self.hint_var.set(
+                    "共享内存模式（仅本机直连）：不启动外部桥接和 VK。点击「启动」会直接拉起 QMT；"
+                    "本机 Python 客户端与 QMT 策略须在同一 Windows 会话使用相同命名空间和槽位大小。")
         if self.config.local_config:
             qmt_config = core.read_qmt_config_dict(self.config.local_config)
             qmt_transport = str(qmt_config.get("transport") or "").lower()
@@ -788,10 +857,16 @@ class SerialControllerApp(object):
                     "qmt_mode", "qmt_exe", "adapter", "port", "baudrate",
                     "pipe_name", "window_name", "shm_namespace",
                     "shm_max_request_bytes", "shm_max_response_bytes",
-                    "max_frame_bytes", "pubsub", "vk_url", "vk_host",
-                    "vk_port", "vk_db", "vk_username",
+                    "shm_bridge", "max_frame_bytes", "pubsub", "vk_url",
+                    "vk_host", "vk_port", "vk_db", "vk_username",
                     "vk_password", "vk_timeout"):
             setattr(config, key, settings[key])
+        config.single_file_name = core.normalize_single_file_name(
+            settings.get(
+                "single_file_name",
+                getattr(config, "single_file_name", core.DEFAULT_SINGLE_FILE_NAME),
+            )
+        )
         config.qmt_root = core.normalize_qmt_root(settings["qmt_dir"])
         config.env_file = settings["env_file"]
         config.env_dir = os.path.dirname(config.env_file) or config.env_dir
@@ -803,6 +878,7 @@ class SerialControllerApp(object):
             "BIGQMT_QMT_DIR": config.qmt_root,
             "BIGQMT_QMT_MODE": config.qmt_mode,
             "BIGQMT_QMT_EXE": config.qmt_exe,
+            "BIGQMT_SINGLE_FILE_NAME": config.single_file_name,
             "BIGQMT_ADAPTER": config.adapter,
             "BIGQMT_SERIAL_PORT": config.port,
             "BIGQMT_SERIAL_BAUDRATE": str(config.baudrate),
@@ -814,6 +890,7 @@ class SerialControllerApp(object):
             "BIGQMT_SHM_NAMESPACE": config.shm_namespace,
             "BIGQMT_SHM_MAX_REQUEST_BYTES": str(config.shm_max_request_bytes),
             "BIGQMT_SHM_MAX_RESPONSE_BYTES": str(config.shm_max_response_bytes),
+            "BIGQMT_SHM_BRIDGE": "1" if config.shm_bridge else "0",
             "BIGQMT_VK_HOST": config.vk_host,
             "BIGQMT_VK_PORT": str(config.vk_port),
             "BIGQMT_VK_DB": str(config.vk_db),
@@ -822,27 +899,45 @@ class SerialControllerApp(object):
             "BIGQMT_SERIAL_VK_URL": config.vk_url,
             "BIGQMT_PIPE_VK_URL": config.vk_url,
             "BIGQMT_COPYDATA_VK_URL": config.vk_url,
+            "BIGQMT_SHM_VK_URL": config.vk_url,
             "BIGQMT_VK_URL": config.vk_url,
         })
         self.config_var.set(self._config_line())
         self._refresh_state()
 
+        target_file = config.single_file_path
         running = self.bridge_proc is not None and self.bridge_proc.poll() is None
         if not running:
-            self.hint_var.set("设置已保存：%s。" % config.env_file)
+            if config.qmt_root:
+                self._start_build_single_file(reason="save")
+            else:
+                self.hint_var.set("设置已保存：%s。" % config.env_file)
             return
         if old_root != config.qmt_root:
-            self.hint_var.set(
-                "设置已保存；QMT 目录已改变。请先停止旧 QMT，再点「重启」。")
+            self._start_build_single_file(
+                reason="save",
+                post_hint=(
+                    "设置已保存，已同步生成单文件：%s；QMT 目录已改变，请先停止旧 QMT 再点「重启」。"
+                    % target_file
+                ),
+            )
             messagebox.showinfo(
                 "设置已保存",
-                "QMT 软件目录已改变。旧 QMT 仍需手动停止，然后再点「重启」。")
+                "QMT 软件目录已改变，正在后台同步生成新的单文件。\n"
+                "旧 QMT 仍需手动停止，然后再点「重启」。")
             return
-        if messagebox.askyesno("设置已保存",
-                               "桥接正在运行。现在重启使设置生效吗？"):
-            self._on_restart()
+        if messagebox.askyesno(
+                "设置已保存",
+                "桥接正在运行。现在同步生成新的单文件并重启使设置生效吗？"):
+            self._start_build_single_file(reason="save", restart_after=True)
         else:
-            self.hint_var.set("设置已保存，重启桥接后生效。")
+            self._start_build_single_file(
+                reason="save",
+                post_hint=(
+                    "设置已保存，已同步生成单文件：%s；重启桥接后生效。"
+                    % target_file
+                ),
+            )
 
     # --------------------------------------------------------------- events
     def _post(self, kind, payload=None, tag=None):
@@ -872,6 +967,8 @@ class SerialControllerApp(object):
                 shower(title, text)
             elif kind == "request_start":
                 self._on_start()
+            elif kind == "request_restart":
+                self._on_restart()
             elif kind == "watchdog_off":
                 self.auto_restart_qmt.set(False)
                 self._auto_restart_enabled = False
@@ -894,7 +991,7 @@ class SerialControllerApp(object):
         requires_bridge = self._requires_bridge()
         running = self.bridge_proc is not None and self.bridge_proc.poll() is None
         if not requires_bridge:
-            self.bridge_var.set("桥接：共享内存模式（无需桥接）")
+            self.bridge_var.set("桥接：共享内存模式（仅本机直连）")
         elif self.bridge_state == "starting":
             self.bridge_var.set("桥接：启动中…")
         elif self.bridge_state == "stopping":
@@ -941,6 +1038,9 @@ class SerialControllerApp(object):
             state="disabled" if (self.busy or not stop_needed) else "normal")
         self.restart_button.configure(state=state)
         self.settings_button.configure(state="disabled" if self.busy else "normal")
+        if hasattr(self, "build_single_file_button"):
+            self.build_single_file_button.configure(
+                state="disabled" if self.busy else "normal")
 
     def _can_start(self):
         return bool(self.config.account and self.config.qmt_root)
@@ -998,7 +1098,7 @@ class SerialControllerApp(object):
             if self.bridge_proc is not None and self.bridge_proc.poll() is None:
                 return
         if not self._requires_bridge() and self.qmt_running:
-            self.hint_var.set("共享内存模式：QMT 已在运行，无需再次启动。")
+            self.hint_var.set("共享内存仅本机直连模式：QMT 已在运行，无需再次启动。")
             return
         pending_pids = self._pending_stop_pids
         self._pending_stop_pids = []
@@ -1085,11 +1185,76 @@ class SerialControllerApp(object):
         threading.Thread(target=self._restart_worker, args=(close_qmt,),
                          daemon=True).start()
 
+    def _on_build_single_file(self):
+        if self.busy:
+            return
+        if not self.config.qmt_root:
+            messagebox.showerror(
+                "配置不完整",
+                "生成单文件需要设置 QMT 软件目录。\n请点「设置…」配置后再试。")
+            return
+        self._start_build_single_file(reason="manual")
+
+    def _start_build_single_file(self, reason="manual", restart_after=False, post_hint=""):
+        if self.busy:
+            return False
+        if reason == "manual" and hasattr(self, "notebook"):
+            self._show_tabs()
+            self.notebook.select(self.bridge_pane)
+        self._set_busy(True)
+        self.hint_var.set("正在生成 QMT 单文件…")
+        threading.Thread(
+            target=self._build_single_file_worker,
+            kwargs={
+                "reason": reason,
+                "restart_after": restart_after,
+                "post_hint": post_hint,
+            },
+            daemon=True,
+        ).start()
+        return True
+
+    def _build_single_file_worker(self, reason="manual", restart_after=False, post_hint=""):
+        succeeded = False
+        try:
+            if not self.python_command:
+                self.python_command, self.python_desc = core.resolve_python(
+                    self.config.python or None)
+            target_path, output = core.generate_single_file(
+                self.python_command, self.config)
+            for line in output.splitlines():
+                if line.strip():
+                    self._post("bridge", "[单文件] " + line)
+            self._post("bridge", "[控制台] 已生成 QMT 单文件：%s" % target_path, "ok")
+            if reason == "save":
+                self._post("hint", post_hint or ("设置已保存，已同步生成单文件：%s" % target_path))
+            else:
+                self._post("hint", "已生成 QMT 单文件：%s" % target_path)
+                self._post("message", (
+                    "info", "生成单文件",
+                    "已生成 QMT 单文件：\n%s" % target_path))
+            succeeded = True
+        except Exception as exc:
+            self._post("bridge", "[控制台] 生成单文件失败：%s" % exc, "error")
+            if reason == "save":
+                self._post("hint", "设置已保存，但自动生成单文件失败：%s" % exc)
+                self._post("message", (
+                    "warning", "自动生成单文件失败",
+                    "设置已保存到 %s，但同步生成单文件失败：\n\n%s"
+                    % (self.config.env_file, exc)))
+            else:
+                self._post("hint", "生成单文件失败：%s" % exc)
+                self._post("message", ("error", "生成单文件失败", str(exc)))
+        finally:
+            self._set_busy(False)
+            if succeeded and restart_after and not self.closing:
+                self._post("request_restart")
+
     # ------------------------------------------------------------- workers
     def _start_worker(self, bridge_only=False):
         if not self._requires_bridge():
             try:
-                self._post("bridge", "[控制台] 共享内存模式：无需启动外部桥接。", "dim")
+                self._post("bridge", "[控制台] 共享内存仅本机直连模式：未启用外部桥接。", "dim")
                 self._handle_qmt_after_bridge(None)
                 with self.lock:
                     if not self.closing:
@@ -1098,7 +1263,7 @@ class SerialControllerApp(object):
                         self._qmt_alive_since = None
                         self.bridge_state = "disabled"
                 self._post("state")
-                self._post("hint", "共享内存模式：QMT 已启动（或已在运行）。")
+                self._post("hint", "共享内存仅本机直连模式：QMT 已启动（或已在运行）。")
             except Exception as exc:
                 self._post("bridge", "[控制台] %s" % exc, "error")
                 self._post("message", ("error", "启动失败", str(exc)))
@@ -1251,6 +1416,9 @@ class SerialControllerApp(object):
                         self.bridge_ready.set()
                     if any(marker in line for marker in SESSION_READY_MARKS):
                         self.session_ready = True
+                        self._post("state")
+                    if any(marker in line for marker in SESSION_LOST_MARKS):
+                        self.session_ready = False
                         self._post("state")
         finally:
             with suppress(OSError):
@@ -1475,7 +1643,7 @@ class SerialControllerApp(object):
                 return
         elif not requires_bridge and close_qmt and self.qmt_running:
             if not messagebox.askokcancel(
-                    "退出", "共享内存模式没有桥接进程。退出将关闭 QMT。继续？"):
+                    "退出", "当前为共享内存仅本机直连模式（无桥接进程）。退出将关闭 QMT。继续？"):
                 return
         proc = self._begin_close()
         if proc is not None and proc.poll() is None:
@@ -1524,11 +1692,19 @@ def parse_args(argv=None):
     parser.add_argument("--pipe-name", default="", help="命名管道模式的管道名")
     parser.add_argument("--window-name", default="", help="窗口消息模式的窗口名")
     parser.add_argument("--shm-namespace", default="", help="共享内存模式的命名空间")
+    parser.add_argument("--shm-bridge", dest="shm_bridge", action="store_const",
+                        const=True, default=None,
+                        help="共享内存模式启用独立桥接接回 VK（默认）")
+    parser.add_argument("--no-shm-bridge", dest="shm_bridge", action="store_const",
+                        const=False,
+                        help="共享内存模式关闭独立桥接（仅 Windows 本机 Python 直连）")
     parser.add_argument("--max-frame-bytes", type=int, default=None)
     parser.add_argument("--python", default="",
                         help="运行桥接 / qmt_launcher 的 Python（默认自动查找）")
     parser.add_argument("--qmt-mode", choices=("exe", "login"), default="")
     parser.add_argument("--qmt-exe", default="")
+    parser.add_argument("--single-file-name", default="",
+                        help="QMT python 目录下生成的单文件目标文件名，默认 BIGQMT_VK_DRYRUN_ALL_IN_ONE.py")
     parser.add_argument("--pubsub", action="store_const", const=True, default=None,
                         help="桥接使用 VK pub/sub（等价 --vk-pubsub）")
     parser.add_argument("--autostart", action="store_true", help=argparse.SUPPRESS)
@@ -1550,10 +1726,12 @@ def build_overrides(args):
         "pipe_name": args.pipe_name or None,
         "window_name": args.window_name or None,
         "shm_namespace": args.shm_namespace or None,
+        "shm_bridge": args.shm_bridge,
         "max_frame_bytes": args.max_frame_bytes,
         "python": args.python or None,
         "qmt_mode": args.qmt_mode or None,
         "qmt_exe": args.qmt_exe or None,
+        "single_file_name": args.single_file_name or None,
         "pubsub": args.pubsub,
     }
 

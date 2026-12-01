@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "bigqmt-adapter"
-version = "0.5.3"
+version = "0.6.0"
 description = "Big QMT RPC bridge and MiniQMT-compatible adapter layer (VK, serial, Windows named pipes, WM_COPYDATA and SHM)"
 readme = "README.md"
 requires-python = ">=3.12"
@@ -23,6 +23,7 @@ classifiers = [
     "Topic :: Office/Business :: Financial :: Investment",
 ]
 dependencies = [
+    "cryptography>=50.0.2",
     "pandas==2.3.3",
     "pytest>=9.2.0",
     "python-dotenv>=1.0,<2",
@@ -45,6 +46,7 @@ bigqmt-init = "bigqmt_signal_trader.init_config:main"
 bigqmt-serial-bridge = "bigqmt_signal_trader.serial_vk_bridge:main"
 bigqmt-pipe-bridge = "bigqmt_signal_trader.pipe_vk_bridge:main"
 bigqmt-copydata-bridge = "bigqmt_signal_trader.copydata_vk_bridge:main"
+bigqmt-shm-bridge = "bigqmt_signal_trader.shm_vk_bridge:main"
 
 [project.urls]
 Homepage = "https://github.com/litaolemo/bigqmt-adapter"

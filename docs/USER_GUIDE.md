@@ -526,7 +526,7 @@ restart_qmt(r"D:\QMT交易端", mode="login", credentials={"user": "...", "passw
 
 ### 单文件构建与本地模拟运行
 
-部分券商 QMT 禁止加载外部文件/模块时，可将整包打成单个自包含策略文件（默认串口模式，base64 内嵌，产物约 700–900KB，已 `.gitignore` 勿提交，改源码后重生成）：
+部分券商 QMT 禁止加载外部文件/模块时，可将整包打成单个自包含策略文件（未配置 `BIGQMT_ADAPTER` 时默认 `pipe` 模式，base64 内嵌，产物约 700–900KB，已 `.gitignore` 勿提交，改源码后重生成）：
 
 ```bash
 python tools/build_single_file.py
@@ -534,8 +534,9 @@ python tools/build_single_file.py
 
 构建器读取启动目录 `.env`：
 
+- `BIGQMT_ADAPTER`：单文件策略的 `transport` 模式，支持 `pipe` / `serial` / `copydata` / `shm` / `valkey`，未配置时默认 `pipe`。
+- 对应端点参数：按所选模式自动写入 `BIGQMT_PIPE_NAME`（默认 `qmt_bridge`）、`BIGQMT_QMT_SERIAL_PORT`（默认 `COM10`，独立桥接程序另用 `BIGQMT_SERIAL_PORT` 如 `COM11`）、`BIGQMT_SERIAL_BAUDRATE`（默认 `921600`）、`BIGQMT_COPYDATA_WINDOW`（默认 `qmt_bridge`）、`BIGQMT_SHM_NAMESPACE`（默认 `qmt_shm`）、`BIGQMT_SHM_MAX_REQUEST_BYTES`、`BIGQMT_SHM_MAX_RESPONSE_BYTES` 及 `BIGQMT_SERIAL_MAX_FRAME_BYTES`；`valkey` 模式仅写入占位连接字段，不写入真实 VK 凭据。
 - `BIGQMT_RPC_ALLOW_ORDER_METHODS`：`1` / `true` / `yes` / `on` 开启远程下单撤单（默认关，`bigqmt-init` 亦以此为默认值）。
-- `BIGQMT_QMT_SERIAL_PORT`：写入单文件串口配置，默认 `COM10`（独立桥接程序另用 `BIGQMT_SERIAL_PORT` 如 `COM11`）。
 - 策略运行时从进程环境读取 `BIGQMT_ACCOUNT_ID`；如需调整可编辑产物顶部的 `BIGQMT_ACCOUNT_TYPE` 与 `BIGQMT_CONFIG`。
 
 **本地模拟验证**（Python 3.12+，内存串口分帧，无需 Windows QMT / VK / 真实 COM）：

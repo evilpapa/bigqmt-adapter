@@ -383,14 +383,18 @@ def test_load_config_supports_four_local_adapter_modes(tmp_path, monkeypatch):
 
 def test_bridge_command_uses_each_adapter_endpoint(tmp_path, monkeypatch):
     for key in ("BIGQMT_ADAPTER", "BIGQMT_SERIAL_PORT", "BIGQMT_PIPE_NAME",
-                "BIGQMT_COPYDATA_WINDOW", "BIGQMT_PIPE_VK_URL",
-                "BIGQMT_COPYDATA_VK_URL", "BIGQMT_SERIAL_VK_URL", "BIGQMT_VK_URL"):
+                "BIGQMT_COPYDATA_WINDOW", "BIGQMT_SHM_NAMESPACE",
+                "BIGQMT_SHM_MAX_REQUEST_BYTES", "BIGQMT_SHM_MAX_RESPONSE_BYTES",
+                "BIGQMT_SHM_BRIDGE", "BIGQMT_PIPE_VK_URL",
+                "BIGQMT_COPYDATA_VK_URL", "BIGQMT_SHM_VK_URL",
+                "BIGQMT_SERIAL_VK_URL", "BIGQMT_VK_URL"):
         monkeypatch.delenv(key, raising=False)
     cases = (
         ("serial", "bigqmt_signal_trader.serial_vk_bridge", "--port", "COM12"),
         ("pipe", "bigqmt_signal_trader.pipe_vk_bridge", "--pipe-name", "pipe-a"),
         ("copydata", "bigqmt_signal_trader.copydata_vk_bridge",
          "--window-name", "window-a"),
+        ("shm", "bigqmt_signal_trader.shm_vk_bridge", "--shm-namespace", "shm-a"),
     )
     for adapter, module, flag, endpoint in cases:
         env_file = tmp_path / (adapter + ".env")
@@ -399,7 +403,10 @@ def test_bridge_command_uses_each_adapter_endpoint(tmp_path, monkeypatch):
             "BIGQMT_ADAPTER=%s\n"
             "BIGQMT_SERIAL_PORT=COM12\n"
             "BIGQMT_PIPE_NAME=pipe-a\n"
-            "BIGQMT_COPYDATA_WINDOW=window-a\n" % adapter,
+            "BIGQMT_COPYDATA_WINDOW=window-a\n"
+            "BIGQMT_SHM_NAMESPACE=shm-a\n"
+            "BIGQMT_SHM_MAX_REQUEST_BYTES=4096\n"
+            "BIGQMT_SHM_MAX_RESPONSE_BYTES=65536\n" % adapter,
             encoding="utf-8")
         config = core.load_config(env_file=str(env_file))
         command = core.bridge_command(["python.exe"], config)
@@ -407,23 +414,45 @@ def test_bridge_command_uses_each_adapter_endpoint(tmp_path, monkeypatch):
         assert command[:3] == ["python.exe", "-m", module]
         assert command[command.index(flag) + 1] == endpoint
         assert config.adapter_endpoint == endpoint
+        if adapter == "shm":
+            assert command[command.index("--shm-max-request-bytes") + 1] == "4096"
+            assert command[command.index("--shm-max-response-bytes") + 1] == "65536"
+            assert "--max-frame-bytes" not in command
 
 
-def test_shm_mode_has_no_bridge_command(tmp_path, monkeypatch):
-    monkeypatch.delenv("BIGQMT_ADAPTER", raising=False)
+def test_shm_mode_supports_bridge_and_direct_only(tmp_path, monkeypatch):
+    for key in ("BIGQMT_ADAPTER", "BIGQMT_SHM_BRIDGE", "BIGQMT_SHM_VK_URL", "BIGQMT_VK_URL"):
+        monkeypatch.delenv(key, raising=False)
     env_file = tmp_path / ".env"
     env_file.write_text(
         "BIGQMT_ACCOUNT_ID=123456\n"
         "BIGQMT_ADAPTER=shm\n"
-        "BIGQMT_SHM_NAMESPACE=qmt_test\n",
+        "BIGQMT_SHM_NAMESPACE=qmt_test\n"
+        "BIGQMT_SHM_VK_URL=valkey://127.0.0.1:6379/8\n",
         encoding="utf-8")
-    config = core.load_config(env_file=str(env_file))
+    bridged = core.load_config(env_file=str(env_file))
+    assert bridged.adapter == "shm"
+    assert bridged.shm_bridge is True
+    assert bridged.requires_bridge is True
+    assert bridged.vk_url == "valkey://127.0.0.1:6379/8"
+    assert core.bridge_command(["python.exe"], bridged)[:3] == [
+        "python.exe", "-m", "bigqmt_signal_trader.shm_vk_bridge"]
+    assert core.child_env(bridged)["BIGQMT_SHM_BRIDGE"] == "1"
 
-    assert config.adapter == "shm"
-    assert not config.requires_bridge
+    env_file.write_text(
+        "BIGQMT_ACCOUNT_ID=123456\n"
+        "BIGQMT_ADAPTER=shm\n"
+        "BIGQMT_SHM_NAMESPACE=qmt_test\n"
+        "BIGQMT_SHM_BRIDGE=0\n",
+        encoding="utf-8")
+    direct = core.load_config(env_file=str(env_file))
+    assert direct.adapter == "shm"
+    assert direct.shm_bridge is False
+    assert not direct.requires_bridge
     with pytest.raises(core.ConfigError):
-        core.bridge_command(["python.exe"], config)
-    assert core.child_env(config)["BIGQMT_ADAPTER"] == "shm"
+        core.bridge_command(["python.exe"], direct)
+    assert core.child_env(direct)["BIGQMT_ADAPTER"] == "shm"
+    assert core.child_env(direct)["BIGQMT_SHM_BRIDGE"] == "0"
 
 
 def test_find_bridge_processes_scopes_each_adapter(monkeypatch):
@@ -431,10 +460,103 @@ def test_find_bridge_processes_scopes_each_adapter(monkeypatch):
         {"pid": 1, "adapter": "serial", "endpoint": "COM11", "port": "COM11"},
         {"pid": 2, "adapter": "pipe", "endpoint": "pipe-a", "port": ""},
         {"pid": 3, "adapter": "copydata", "endpoint": "window-a", "port": ""},
+        {"pid": 4, "adapter": "shm", "endpoint": "shm-a", "port": ""},
     ])
 
     assert [item["pid"] for item in core.find_bridge_processes("COM11")] == [1]
     assert [item["pid"] for item in core.find_bridge_processes("pipe-a", "pipe")] == [2]
     assert [item["pid"] for item in core.find_bridge_processes(
         "window-a", "copydata")] == [3]
+    assert [item["pid"] for item in core.find_bridge_processes("shm-a", "shm")] == [4]
     assert core.find_bridge_processes("pipe-a", "copydata") == []
+    assert core.find_bridge_processes("pipe-a", "shm") == []
+
+
+def test_normalize_single_file_name_defaults_and_rejects_invalid():
+    assert core.normalize_single_file_name("") == core.DEFAULT_SINGLE_FILE_NAME
+    assert core.normalize_single_file_name("   ") == core.DEFAULT_SINGLE_FILE_NAME
+    assert core.normalize_single_file_name("BIGQMT.py") == "BIGQMT.py"
+    for invalid in ("../a.py", "sub/a.py", r"sub\a.py", "a.txt", ".py", "bad:name.py", ".."):
+        with pytest.raises(core.ConfigError):
+            core.normalize_single_file_name(invalid)
+
+
+def test_load_config_reads_single_file_name_and_computes_path(tmp_path, monkeypatch):
+    monkeypatch.delenv("BIGQMT_SINGLE_FILE_NAME", raising=False)
+    qmt_dir = tmp_path / "qmt"
+    qmt_dir.mkdir()
+    env_file = tmp_path / ".env"
+    env_file.write_text(
+        f"BIGQMT_ACCOUNT_ID=123456\nBIGQMT_QMT_DIR={qmt_dir}\n",
+        encoding="utf-8")
+
+    default_cfg = core.load_config(env_file=str(env_file))
+    assert default_cfg.single_file_name == core.DEFAULT_SINGLE_FILE_NAME
+    assert default_cfg.single_file_path == str(
+        qmt_dir / "python" / core.DEFAULT_SINGLE_FILE_NAME)
+
+    env_file.write_text(
+        f"BIGQMT_ACCOUNT_ID=123456\nBIGQMT_QMT_DIR={qmt_dir}\n"
+        "BIGQMT_SINGLE_FILE_NAME=CUSTOM_QMT.py\n",
+        encoding="utf-8")
+    custom_cfg = core.load_config(env_file=str(env_file))
+    assert custom_cfg.single_file_name == "CUSTOM_QMT.py"
+    assert custom_cfg.single_file_path == str(qmt_dir / "python" / "CUSTOM_QMT.py")
+
+
+def test_generate_single_file_builds_to_qmt_python_dir_with_active_config(tmp_path):
+    qmt_dir = tmp_path / "qmt"
+    qmt_dir.mkdir()
+    env_file = tmp_path / ".env"
+    env_file.write_text(
+        "BIGQMT_ACCOUNT_ID=123456\n"
+        f"BIGQMT_QMT_DIR={qmt_dir}\n"
+        "BIGQMT_ADAPTER=pipe\n"
+        "BIGQMT_PIPE_NAME=gui_pipe\n"
+        "BIGQMT_RPC_ALLOW_ORDER_METHODS=1\n"
+        "BIGQMT_VK_PASSWORD=secret-do-not-leak\n"
+        "BIGQMT_SINGLE_FILE_NAME=MY_BIGQMT.py\n",
+        encoding="utf-8")
+    config = core.load_config(env_file=str(env_file))
+
+    target_path, output = core.generate_single_file([sys.executable], config)
+
+    expected = qmt_dir / "python" / "MY_BIGQMT.py"
+    assert target_path == str(expected)
+    assert expected.is_file()
+    source = expected.read_text(encoding="ascii")
+    compile(source.encode("ascii"), str(expected), "exec")
+    assert '"transport": "pipe",' in source
+    assert "'name': 'gui_pipe'" in source or '"name": \'gui_pipe\'' in source
+    assert '"rpc_allow_order_methods": True,' in source
+    assert "secret-do-not-leak" not in source
+    assert "传输模式：pipe" in output
+
+
+def test_generate_single_file_rejects_missing_qmt_dir(tmp_path):
+    missing = tmp_path / "does_not_exist"
+    config = core.Config(qmt_root=str(missing), adapter="pipe")
+    with pytest.raises(core.ConfigError, match="不存在"):
+        core.generate_single_file([sys.executable], config)
+    assert not missing.exists()
+
+
+def test_single_file_build_command_falls_back_to_packaged_builder(monkeypatch, tmp_path):
+    qmt_dir = tmp_path / "qmt"
+    qmt_dir.mkdir()
+    monkeypatch.setattr(core, "find_single_file_builder", lambda _cfg=None: "")
+    config = core.Config(
+        qmt_root=str(qmt_dir),
+        adapter="copydata",
+        window_name="packaged_win",
+        single_file_name="PACKAGED_QMT.py",
+    )
+    command = core.single_file_build_command([sys.executable], config)
+    assert command[:2] == [sys.executable, "-c"]
+
+    target_path, _output = core.generate_single_file([sys.executable], config)
+    expected = qmt_dir / "python" / "PACKAGED_QMT.py"
+    assert target_path == str(expected)
+    source = expected.read_text(encoding="ascii")
+    assert '"transport": "copydata",' in source
+    assert "packaged_win" in source

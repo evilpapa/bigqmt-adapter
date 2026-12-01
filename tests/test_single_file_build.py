@@ -55,6 +55,36 @@ def build(kind):
     return _built[kind]
 
 
+def build_serial():
+    """Run the builder with BIGQMT_ADAPTER=serial for the serial simulator."""
+    if "serial" in _built:
+        return _built["serial"]
+    script, encoding = BUILDERS["valkey"]
+    handle, out_path = tempfile.mkstemp(suffix="_serial.py")
+    os.close(handle)
+    env = dict(os.environ, BIGQMT_BUILD_OUT=out_path)
+    with tempfile.TemporaryDirectory() as build_dir:
+        (Path(build_dir) / ".env").write_text("BIGQMT_ADAPTER=serial\n", encoding="utf-8")
+        completed = subprocess.run(
+            [sys.executable, os.path.join(TOOLS, script)],
+            cwd=build_dir, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+    if completed.returncode != 0:
+        raise AssertionError("%s failed:\n%s"
+                             % (script, completed.stdout.decode("utf-8", "replace")))
+    with io.open(out_path, encoding=encoding) as stream:
+        source = stream.read()
+    _built["serial"] = (out_path, source)
+    return _built["serial"]
+
+
+def _exec_config_block(path, source, account_id="test-account"):
+    config = compile(source.split("_EMBEDDED_SOURCES = {", 1)[0], str(path), "exec")
+    namespace = {}
+    with patch.dict(os.environ, {"BIGQMT_ACCOUNT_ID": account_id}):
+        exec(config, namespace)
+    return namespace["BIGQMT_CONFIG"]
+
+
 class BuildsSucceedTest(unittest.TestCase):
     def test_vk_build_compiles(self):
         path, source = build("valkey")
@@ -126,6 +156,15 @@ class ConfigBlockTest(unittest.TestCase):
             _path, source = build(kind)
             self.assertIn("BIGQMT_ACCOUNT_TYPE", source, kind)
 
+    def test_default_transport_is_pipe(self):
+        """Without BIGQMT_ADAPTER in .env, the single-file build defaults to pipe."""
+        for kind in BUILDERS:
+            path, source = build(kind)
+            config = _exec_config_block(path, source)
+            self.assertEqual(config["transport"], "pipe", kind)
+            self.assertEqual(config["pipe"], {"name": "qmt_bridge"}, kind)
+            self.assertNotIn("serial", config, kind)
+
     def test_template_config_matches_the_documented_example(self):
         """Drift between the two silently gives single-file users a different
         default than everyone else."""
@@ -152,6 +191,7 @@ def test_builder_bakes_strategy_settings_from_local_env(
 ):
     dotenv = tmp_path / ".env"
     dotenv.write_text(
+        "BIGQMT_ADAPTER=serial\n"
         f"BIGQMT_RPC_ALLOW_ORDER_METHODS={order_setting}\n"
         f"{port_setting}"
         "BIGQMT_SERIAL_PORT=COM11\n"
@@ -168,10 +208,100 @@ def test_builder_bakes_strategy_settings_from_local_env(
     )
     source = artifact.read_text(encoding="ascii")
     assert f'"rpc_allow_order_methods": {allow_orders},' in source
+    assert '"transport": "serial",' in source
     assert f'"serial": {{"port": {port!r}, "baudrate": 921600}},' in source
     assert "fixture-secret-not-for-strategy" not in source
     assert "__RPC_ALLOW_ORDER_METHODS__" not in source
-    assert "__QMT_SERIAL_PORT__" not in source
+    assert "__TRANSPORT_CONFIG_BLOCK__" not in source
+
+
+@pytest.mark.parametrize(("dotenv_text", "expected_transport", "expected_key", "expected_endpoint"), [
+    ("", "pipe", "pipe", {"name": "qmt_bridge"}),
+    ("BIGQMT_ADAPTER=\n", "pipe", "pipe", {"name": "qmt_bridge"}),
+    (
+        'BIGQMT_ADAPTER=" PIPE "\n'
+        'BIGQMT_PIPE_NAME=" custom_pipe "\n'
+        "BIGQMT_SERIAL_MAX_FRAME_BYTES=1048576\n"
+        "BIGQMT_SHM_MAX_REQUEST_BYTES=not-used-when-pipe\n",
+        "pipe",
+        "pipe",
+        {"name": "custom_pipe", "max_frame_bytes": 1048576},
+    ),
+    (
+        "BIGQMT_ADAPTER=serial\n"
+        "BIGQMT_QMT_SERIAL_PORT=COM14\n"
+        "BIGQMT_SERIAL_BAUDRATE=115200\n"
+        "BIGQMT_SERIAL_MAX_FRAME_BYTES=4194304\n",
+        "serial",
+        "serial",
+        {"port": "COM14", "baudrate": 115200, "max_frame_bytes": 4194304},
+    ),
+    (
+        "BIGQMT_ADAPTER=copydata\n"
+        'BIGQMT_COPYDATA_WINDOW=" custom_window "\n'
+        "BIGQMT_SERIAL_MAX_FRAME_BYTES=2097152\n",
+        "copydata",
+        "copydata",
+        {"window_name": "custom_window", "max_frame_bytes": 2097152},
+    ),
+    (
+        "BIGQMT_ADAPTER=shm\n"
+        'BIGQMT_SHM_NAMESPACE=" custom_shm "\n'
+        "BIGQMT_SHM_MAX_REQUEST_BYTES=65536\n"
+        "BIGQMT_SHM_MAX_RESPONSE_BYTES=524288\n",
+        "shm",
+        "shm",
+        {"namespace": "custom_shm", "max_request_bytes": 65536, "max_response_bytes": 524288},
+    ),
+    (
+        "BIGQMT_ADAPTER=valkey\n"
+        "BIGQMT_VK_PASSWORD=fixture-secret-not-for-strategy\n",
+        "valkey",
+        "host",
+        "127.0.0.1",
+    ),
+])
+def test_builder_bakes_transport_and_endpoints_from_local_env(
+    tmp_path, dotenv_text, expected_transport, expected_key, expected_endpoint,
+):
+    if dotenv_text:
+        (tmp_path / ".env").write_text(dotenv_text, encoding="utf-8-sig")
+    artifact = tmp_path / "strategy.py"
+    subprocess.run(
+        [sys.executable, os.path.join(TOOLS, "build_single_file.py")],
+        cwd=tmp_path,
+        env=dict(os.environ, BIGQMT_BUILD_OUT=str(artifact)),
+        check=True,
+        capture_output=True,
+    )
+    source = artifact.read_text(encoding="ascii")
+    assert "fixture-secret-not-for-strategy" not in source
+    assert "__TRANSPORT_CONFIG_BLOCK__" not in source
+    config = _exec_config_block(artifact, source)
+    assert config["transport"] == expected_transport
+    assert config[expected_key] == expected_endpoint
+    if expected_transport == "valkey":
+        assert config["password"] == ""
+
+
+@pytest.mark.parametrize(("dotenv_text", "expected_error"), [
+    ("BIGQMT_ADAPTER=invalid_mode\n", "BIGQMT_ADAPTER"),
+    ("BIGQMT_ADAPTER=shm\nBIGQMT_SHM_MAX_REQUEST_BYTES=abc\n", "BIGQMT_SHM_MAX_REQUEST_BYTES"),
+    ("BIGQMT_ADAPTER=pipe\nBIGQMT_SERIAL_MAX_FRAME_BYTES=0\n", "BIGQMT_SERIAL_MAX_FRAME_BYTES"),
+])
+def test_builder_rejects_invalid_transport_env(tmp_path, dotenv_text, expected_error):
+    (tmp_path / ".env").write_text(dotenv_text, encoding="utf-8")
+    artifact = tmp_path / "strategy.py"
+    completed = subprocess.run(
+        [sys.executable, os.path.join(TOOLS, "build_single_file.py")],
+        cwd=tmp_path,
+        env=dict(os.environ, BIGQMT_BUILD_OUT=str(artifact), PYTHONIOENCODING="utf-8"),
+        capture_output=True,
+        encoding="utf-8",
+    )
+    assert completed.returncode != 0
+    assert expected_error in (completed.stdout + completed.stderr)
+    assert not artifact.exists()
 
 
 class EmbeddedContentTest(unittest.TestCase):
@@ -235,14 +365,14 @@ class SimulatorTest(unittest.TestCase):
         self.assertIn("策略已停止", completed.stdout)
 
     def test_simulator_sends_rpc_to_an_existing_artifact(self):
-        path, _source = build("valkey")
+        path, _source = build_serial()
         completed = self.run_simulator(
             path, "--rpc", "get_full_tick", "--params", '{"codes":["000001.SZ"]}')
         self.assertEqual(completed.returncode, 0, completed.stdout)
         self.assertIn('"lastPrice": 10.0', completed.stdout)
 
     def test_simulator_reports_io_even_when_strategy_catches_it(self):
-        _path, source = build("valkey")
+        _path, source = build_serial()
         probe = """
 import socket
 for attempt in (lambda: open('unexpected-file'), socket.socket):
@@ -261,7 +391,7 @@ for attempt in (lambda: open('unexpected-file'), socket.socket):
         self.assertIn("  socket.__new__ ", completed.stdout)
 
     def test_serial_startup_failure_does_not_fall_back_to_external_io(self):
-        _path, source = build("valkey")
+        _path, source = build_serial()
         probe = """
 import serial
 def unavailable_port(**options):
