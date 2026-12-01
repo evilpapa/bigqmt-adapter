@@ -29,6 +29,7 @@ DEFAULT_VK_TIMEOUT = 5.0
 DEFAULT_QMT_EXE = "XtItClient.exe"
 DEFAULT_SINGLE_FILE_NAME = "BIGQMT_VK_DRYRUN_ALL_IN_ONE.py"
 DEFAULT_PORT = "COM11"
+DEFAULT_QMT_SERIAL_PORT = "COM10"
 DEFAULT_BAUDRATE = 921600
 DEFAULT_MAX_FRAME_BYTES = 8388608
 DEFAULT_PIPE_NAME = "qmt_bridge"
@@ -628,6 +629,7 @@ class Config(object):
         self.single_file_name = DEFAULT_SINGLE_FILE_NAME
         self.adapter = "serial"
         self.port = DEFAULT_PORT
+        self.qmt_serial_port = DEFAULT_QMT_SERIAL_PORT
         self.baudrate = DEFAULT_BAUDRATE
         self.pipe_name = DEFAULT_PIPE_NAME
         self.window_name = DEFAULT_WINDOW_NAME
@@ -691,7 +693,8 @@ class Config(object):
 
     def summary(self):
         if self.adapter == "serial":
-            endpoint = "串口 %s@%s" % (self.port, self.baudrate)
+            endpoint = "串口 桥接 %s / QMT %s@%s" % (
+                self.port, self.qmt_serial_port, self.baudrate)
         elif self.adapter == "shm":
             mode_desc = "独立桥接" if self.shm_bridge else "仅本机直连"
             endpoint = "共享内存 %s（%s，请求 %s / 应答 %s 字节）" % (
@@ -755,6 +758,10 @@ def load_config(overrides=None, env_file=None):
         vk_url = build_vk_url(vk_host, vk_port, vk_db,
                                       vk_username, vk_password)
     port = pick("port", "BIGQMT_SERIAL_PORT", DEFAULT_PORT) or DEFAULT_PORT
+    qmt_serial_port = (
+        pick("qmt_serial_port", "BIGQMT_QMT_SERIAL_PORT", DEFAULT_QMT_SERIAL_PORT)
+        or DEFAULT_QMT_SERIAL_PORT
+    )
     baudrate = pick("baudrate", "BIGQMT_SERIAL_BAUDRATE", str(DEFAULT_BAUDRATE))
     max_frame = pick("max_frame_bytes", "BIGQMT_SERIAL_MAX_FRAME_BYTES",
                      str(DEFAULT_MAX_FRAME_BYTES))
@@ -824,6 +831,7 @@ def load_config(overrides=None, env_file=None):
         single_file_name=single_file_name,
         adapter=adapter,
         port=port,
+        qmt_serial_port=qmt_serial_port,
         baudrate=_as_int(baudrate, "BIGQMT_SERIAL_BAUDRATE"),
         pipe_name=pipe_name,
         window_name=window_name,
@@ -1195,9 +1203,10 @@ def child_env(config):
                 "BIGQMT_PIPE_VK_URL", "BIGQMT_COPYDATA_VK_URL",
                 "BIGQMT_SHM_VK_URL", "BIGQMT_VK_URL", "BIGQMT_QMT_MODE",
                 "BIGQMT_QMT_EXE", "BIGQMT_SINGLE_FILE_NAME", "BIGQMT_ADAPTER",
-                "BIGQMT_PIPE_NAME", "BIGQMT_COPYDATA_WINDOW",
-                "BIGQMT_SHM_NAMESPACE", "BIGQMT_SHM_MAX_REQUEST_BYTES",
-                "BIGQMT_SHM_MAX_RESPONSE_BYTES", "BIGQMT_SHM_BRIDGE"):
+                "BIGQMT_QMT_SERIAL_PORT", "BIGQMT_PIPE_NAME",
+                "BIGQMT_COPYDATA_WINDOW", "BIGQMT_SHM_NAMESPACE",
+                "BIGQMT_SHM_MAX_REQUEST_BYTES", "BIGQMT_SHM_MAX_RESPONSE_BYTES",
+                "BIGQMT_SHM_BRIDGE"):
         if not env.get(key) and config.dotenv.get(key):
             env[key] = config.dotenv[key]
     if config.account:
@@ -1308,6 +1317,9 @@ def _single_file_env_values(config):
     })
     values.update({
         "BIGQMT_ADAPTER": str(getattr(config, "adapter", "pipe") or "pipe"),
+        "BIGQMT_QMT_SERIAL_PORT": str(
+            getattr(config, "qmt_serial_port", DEFAULT_QMT_SERIAL_PORT)
+            or DEFAULT_QMT_SERIAL_PORT),
         "BIGQMT_SERIAL_BAUDRATE": str(getattr(config, "baudrate", DEFAULT_BAUDRATE)),
         "BIGQMT_SERIAL_MAX_FRAME_BYTES": str(
             getattr(config, "max_frame_bytes", DEFAULT_MAX_FRAME_BYTES)),

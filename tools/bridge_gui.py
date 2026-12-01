@@ -145,6 +145,9 @@ class SettingsDialog(tk.Toplevel):
         self.adapter_display = tk.StringVar(
             value=core.ADAPTER_LABELS.get(cfg.adapter, core.ADAPTER_LABELS["serial"]))
         self.port = tk.StringVar(value=cfg.port)
+        self.qmt_serial_port = tk.StringVar(
+            value=getattr(cfg, "qmt_serial_port", core.DEFAULT_QMT_SERIAL_PORT)
+            or core.DEFAULT_QMT_SERIAL_PORT)
         self.baudrate = tk.StringVar(value=str(cfg.baudrate))
         self.max_frame = tk.StringVar(value=str(cfg.max_frame_bytes))
         self.pipe_name = tk.StringVar(value=cfg.pipe_name)
@@ -198,10 +201,10 @@ class SettingsDialog(tk.Toplevel):
         serial_frame = ttk.LabelFrame(frame, text="串口参数", padding=(8, 6))
         serial_frame.columnconfigure(1, weight=1)
         serial_frame.columnconfigure(3, weight=1)
-        serial_frame.columnconfigure(5, weight=1)
-        self._label_entry(serial_frame, 0, "串口", self.port, width=12, column=0)
-        self._label_entry(serial_frame, 0, "波特率", self.baudrate, width=12, column=2)
-        self._label_entry(serial_frame, 0, "单帧上限（字节）", self.max_frame, width=14, column=4)
+        self._label_entry(serial_frame, 0, "桥接串口", self.port, width=14, column=0)
+        self._label_entry(serial_frame, 0, "QMT 策略串口", self.qmt_serial_port, width=14, column=2)
+        self._label_entry(serial_frame, 1, "波特率", self.baudrate, width=14, column=0)
+        self._label_entry(serial_frame, 1, "单帧上限（字节）", self.max_frame, width=14, column=2)
         self.mode_frames["serial"] = serial_frame
 
         pipe_frame = ttk.LabelFrame(frame, text="命名管道参数", padding=(8, 6))
@@ -398,6 +401,10 @@ class SettingsDialog(tk.Toplevel):
             if adapter not in core.ADAPTER_MODES:
                 raise ValueError("适配器模式只支持 %s" % " / ".join(core.ADAPTER_MODES))
             port = value("port", core.DEFAULT_PORT) or core.DEFAULT_PORT
+            qmt_serial_port = (
+                value("qmt_serial_port", core.DEFAULT_QMT_SERIAL_PORT)
+                or core.DEFAULT_QMT_SERIAL_PORT
+            )
             baudrate = int(value("baudrate", str(core.DEFAULT_BAUDRATE)))
             max_frame = int(value("max_frame", str(core.DEFAULT_MAX_FRAME_BYTES)))
             pipe_name = value("pipe_name", core.DEFAULT_PIPE_NAME) or core.DEFAULT_PIPE_NAME
@@ -409,8 +416,15 @@ class SettingsDialog(tk.Toplevel):
                                         str(core.DEFAULT_SHM_MAX_REQUEST_BYTES)))
             shm_max_response = int(value("shm_max_response",
                                          str(core.DEFAULT_SHM_MAX_RESPONSE_BYTES)))
-            if adapter == "serial" and not port:
-                raise ValueError("串口不能为空")
+            if adapter == "serial":
+                if not port:
+                    raise ValueError("桥接串口不能为空")
+                if not qmt_serial_port:
+                    raise ValueError("QMT 策略串口不能为空")
+                if port.upper() == qmt_serial_port.upper():
+                    raise ValueError(
+                        "桥接串口和 QMT 策略串口不能相同（当前均为 %s），"
+                        "请分别填写虚拟串口对的两端（如 COM11 / COM10）" % port)
             if adapter == "pipe" and not pipe_name:
                 raise ValueError("管道名不能为空")
             if adapter == "copydata" and not window_name:
@@ -459,6 +473,7 @@ class SettingsDialog(tk.Toplevel):
             "BIGQMT_SINGLE_FILE_NAME": single_file_name,
             "BIGQMT_ADAPTER": adapter,
             "BIGQMT_SERIAL_PORT": port,
+            "BIGQMT_QMT_SERIAL_PORT": qmt_serial_port,
             "BIGQMT_SERIAL_BAUDRATE": str(baudrate),
             "BIGQMT_SERIAL_MAX_FRAME_BYTES": str(max_frame),
             "BIGQMT_SERIAL_VK_PUBSUB": "1" if pubsub else "0",
@@ -503,6 +518,7 @@ class SettingsDialog(tk.Toplevel):
             "single_file_name": single_file_name,
             "adapter": adapter,
             "port": port,
+            "qmt_serial_port": qmt_serial_port,
             "baudrate": baudrate,
             "pipe_name": pipe_name,
             "window_name": window_name,
@@ -861,6 +877,12 @@ class SerialControllerApp(object):
                     "vk_host", "vk_port", "vk_db", "vk_username",
                     "vk_password", "vk_timeout"):
             setattr(config, key, settings[key])
+        config.qmt_serial_port = (
+            str(settings.get(
+                "qmt_serial_port",
+                getattr(config, "qmt_serial_port", core.DEFAULT_QMT_SERIAL_PORT),
+            ) or "").strip() or core.DEFAULT_QMT_SERIAL_PORT
+        )
         config.single_file_name = core.normalize_single_file_name(
             settings.get(
                 "single_file_name",
@@ -881,6 +903,7 @@ class SerialControllerApp(object):
             "BIGQMT_SINGLE_FILE_NAME": config.single_file_name,
             "BIGQMT_ADAPTER": config.adapter,
             "BIGQMT_SERIAL_PORT": config.port,
+            "BIGQMT_QMT_SERIAL_PORT": config.qmt_serial_port,
             "BIGQMT_SERIAL_BAUDRATE": str(config.baudrate),
             "BIGQMT_SERIAL_MAX_FRAME_BYTES": str(config.max_frame_bytes),
             "BIGQMT_SERIAL_VK_PUBSUB": "1" if config.pubsub else "0",
@@ -1688,6 +1711,7 @@ def parse_args(argv=None):
     parser.add_argument("--adapter", choices=core.ADAPTER_MODES, default="",
                         help="本机适配器模式，默认 serial")
     parser.add_argument("--port", default="", help="串口模式桥接侧串口，默认 COM11")
+    parser.add_argument("--qmt-serial-port", default="", help="串口模式 QMT 策略侧串口，默认 COM10")
     parser.add_argument("--baudrate", type=int, default=None)
     parser.add_argument("--pipe-name", default="", help="命名管道模式的管道名")
     parser.add_argument("--window-name", default="", help="窗口消息模式的窗口名")
@@ -1722,6 +1746,7 @@ def build_overrides(args):
         "vk_url": args.vk_url or None,
         "adapter": args.adapter or None,
         "port": args.port or None,
+        "qmt_serial_port": args.qmt_serial_port or None,
         "baudrate": args.baudrate,
         "pipe_name": args.pipe_name or None,
         "window_name": args.window_name or None,

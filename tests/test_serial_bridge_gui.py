@@ -270,6 +270,7 @@ def test_settings_dialog_uses_compact_multi_column_layout():
         dialog.config = app.config
         dialog._build()
         assert dialog.single_file_name.get() == gui.core.DEFAULT_SINGLE_FILE_NAME
+        assert dialog.qmt_serial_port.get() == gui.core.DEFAULT_QMT_SERIAL_PORT
 
         for mode in gui.core.ADAPTER_MODES:
             dialog.adapter_display.set(gui.core.ADAPTER_LABELS[mode])
@@ -422,3 +423,60 @@ def test_manual_build_single_file_button_and_worker(app, monkeypatch, tmp_path):
     assert not app.busy
     app._post.assert_any_call(
         "message", ("info", "生成单文件", "已生成 QMT 单文件：\n%s" % expected))
+
+
+def test_settings_saves_qmt_serial_port_and_generates_single_file(app, monkeypatch, tmp_path):
+    env_file = tmp_path / ".env"
+    qmt_dir = tmp_path / "qmt"
+    qmt_dir.mkdir()
+    app.config = gui.core.Config(env_file=str(env_file))
+    app.config_var = Mock()
+    app._post = Mock()
+    monkeypatch.setattr(gui.messagebox, "showwarning", Mock())
+    fields = {
+        "adapter": "serial", "port": "COM15", "qmt_serial_port": "COM14",
+        "baudrate": "115200", "max_frame": "8388608",
+        "account": "test-account", "qmt_dir": str(qmt_dir), "qmt_mode": "exe",
+        "qmt_exe": "", "single_file_name": "SERIAL_QMT.py",
+        "login_user": "", "login_password": "", "pubsub": False,
+        "vk_timeout": "5",
+    }
+
+    _save_dialog(app, monkeypatch, fields)
+
+    assert app.config.port == "COM15"
+    assert app.config.qmt_serial_port == "COM14"
+    assert app.config.dotenv["BIGQMT_QMT_SERIAL_PORT"] == "COM14"
+    reloaded = gui.core.load_config(env_file=str(env_file))
+    assert reloaded.port == "COM15"
+    assert reloaded.qmt_serial_port == "COM14"
+
+    monkeypatch.setattr(gui.core, "resolve_python", lambda _p: ([sys.executable], sys.executable))
+    app._build_single_file_worker(reason="save")
+    generated = qmt_dir / "python" / "SERIAL_QMT.py"
+    assert generated.is_file()
+    source = generated.read_text(encoding="ascii")
+    assert '"transport": "serial",' in source
+    assert "'COM14'" in source
+    assert "115200" in source
+
+
+def test_settings_rejects_same_bridge_and_qmt_serial_port(app, monkeypatch, tmp_path):
+    env_file = tmp_path / ".env"
+    app.config = gui.core.Config(env_file=str(env_file))
+    app.config_var = Mock()
+    showerror = Mock()
+    monkeypatch.setattr(gui.messagebox, "showerror", showerror)
+    fields = {
+        "adapter": "serial", "port": "COM10", "qmt_serial_port": "com10",
+        "baudrate": "921600", "max_frame": "8388608",
+        "account": "test-account", "qmt_dir": str(tmp_path), "qmt_mode": "exe",
+        "qmt_exe": "", "login_user": "", "login_password": "", "pubsub": False,
+        "vk_timeout": "5",
+    }
+
+    _save_dialog(app, monkeypatch, fields)
+
+    showerror.assert_called_once()
+    assert not env_file.exists()
+    gui.threading.Thread.assert_not_called()

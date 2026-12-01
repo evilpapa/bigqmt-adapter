@@ -560,3 +560,31 @@ def test_single_file_build_command_falls_back_to_packaged_builder(monkeypatch, t
     source = expected.read_text(encoding="ascii")
     assert '"transport": "copydata",' in source
     assert "packaged_win" in source
+
+
+def test_load_config_reads_qmt_serial_port_and_generates_serial_single_file(tmp_path, monkeypatch):
+    monkeypatch.delenv("BIGQMT_QMT_SERIAL_PORT", raising=False)
+    monkeypatch.delenv("BIGQMT_SERIAL_PORT", raising=False)
+    qmt_dir = tmp_path / "qmt"
+    qmt_dir.mkdir()
+    env_file = tmp_path / ".env"
+    env_file.write_text(
+        "BIGQMT_ACCOUNT_ID=123456\n"
+        f"BIGQMT_QMT_DIR={qmt_dir}\n"
+        "BIGQMT_ADAPTER=serial\n"
+        "BIGQMT_SERIAL_PORT=COM15\n"
+        "BIGQMT_QMT_SERIAL_PORT=COM14\n"
+        "BIGQMT_SERIAL_BAUDRATE=115200\n",
+        encoding="utf-8")
+
+    config = core.load_config(env_file=str(env_file))
+    assert config.port == "COM15"
+    assert config.qmt_serial_port == "COM14"
+    assert "桥接 COM15 / QMT COM14@115200" in config.summary()
+    assert core.child_env(config)["BIGQMT_QMT_SERIAL_PORT"] == "COM14"
+
+    target_path, _output = core.generate_single_file([sys.executable], config)
+    source = open(target_path, encoding="ascii").read()
+    assert '"transport": "serial",' in source
+    assert "'COM14'" in source
+    assert "'COM15'" not in source
