@@ -5,8 +5,7 @@
     python -m bigqmt_signal_trader.init_config
 
 可生成 QMT 端配置、客户端配置或内嵌配置的单文件策略（#56）。
-配置文件会保存 VK 密码。QMT 登录密码默认由启动器从
-BIGQMT_LOGIN_PASSWORD 环境变量读取；环境变量为空时启动器会读启动目录的 .env。
+配置文件会保存 VK 密码。QMT 登录密码默认由启动器从 BIGQMT_LOGIN_PASSWORD 环境变量读取；环境变量为空时启动器会读启动目录的 .env。
 """
 
 from contextlib import suppress

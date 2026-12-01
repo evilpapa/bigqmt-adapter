@@ -412,11 +412,11 @@ xt_trader.subscribe(acc)
 当兼容层方法不够用时，可直接调 RPC：
 
 ```python
-from bigqmt_signal_trader.vk_rpc import call_vk_rpc
+from bigqmt_signal_trader.vk_rpc import call_rpc
 import valkey
 
 r = valkey.Valkey(host="...", port=6379, db=5, password="...")
-resp = call_vk_rpc(r, "ACCOUNT_ID", "get_full_tick", {"codes": ["000001.SZ"]})
+resp = call_rpc(r, "ACCOUNT_ID", "get_full_tick", {"codes": ["000001.SZ"]})
 print(resp["data"]["000001.SZ"]["lastPrice"])
 ```
 

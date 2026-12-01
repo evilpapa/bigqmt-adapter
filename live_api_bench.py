@@ -3,7 +3,7 @@
 import sys
 import time
 
-sys.path.insert(0, r"D:\gjzqqmt\xtquant_big_convert\src")
+sys.path.insert(0, r"D:\gjzqqmt\bigqmt-adapter\src")
 sys.path.insert(0, r"D:\国金证券QMT交易端_lemo\python")
 
 import bigqmt_signal_trader.xtquant_compat as compat

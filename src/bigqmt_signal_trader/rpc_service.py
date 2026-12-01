@@ -1027,7 +1027,7 @@ class VkPubSubRpcService:
         return receivers
 
 
-def call_vk_rpc(
+def call_rpc(
     vk_client,
     account_id,
     method,

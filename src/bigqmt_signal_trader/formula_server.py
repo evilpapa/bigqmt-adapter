@@ -3,41 +3,29 @@
 为何需要它
 ---------------
 :mod:`vk_rpc` 中的 RPC 桥接会将所有读取操作都路由到 QMT *策略*进程：
-客户端 -> VK / zmq -> QMT Python 线程 -> ContextInfo -> 返回。每次读取都需要约
-13 ms（VK），或约 0.7 ms（zmq），但在 GIL 抛转 500 ms 的情况下会出现延迟，而且每次读取都会
-与策略自身争抢 QMT 主线程的 GIL。
+客户端 -> VK / zmq -> QMT Python 线程 -> ContextInfo -> 返回。
+每次读取都需要约 13 ms（VK），或约 0.7 ms（zmq），但在 GIL 抛转 500 ms 的情况下会出现延迟，而且每次读取都会与策略自身争抢 QMT 主线程的 GIL。
 
-FormulaServer 是同一 QMT 终端内的 C++ 行情/参考数据服务，通过
-``config/formulaserver/formulaserver.ini`` 中的
-``[server_formula] address`` 指定监听端口（默认为 58600）。QMT 自带的客户端位于
-``bin.x64/Lib/site-packages/qmt_api``。直接通信可以完全绕过策略进程：实测 p50
-为 **0.07 ms**，且不存在 GIL 竞争。
+FormulaServer 是同一 QMT 终端内的 C++ 行情/参考数据服务，通过 ``config/formulaserver/formulaserver.ini`` 中的 ``[server_formula] address`` 指定监听端口（默认为 58600）。
+QMT 自带的客户端位于 ``bin.x64/Lib/site-packages/qmt_api``。直接通信可以完全绕过策略进程：实测 p50 为 **0.07 ms**，且不存在 GIL 竞争。
 
 能做什么与不能做什么
 -------------------------
-FormulaServer 仅提供行情/参考数据。所有账户、持仓、委托和成交方法都会返回
-``ErrorID 200005 未找到该服务``，``getFullTick`` 和 ``getQuote`` 也是如此。因此，
-这是只读快速通道，绝不能替代 RPC 桥接；交易、账户查询和五档快照仍应走桥接。
+FormulaServer 仅提供行情/参考数据。所有账户、持仓、委托和成交方法都会返回 ``ErrorID 200005 未找到该服务``，``getFullTick`` 和 ``getQuote`` 也是如此。
+因此，这是只读快速通道，绝不能替代 RPC 桥接；交易、账户查询和五档快照仍应走桥接。
 
 尽管 FormulaServer 暴露了类似接口，但以下方法仍被刻意排除在路由之外：
 
-* ``get_trading_dates``——FormulaServer 要求传入*股票代码*（如
-  ``000001.SZ``）；传入市场（如 ``SH``）会静默返回 ``[]``，而我们的调用方传入的正是市场。
-* ``get_instrument`` / ``get_instrument_detail``——在国金构建中，
-  此处的 getInstrumentDetail 返回的日参考字段（TotalVolume、OpenDate）为零或过期快照，
-  而桥接的 ContextInfo 路径能正确返回（#392）。合约元数据属于参考数据记录，
-  因此应通过桥接读取。
-* ``get_divid_factors`` / ``get_risk_free_rate``——参数语义不同
-  （区间与单个日期、index 与 timetag）。日历或股息因子一旦错误，比请求较慢更糟糕。
+* ``get_trading_dates``——FormulaServer 要求传入*股票代码*（如 ``000001.SZ``）；传入市场（如 ``SH``）会静默返回 ``[]``，而我们的调用方传入的正是市场。
+* ``get_instrument`` / ``get_instrument_detail``——在国金构建中，此处的 getInstrumentDetail 返回的日参考字段（TotalVolume、OpenDate）为零或过期快照，而桥接的 ContextInfo 路径能正确返回（#392）。
+  合约元数据属于参考数据记录，因此应通过桥接读取。
+* ``get_divid_factors`` / ``get_risk_free_rate``——参数语义不同（区间与单个日期、index 与 timetag）。日历或股息因子一旦错误，比请求较慢更糟糕。
   2026-09-04 曾有人（就是我本人）尝试将其路由过去，理由是速度快 40 候且不会抛异常：
-  查询 000001.SZ 在 20260612 和 20251015 的数据时，FormulaServer 两次都返回了相同记录
-  ``{673113600000: [0.3, 0.4, ...]}``，这是一个 1991 年的时间戳；而桥接在这两个除权日中
-  正确返回的是 0.36 和 0.236。速度快、没有异常都不能证明答案正确；必须校验数值。
-* 复权行情——参见 :func:`_market_data_params`；``dividendType`` 似乎被服务端忽略，
-  因此只路由不复权请求。
+  查询 000001.SZ 在 20260612 和 20251015 的数据时，FormulaServer 两次都返回了相同记录 ``{673113600000: [0.3, 0.4, ...]}``，这是一个 1991 年的时间戳；
+  而桥接在这两个除权日中正确返回的是 0.36 和 0.236。速度快、没有异常都不能证明答案正确；必须校验数值。
+* 复权行情——参见 :func:`_market_data_params`；``dividendType`` 似乎被服务端忽略，因此只路由不复权请求。
 
-这里的每个失败都不影响主流程：:class:`FormulaServerRouter` 会将该方法报告为不可路由，
-调用方随后回退到普通 RPC 路径。
+这里的每个失败都不影响主流程：:class:`FormulaServerRouter` 会将该方法报告为不可路由，调用方随后回退到普通 RPC 路径。
 """
 
 import os

@@ -36,7 +36,7 @@ flowchart TD
 | Primitive coercion & env booleans | `bigqmt_signal_trader._coerce` | `parse_bool`, `env_bool`, `safe_float_or_none`, `as_list`, `as_row_list`, `read_attr` |
 | Wire serialization & typed payloads | `bigqmt_signal_trader.rpc_codec` | `to_jsonable`, `loads_rpc_response`, `encode_rpc_request_payload`, `decode_rpc_request_payload`, `is_vk_timeout` |
 | RPC method whitelist & dispatch metadata | `bigqmt_signal_trader.rpc_methods` | `RPC_REVISION`, `READ_METHODS`, `ORDER_METHODS`, `LISTENER_DEFERRED_METHODS`, `METHOD_ALIASES`, `OrderSettlement`, `CancelSettlement` |
-| RPC transport loop & client caller | `bigqmt_signal_trader.rpc_service` | `VkPubSubRpcService`, `call_vk_rpc` |
+| RPC transport loop & client caller | `bigqmt_signal_trader.rpc_service` | `VkPubSubRpcService`, `call_rpc` |
 | RPC handler implementations | `bigqmt_signal_trader.vk_rpc` | `BigQmtRpcHandlers` (re-exports codec/methods/service symbols for compatibility) |
 | Win32 IPC shared helpers & naming | `bigqmt_signal_trader.transports._ipc_common` | `ConsoleLogger`, `bind_win32_func`, pipe/window naming constants |
 | Market DataFrame & financial field translation | `bigqmt_signal_trader.adapters._market_frames`, `_financial_fields` | Pure helpers used by `BigQmtMarketDataProvider` |

@@ -1,14 +1,10 @@
 """Big QMT 的异步分块下载任务。
 
 客户端将下载任务（发射后不等待）提交到 VK 队列，并轮询任务状态。
-Big QMT 策略线程一次只处理一个任务，每个 tick 最多下载固定数量的
-标的（``chunk_size`` 个标的，并受运行时间预算限制），因此耗时较长的
-``download_history_data2`` 不会阻塞策略线程或 RPC 泵。历史 K 线会落到
-Big QMT 机器的本地存储中；客户端随后可通过快速的 ``get_local_data`` /
-``get_market_data`` 调用读取这些数据。
+Big QMT 策略线程一次只处理一个任务，每个 tick 最多下载固定数量的标的（``chunk_size`` 个标的，并受运行时间预算限制），因此耗时较长的 ``download_history_data2`` 不会阻塞策略线程或 RPC 泵。
+历史 K 线会落到 Big QMT 机器的本地存储中；客户端随后可通过快速的 ``get_local_data`` / ``get_market_data`` 调用读取这些数据。
 
-VK 布局（按账户区分）。所有存储的 VALUE 都采用无数字编码（见 _enc），
-避免 QMT 终端的 VK 合规过滤器因泵回读任务数据中的股票代码而拦截：
+VK 布局（按账户区分）。所有存储的 VALUE 都采用无数字编码（见 _enc），避免 QMT 终端的 VK 合规过滤器因泵回读任务数据中的股票代码而拦截：
 - ``bigqmt:dljob:pending:{account_id}``      待读取任务 ID 列表（RPUSH/LPOP）
 - ``bigqmt:dljob:item:{account_id}:{job_id}`` 包含进度的编码任务数据
 - ``bigqmt:dljob:active:{account_id}``        当前正在处理的任务 ID

@@ -47,10 +47,10 @@ QMT 入口脚本（文件头 `# coding:gbk`，不勾选「启动本地 python」
 
 ```python
 import valkey
-from bigqmt_signal_trader.vk_rpc import call_vk_rpc
+from bigqmt_signal_trader.vk_rpc import call_rpc
 
 r = valkey.Valkey(host="YOUR_VK_HOST", port=6379, db=5, username="", password="...")
-print(call_vk_rpc(r, account_id="YOUR_ACCOUNT_ID", method="get_positions", params={}, timeout_seconds=3))
+print(call_rpc(r, account_id="YOUR_ACCOUNT_ID", method="get_positions", params={}, timeout_seconds=3))
 ```
 
 ---

@@ -26,7 +26,7 @@ from bigqmt_signal_trader.download_jobs import read_download_status
 from bigqmt_signal_trader.exec_events import order_channel, publish_exec_event
 from bigqmt_signal_trader.full_tick_cache import read_full_tick_cache, request_full_tick_cache
 from bigqmt_signal_trader.quote_push_channel import decode_push_payload
-from bigqmt_signal_trader.vk_rpc import call_vk_rpc, encode_rpc_request_payload
+from bigqmt_signal_trader.vk_rpc import call_rpc, encode_rpc_request_payload
 from bigqmt_signal_trader.serial_vk_bridge import SerialVkBridge
 from bigqmt_signal_trader.transports import serial_transport
 from bigqmt_signal_trader.transports.factory import build_transport, transport_supports_drain
@@ -458,7 +458,7 @@ def test_existing_vk_client_round_trip_and_execution_gate(
     vk.pump = pump
     service.start()
     try:
-        ping = call_vk_rpc(vk, ACCOUNT, "ping", request_id="ping-1")
+        ping = call_rpc(vk, ACCOUNT, "ping", request_id="ping-1")
         assert ping["data"]["pong"] is True
         assert vk.ttls[REPLY_PREFIX + "ping-1"] == 60
         assert vk.published[REPLY_PREFIX + "ping-1"]
@@ -466,11 +466,11 @@ def test_existing_vk_client_round_trip_and_execution_gate(
         params = {"stock_code": "000001.SZ", "action": "BUY", "volume": 100,
                   "remark": "simulated", "strategy_name": "serial-test",
                   "wait_settlement": False}
-        response = call_vk_rpc(vk, ACCOUNT, "order_stock", params, request_id="order-1")
+        response = call_rpc(vk, ACCOUNT, "order_stock", params, request_id="order-1")
         assert response["ok"] == allow_order_methods
         if allow_order_methods:
             assert response["data"]["order_sys_id"] == "simulated"
-            assert call_vk_rpc(vk, ACCOUNT, "order_stock", params,
+            assert call_rpc(vk, ACCOUNT, "order_stock", params,
                                   request_id="order-1")["ok"] is True
             pump_until(pump, lambda: service._duplicate_order_requests == 1)
             assert seen == [(threading.current_thread(), "simulated")]
@@ -478,7 +478,7 @@ def test_existing_vk_client_round_trip_and_execution_gate(
             assert "not allowed" in response["error"]
             assert seen == []
 
-        probe = call_vk_rpc(vk, ACCOUNT, "probe_order_identity",
+        probe = call_rpc(vk, ACCOUNT, "probe_order_identity",
                                 {"remark": "simulated"}, request_id="identity-1")
         assert probe["ok"] is True
         assert probe["data"]["local_persistence_enabled"] is False
@@ -567,7 +567,7 @@ def test_serial_bridge_refreshes_cache_and_verifies_downloads_through_qmt(duplex
         assert len([entry for entry in calls if entry[0] == "ticks"]) == 1
 
         def call(method, params):
-            response = call_vk_rpc(vk, ACCOUNT, method, params)
+            response = call_rpc(vk, ACCOUNT, method, params)
             assert response["ok"], response
             return response["data"]
 

@@ -1,7 +1,6 @@
 """根据配置装配 SignalTradingApp。
 
-当前第一版只提供安全的空信号 + dry-run 默认实现，后续再接 VK / MySQL / 大 QMT
-真实 adapter。这样大 QMT 运行文件可以先加载和响应调度，不会误发真实委托。
+当前第一版只提供安全的空信号 + dry-run 默认实现，后续再接 VK / MySQL / 大 QMT 真实 adapter。这样大 QMT 运行文件可以先加载和响应调度，不会误发真实委托。
 """
 
 from .adapters.order_dryrun import DryRunOrderGateway

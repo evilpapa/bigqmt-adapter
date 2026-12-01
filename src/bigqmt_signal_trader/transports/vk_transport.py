@@ -5,14 +5,14 @@
 
 * 客户端 ``send_request``：用 ``RPUSH`` 将经过 Base64 混淆的请求放入对应账号的请求队列，
   再用 ``BLPOP`` 从该请求专属的响应列表取回响应，必要时改用 ``GET response_key``。
-  若调用方给 ``call_vk_rpc`` 传入 ``transport="pubsub"``，
+  若调用方给 ``call_rpc`` 传入 ``transport="pubsub"``，
   仍可使用 ``pubsub`` 传输方式。
 * 服务端接收：运行两个后台循环，一个通过 ``pubsub.subscribe`` 订阅消息，另一个通过
   ``brpop`` 读取队列。两个循环都会将收到的数据交给已注册的 ``on_request`` 回调。
 * 服务端 ``send_response``：将响应分别写入 ``reply_key``（``SETEX``）和
   ``reply_list``（``RPUSH`` + ``EXPIRE``），并发布到 ``reply_channel``（``PUBLISH``）。
 
-模块级辅助函数 :func:`call_vk_rpc` 保留原有签名，并将实际处理交给此传输实现，
+模块级辅助函数 :func:`call_rpc` 保留原有签名，并将实际处理交给此传输实现，
 因此现有调用方和 ``bench_latency.py`` 无需修改。
 """
 
@@ -175,9 +175,9 @@ class VkTransport(RpcTransport):
 
         ``transport`` 选择 VK 的传输方式：``"queue"``（默认，RPUSH + BLPOP）
         或 ``"pubsub"``（PUBLISH + subscribe）。保留此参数以兼容原有
-        ``call_vk_rpc`` 的签名。
+        ``call_rpc`` 的签名。
         """
-        return _call_vk_rpc(
+        return _call_rpc(
             self.listen_vk,
             self.account_id,
             request,
@@ -530,7 +530,7 @@ class VkTransport(RpcTransport):
         self._pubsub = None
 
 
-def _call_vk_rpc(
+def _call_rpc(
     vk_client,
     account_id,
     request,

@@ -1,4 +1,4 @@
-# xtquant_big_convert 使用指南
+# bigqmt-adapter 使用指南
 
 BIGQMT 运行环境里的 RPC 桥接包：将 BIGQMT 内置 Python（行情、交易、持仓）封装为可远程调用的服务，并兼容一组 MiniQMT 方法名，使外部程序无需 XtQuantServer 权限即可驱动 BIGQMT。
 
@@ -12,9 +12,10 @@ BIGQMT 运行环境里的 RPC 桥接包：将 BIGQMT 内置 Python（行情、�
 
 客户端、QMT 策略和独立串口桥接都需要 Python 3.12+。
 
-| 角色 | 运行位置 | 安装方式 |
-|------|---------|---------|
-| **客户端**（外部程序） | 开发机 / 策略机 | 源码目录：`pip install ".[valkey]"`（若走 PyPI：`pip install "bigqmt-adapter[valkey]"`） |
+
+| 角色                        | 运行位置                  | 安装方式                                 |
+| --------------------------- | ------------------------- | ---------------------------------------- |
+| **客户端**（外部程序）      | 开发机 / 策略机           | 源码目录：`pip install ".[valkey]"`      |
 | **服务端**（QMT 内直连 VK） | QMT 策略所用 Python 3.12+ | `python -m pip install "valkey>=6.1,<7"` |
 
 服务端安装后在对应解释器验证：
@@ -25,13 +26,15 @@ python -c "import sys, valkey; print(sys.version, valkey.__file__)"
 
 - **版本与重试约束**：`[valkey]` 安装 `valkey>=6.1,<7`。RPC 连接默认使用 RESP2 并关闭自动重试（`RPUSH` 失败时服务端可能已收到请求，重发会导致重复投递；服务端亦按 `request_id` 去重）。
 - **串口传输**：QMT 策略环境与独立桥接环境同样需要 Python 3.12+，详见 [docs/RPC_TRANSPORTS.md](RPC_TRANSPORTS.md#通过-com0com-接回-vk)。
-- **VK 服务**：客户端与服务端连接同一个 VK 实例即可。`BIGQMT_CONFIG["url"]` 与 `BIGQMT_VK_URL` 均接受 `valkey://` 和 `redis://`；Lua 脚本依赖 VK 7.2.5+ 的 `server` API。Windows 可用 [WSL 方式](https://valkey.io/topics/installation/) 或仓库 [部署脚本](../deploy/README.md) 安装 `valkey-windows`，最小 `valkey.conf`：
+- **Valkey 服务**：客户端与服务端连接同一个 VK 实例即可。`BIGQMT_CONFIG["url"]` 与 `BIGQMT_VK_URL` 均接受 `valkey://` 和 `redis://`；Lua 脚本依赖 Valkey 7.2.5+ 的 `server` API。Windows 可用 [WSL 方式](https://valkey.io/topics/installation/) 或仓库 [部署脚本](../deploy/README.md) 安装 `valkey-windows`，最小 `valkey.conf`：
 
 ```conf
 bind 127.0.0.1
 port 6379
 requirepass 换成你自己的强密码
 ```
+
+vk 启动：
 
 ```powershell
 .\valkey-server.exe .\valkey.conf
@@ -45,18 +48,25 @@ requirepass 换成你自己的强密码
 
 ### 文件落位总览
 
-| 文件 | 放置位置 | 来源 |
-|------|---------|------|
-| `bigqmt_signal_trader`（客户端） | 客户端 site-packages | `pip install ".[valkey]"` |
-| `bigqmt_signal_trader_client_config.py` | 客户端（与运行脚本同目录） | `bigqmt-init` 第 2 个目录问题（回车 = 当前目录） |
-| `bigqmt_signal_trader/`（整包） | QMT 的 `python` 目录（如 `D:\QMT交易端\python\`） | 手动从安装目录（或源码 `src/`）拷入 |
-| `bigqmt_signal_trader_strategy.py` | 同上 | 同上 |
-| `bigqmt_signal_trader_vk_rpc_runtime.py` | 同上 | 同上 |
-| `BIGQMT_VK_DRYRUN.py` | 同上 | 同上（QMT 加载入口） |
-| `bigqmt_signal_trader_qmt_config.py` | 同上 | `bigqmt-init` 第 1 个目录问题（**必须手填**） |
-| `BIGQMT_VK_DRYRUN_ALL_IN_ONE.py` | 同上 | 仅单文件部署模式由 `bigqmt-init` 生成（配置已烘焙） |
 
-> 记住三点：① 默认 `package` 模式下 `bigqmt-init` **只写配置、不拷包**；② QMT 目标目录是安装目录下的 `python` 子目录，不是 `bin.x64`；③ 客户端配置跟随外部脚本，不放 QMT 目录。
+| 文件                                     | 放置位置                                         | 来源                                               |
+| ---------------------------------------- | ------------------------------------------------ | -------------------------------------------------- |
+| `bigqmt_signal_trader`（客户端）         | 客户端`site-packages`                            | `pip install ".[valkey]"`                          |
+| `bigqmt_signal_trader_client_config.py`  | 客户端（与运行脚本同目录）                       | `bigqmt-init` 第 2 个目录问题（回车 = 当前目录）   |
+| `bigqmt_signal_trader/`（整包）          | QMT 的`python` 目录（如 `D:\QMT交易端\python\`） | 手动从安装目录（或源码`src/`）拷入                 |
+| `bigqmt_signal_trader_strategy.py`       | 同上                                             | 同上                                               |
+| `bigqmt_signal_trader_vk_rpc_runtime.py` | 同上                                             | 同上                                               |
+| `BIGQMT_VK_DRYRUN.py`                    | 同上                                             | 同上（QMT 加载入口）                               |
+| `bigqmt_signal_trader_qmt_config.py`     | 同上                                             | `bigqmt-init` 第 1 个目录问题（**必须手填**）      |
+| `BIGQMT_VK_DRYRUN_ALL_IN_ONE.py`         | 同上                                             | 仅单文件部署模式由`bigqmt-init` 生成（配置已烘焙） |
+
+> 记住三点：
+>
+> ① 默认 `package` 模式下 `bigqmt-init` **只写配置、不拷包**；
+>
+> ② QMT 目标目录是安装目录下的 `python` 子目录，不是 `bin.x64`；
+>
+> ③ 客户端配置跟随外部脚本，不放 QMT 目录；
 
 ### 1. 用配置向导生成配置（`bigqmt-init`）
 
@@ -70,9 +80,9 @@ python -m bigqmt_signal_trader.init_config
 
 向导依次询问资金账号、账号类型、传输方式、VK 连接信息、是否允许远程下单、部署方式及两个输出目录（完整交互见 [DEPLOY_QUICKSTART.md](DEPLOY_QUICKSTART.md#第-2-步用-bigqmt-init-生成配置)）：
 
-- **两类密码**：VK 密码不回显并写入配置文件；QMT 登录密码默认从环境变量 `BIGQMT_LOGIN_PASSWORD` 读取（不进 `argv`），为空时 `qmt_launcher` 读取启动目录的 `.env`。
+- **两类密码**：VK 密码不回显并写入配置文件；QMT 登录密码默认从环境变量 `BIGQMT_LOGIN_PASSWORD` 或者启动目录的`.env`读取（不进 `argv`）。
 - **勿提交配置**：生成文件含账号和凭据，均已在 `.gitignore` 中。
-- 如需手写配置，客户端可参照 [`src/bigqmt_signal_trader_client_config.example.py`](../src/bigqmt_signal_trader_client_config.example.py)，服务端核心结构见下方「切换传输层」，并保持 `rpc_background_threads=False`。
+- 手写配置，客户端参照 [`src/bigqmt_signal_trader_client_config.example.py`](../src/bigqmt_signal_trader_client_config.example.py)，服务端核心结构见下方「切换传输层」，并保持 `rpc_background_threads=False`。
 
 ### 2. 拷贝服务端文件到 QMT `python` 目录
 
@@ -82,11 +92,11 @@ python -m bigqmt_signal_trader.init_config
 python -c "import bigqmt_signal_trader_strategy as m, os; print(os.path.dirname(m.__file__))"
 ```
 
-将该目录下的 4 项（`bigqmt_signal_trader/`、`bigqmt_signal_trader_strategy.py`、`bigqmt_signal_trader_vk_rpc_runtime.py`、`BIGQMT_VK_DRYRUN.py`）复制到 QMT 的 `python` 目录。拷完后与第 1 步生成的 `bigqmt_signal_trader_qmt_config.py` 共 5 项。
+将该目录下的 4 项（`bigqmt_signal_trader/`、`bigqmt_signal_trader_strategy.py`、`bigqmt_signal_trader_vk_rpc_runtime.py`、`BIGQMT_VK_DRYRUN.py`）以及第 1 步生成的 `bigqmt_signal_trader_qmt_config.py` 共 5 项复制到 QMT 的 `python` 目录。
 
-### 3. 在 QMT 模型交易中运行入口
+### 3. 在 QMT 「*模型交易*」中运行入口
 
-在 QMT **模型交易**里加载 `BIGQMT_VK_DRYRUN.py` 并运行，正常日志如下：
+在 QMT 「**模型交易**」里加载 `BIGQMT_VK_DRYRUN.py` 并运行，正常日志如下：
 
 ```text
 [bigqmt_shell] 本地 RPC 配置已加载 transport=valkey keys=['host', 'port', 'db', ...]
@@ -127,10 +137,10 @@ klines = xtdata.get_market_data_ex(field_list=["close"], stock_list=["000001.SZ"
 
 ```python
 import valkey
-from bigqmt_signal_trader.vk_rpc import call_vk_rpc
+from bigqmt_signal_trader.vk_rpc import call_rpc
 
 r = valkey.Valkey(host="192.168.1.100", port=6379, db=5, password="...")
-resp = call_vk_rpc(r, "你的账号", "get_full_tick", {"codes": ["000001.SZ"]})
+resp = call_rpc(r, "你的账号", "get_full_tick", {"codes": ["000001.SZ"]})
 print(resp["data"]["000001.SZ"]["lastPrice"])
 ```
 
@@ -140,16 +150,13 @@ print(resp["data"]["000001.SZ"]["lastPrice"])
 
 客户端升级包；服务端重拷上述 4 项并清理 `__pycache__`。若 3 个顶层文件未改动，可调用 `xt_trader.reload_deployment()` 热更新；否则重启策略。详见 [升级已有部署](DEPLOY_QUICKSTART.md#升级已有部署package-模式)。
 
-<details>
-<summary>排错参考：入口文件 <code>BIGQMT_VK_DRYRUN.py</code> 内部流程</summary>
+> 排错参考：入口文件 <code>BIGQMT_VK_DRYRUN.py</code> 内部流程
 
 1. **定位 `python` 目录（无硬编码）**：优先 `__file__` 所在目录；`exec` 加载无 `__file__` 时在 `sys.path` 中找第一个存在的 `*\python` 目录。
 2. **刷新模块**：`importlib.reload` 刷新 `vk_common` / `vk_rpc` / `strategy` / `runtime`（缺失标准 `importlib` 时注册最小兼容模块）。
 3. **注入配置与账号**：读取 `BIGQMT_CONFIG` 与 `BIGQMT_ACCOUNT_ID`（缺失时回退 QMT 全局变量 `account`）。
 4. **绑定原生 API 并导出回调**：绑定 `passorder` / `cancel` / `get_trade_detail_data`，导出 `init` / `handlebar` / `adjust` 等回调。
 5. **编码**：文件头声明 `#coding:gbk` 以匹配中文 Windows QMT 编辑器保存行为，源码保持纯 ASCII 避免乱码。
-
-</details>
 
 ---
 
@@ -159,42 +166,44 @@ print(resp["data"]["000001.SZ"]["lastPrice"])
 
 白名单包含 **137 个只读方法 + 3 个下单方法（`submit_order` / `submit_orders_batch` / `cancel_order`）+ MiniQMT 风格别名**。行情/参考数据一般调 `xtdata` 同名方法，账户/交易调 `xt_trader` 的 MiniQMT 方法；无同名封装的可走 `xtdata.call_method("方法名", ...)` 或 `xt_trader.client.call("方法名", {...})`。
 
-| 类别 | 方法 |
-|------|------|
-| **系统** | `ping` |
-| **行情快照** | `get_ticks` / `get_full_tick`（五档盘口） |
-| **合约/品种** | `get_instrument` / `get_instrument_type` / `get_stock_name` / `get_last_close` / `get_last_volume`（流通股本）/ `get_open_date` / `get_contract_expire_date` / `get_float_caps` / `get_total_share` / `get_weight_in_index` / `get_svol`、`get_bvol`（盘中窗口内外盘，非当日累计）/ `get_contract_multiplier`（遇 int32 哨兵 `2147483647` 报错）/ `get_risk_free_rate` / `is_stock_type` / `get_cb_info`；**实测不可用、客户端显式抛 `NotImplementedError`**：`get_stock_type`（恒 0，请改用 `get_instrument_type`）/ `get_turn_over_rate`（恒 None） |
-| **K 线/历史** | `get_market_data` / `get_market_data_ex` / `get_local_data` / `get_close_price` / `get_index_weight` |
-| **L2 行情** | `get_l2_quote` / `get_l2_order` / `get_l2_transaction` / `subscribe_l2thousand`（需 L2 权限） |
-| **板块** | `get_stock_list_in_sector` / `get_sector_list`* / `get_sector_info` / `create_sector` / `add_sector` / `remove_sector` |
-| **交易日历/时段** | `get_trading_dates` / `get_holidays`* / `get_markets`* / `get_market_last_trade_date`* / `get_date_location` / `get_trading_calendar` / `get_trade_times` |
-| **数据下载** | `download_history_data` / `download_history_data2` / `download_holiday_data` / `download_etf_info` / `download_cb_data` / `download_history_contracts` / `download_index_weight` / `download_sector_data` |
-| **财务/因子** | `get_financial_data` / `download_financial_data` / `download_financial_data2` / `get_raw_financial_data` / `get_factor_data` |
-| **ETF/期权/期货** | `get_etf_info` / `get_ipo_info` / `get_option_list` / `get_his_option_list` / `get_his_option_list_batch` / `get_option_detail_data` / `get_option_undl_data` / `get_option_undl` / `get_ETF_list` / `get_main_contract` / `get_his_contract_list` |
-| **期权定价** | `bsm_price` / `bsm_iv` / `get_option_iv` |
-| **龙虎榜/股东** | `get_longhubang` / `get_top10_share_holder` / `get_holder_num` / `get_turnover_rate`（区间换手率）/ `get_industry` / `get_his_st_data` / `get_his_index_data` |
-| **资金流** | `get_north_finance_change`（北向）/ `get_hkt_statistics`（港股通）/ `get_hkt_details` / `get_hkt_exchange_rate` |
-| **因子/模型** | `call_formula` / `subscribe_formula` / `unsubscribe_formula` / `get_formula_result` / `gen_factor_index` |
-| **时间转换** | `datetime_to_timetag` / `timetag_to_datetime` / `timetagToDateTime`（本地计算） |
-| **账户查询** | `get_asset` / `get_positions` / `query_stock_position` / `query_orders` / `query_trades` / `get_history_trade_detail_data` / `get_value_by_order_id` / `get_last_order_id` |
-| **新股/打新** | `get_ipo_data` / `get_new_purchase_limit`（客户端另提供 `query_ipo_data` / `ipo_subscribe` / `ipo_subscribe_all`） |
-| **融资融券** | `get_assure_contract` / `get_enable_short_contract` / `get_unclosed_compacts` / `get_closed_compacts` / `get_debt_contract`（需两融权限，普通户降级为空） |
-| **期权持仓** | `get_option_subject_position` / `get_comb_option` |
-| **持仓同步** | `sync_positions`（写回 VK 缓存） |
-| **下单/撤单** | `submit_order` / `submit_orders_batch` / `cancel_order`（默认关闭，需显式开启） |
+
+| 类别              | 方法                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| ----------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **系统**          | `ping`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
+| **行情快照**      | `get_ticks` / `get_full_tick`（五档盘口）                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
+| **合约/品种**     | `get_instrument` / `get_instrument_type` / `get_stock_name` / `get_last_close` / `get_last_volume`（流通股本）/ `get_open_date` / `get_contract_expire_date` / `get_float_caps` / `get_total_share` / `get_weight_in_index` / `get_svol`、`get_bvol`（盘中窗口内外盘，非当日累计）/ `get_contract_multiplier`（遇 int32 哨兵 `2147483647` 报错）/ `get_risk_free_rate` / `is_stock_type` / `get_cb_info`；**实测不可用、客户端显式抛 `NotImplementedError`**：`get_stock_type`（恒 0，请改用 `get_instrument_type`）/ `get_turn_over_rate`（恒 None） |
+| **K 线/历史**     | `get_market_data` / `get_market_data_ex` / `get_local_data` / `get_close_price` / `get_index_weight`                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| **L2 行情**       | `get_l2_quote` / `get_l2_order` / `get_l2_transaction` / `subscribe_l2thousand`（需 L2 权限）                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| **板块**          | `get_stock_list_in_sector` / `get_sector_list`* / `get_sector_info` / `create_sector` / `add_sector` / `remove_sector`                                                                                                                                                                                                                                                                                                                                                                                                                                |
+| **交易日历/时段** | `get_trading_dates` / `get_holidays`* / `get_markets`* / `get_market_last_trade_date`* / `get_date_location` / `get_trading_calendar` / `get_trade_times`                                                                                                                                                                                                                                                                                                                                                                                             |
+| **数据下载**      | `download_history_data` / `download_history_data2` / `download_holiday_data` / `download_etf_info` / `download_cb_data` / `download_history_contracts` / `download_index_weight` / `download_sector_data`                                                                                                                                                                                                                                                                                                                                             |
+| **财务/因子**     | `get_financial_data` / `download_financial_data` / `download_financial_data2` / `get_raw_financial_data` / `get_factor_data`                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| **ETF/期权/期货** | `get_etf_info` / `get_ipo_info` / `get_option_list` / `get_his_option_list` / `get_his_option_list_batch` / `get_option_detail_data` / `get_option_undl_data` / `get_option_undl` / `get_ETF_list` / `get_main_contract` / `get_his_contract_list`                                                                                                                                                                                                                                                                                                    |
+| **期权定价**      | `bsm_price` / `bsm_iv` / `get_option_iv`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+| **龙虎榜/股东**   | `get_longhubang` / `get_top10_share_holder` / `get_holder_num` / `get_turnover_rate`（区间换手率）/ `get_industry` / `get_his_st_data` / `get_his_index_data`                                                                                                                                                                                                                                                                                                                                                                                         |
+| **资金流**        | `get_north_finance_change`（北向）/ `get_hkt_statistics`（港股通）/ `get_hkt_details` / `get_hkt_exchange_rate`                                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| **因子/模型**     | `call_formula` / `subscribe_formula` / `unsubscribe_formula` / `get_formula_result` / `gen_factor_index`                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+| **时间转换**      | `datetime_to_timetag` / `timetag_to_datetime` / `timetagToDateTime`（本地计算）                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| **账户查询**      | `get_asset` / `get_positions` / `query_stock_position` / `query_orders` / `query_trades` / `get_history_trade_detail_data` / `get_value_by_order_id` / `get_last_order_id`                                                                                                                                                                                                                                                                                                                                                                            |
+| **新股/打新**     | `get_ipo_data` / `get_new_purchase_limit`（客户端另提供 `query_ipo_data` / `ipo_subscribe` / `ipo_subscribe_all`）                                                                                                                                                                                                                                                                                                                                                                                                                                    |
+| **融资融券**      | `get_assure_contract` / `get_enable_short_contract` / `get_unclosed_compacts` / `get_closed_compacts` / `get_debt_contract`（需两融权限，普通户降级为空）                                                                                                                                                                                                                                                                                                                                                                                             |
+| **期权持仓**      | `get_option_subject_position` / `get_comb_option`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| **持仓同步**      | `sync_positions`（写回 VK 缓存）                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| **下单/撤单**     | `submit_order` / `submit_orders_batch` / `cancel_order`（默认关闭，需显式开启）                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
 
 > `*` 标记方法含 fallback：`get_sector_list` 获取失败时抛错，仅 `allow_fallback=True` 才返回 13 个常用板块名；`get_holidays` / `get_market_last_trade_date` 由日历推导；`get_markets` 返回固定集合。详见 [RPC_API_REFERENCE.md](RPC_API_REFERENCE.md)。
 
 **板块名称拼法注意**：`get_stock_list_in_sector` 拼错板块名不报错、只返空列表。BIGQMT 2.1.19.0 实测有效的 13 个默认名称中，**A 股用「上证/深证」、基金和债券用「沪市/深市」**：
 
-| 板块名 | 实测数量 | 易错点 |
-|--------|---------|--------|
-| `沪深A股` / `上证A股` / `深证A股` | 5220 / 2318 / 2902 | **不是**「沪市A股 / 深市A股」（返回 0） |
-| `科创板` / `创业板` | 617 / 1408 | — |
+
+| 板块名                              | 实测数量           | 易错点                                    |
+| ----------------------------------- | ------------------ | ----------------------------------------- |
+| `沪深A股` / `上证A股` / `深证A股`   | 5220 / 2318 / 2902 | **不是**「沪市A股 / 深市A股」（返回 0）   |
+| `科创板` / `创业板`                 | 617 / 1408         | —                                        |
 | `沪市基金` / `深市基金` / `沪深ETF` | 1152 / 1124 / 1722 | **不是**「上证基金 / 深证基金」（返回 0） |
-| `沪市债券` / `深市债券` | 22351 / 19787 | — |
-| `上证期权` / `深证期权` | 674 / 452 | — |
-| `中金所` | 0（普通股票户） | 无期货权限，非拼写问题 |
+| `沪市债券` / `深市债券`             | 22351 / 19787      | —                                        |
+| `上证期权` / `深证期权`             | 674 / 452          | —                                        |
+| `中金所`                            | 0（普通股票户）    | 无期货权限，非拼写问题                    |
 
 ### 客户端兼容层亮点
 
@@ -209,7 +218,7 @@ print(resp["data"]["000001.SZ"]["lastPrice"])
 `src/xtquant/` 是与官方 `xtquant` 同名的 shim 包（含 `xtdata` / `xttrader` / `xtconstant` / `xttype`），两者按 `sys.path` 顺序生效：
 
 - **方案 A（零改动替换）**：把 `src/` 放到 `PYTHONPATH` 最前（或无官方包时普通安装），`from xtquant import xtdata` 直接走 RPC 桥；代价是同进程内无法再访问官方 `xtquant`。
-- **方案 B（渐进共存）**：用 `pip install -e /path/to/xtquant_big_convert`（避免普通 `pip install` 往 `site-packages/xtquant/` 覆盖官方包），新代码显式 `from bigqmt_signal_trader.xtquant_compat import xtdata as bq_xtdata`，旧代码继续用官方 `xtquant`；也可通过虚拟环境 + `PYTHONPATH` 按环境切换。
+- **方案 B（渐进共存）**：用 `pip install -e /path/to/bigqmt-adapter`（避免普通 `pip install` 往 `site-packages/xtquant/` 覆盖官方包），新代码显式 `from bigqmt_signal_trader.xtquant_compat import xtdata as bq_xtdata`，旧代码继续用官方 `xtquant`；也可通过虚拟环境 + `PYTHONPATH` 按环境切换。
 
 验证当前命中的包：
 
@@ -241,13 +250,14 @@ xt_trader.subscribe(acc)
 seq = xt_trader.order_stock_async(acc, "600654.SH", 23, 100, 11, 2.95, "rpc_test", "备注")
 ```
 
-| 回调 | 触发时机 |
-|------|---------|
-| `on_account_status` | `connect()` / `subscribe()` 后 |
-| `on_order_stock_async_response` / `on_cancel_order_stock_async_response` | 异步下单 / 撤单提交响应 |
-| `on_stock_order` / `on_stock_trade` | 委托状态变化（已报 50 / 已成 56 / 废单 57）/ 成交回报 |
-| `on_order_error` | 服务端检测废单（status=57）；或终端弹窗拦截未入库时由结算兜底补推（`error_msg` 以 `passorder submitted but order not found in system` 开头，`source="settlement"`） |
-| `on_cancel_error` | 撤单失败 |
+
+| 回调                                                                     | 触发时机                                                                                                                                                            |
+| ------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `on_account_status`                                                      | `connect()` / `subscribe()` 后                                                                                                                                      |
+| `on_order_stock_async_response` / `on_cancel_order_stock_async_response` | 异步下单 / 撤单提交响应                                                                                                                                             |
+| `on_stock_order` / `on_stock_trade`                                      | 委托状态变化（已报 50 / 已成 56 / 废单 57）/ 成交回报                                                                                                               |
+| `on_order_error`                                                         | 服务端检测废单（status=57）；或终端弹窗拦截未入库时由结算兜底补推（`error_msg` 以 `passorder submitted but order not found in system` 开头，`source="settlement"`） |
+| `on_cancel_error`                                                        | 撤单失败                                                                                                                                                            |
 
 - **事件保序**：`order_stock_async` 响应与 pub/sub 事件走不同线程，客户端按 `order_remark` 设 10 秒超时屏障，待 response/error 到达后按序放行（成交缺 remark 时按委托学到的 `order_sys_id` 关联；复用 remark 按 seq 精确匹配）。同步下单、手工单、无 remark 委托直接透传。
 - **`*_async` 查询**：传 `callback` 时对齐 MiniQMT（结果给回调，返回 `None`）；不传则返回 `seq`。
@@ -296,7 +306,6 @@ xtdata.unsubscribe_quote(seq)
    ```
 
    支持 `stock`（默认）、`etf`、`fund`、`index`、`convertible`（别名 `cbond`/`cb`）、`all`。请求前即按 FormulaServer 板块清单（~13ms，运行期缓存）收窄；若收窄失败（如 `HK` 无对应板块）则自动回退全量。要全量请用市场令牌 + `types=["all"]`，直接传两万余显式代码会打爆单次 RPC 超时。
-
 2. **`get_market_data_ex` 显式指定 OHLCV 快 ~30 倍**：不传 `field_list` 返回 11 列（含 `preClose` / `suspendFlag` 等），只能走 RPC（~0.97s）；显式传入 `["open", "high", "low", "close", "volume", "amount"]` 走 FormulaServer 直连（~0.03s）。因 FormulaServer 对其余 4 列返回 `NaN`，默认保持走 RPC。
 
 ---
@@ -305,27 +314,29 @@ xtdata.unsubscribe_quote(seq)
 
 ### 返回值契约
 
-| 接口 | 返回 | 说明 |
-|------|------|------|
-| `order_stock()` | `int` | 成功为正数，失败 `-1` |
-| `cancel_order_stock()` / `cancel_order_stock_sysid()` | `int` | **`0` 成功，`-1` 失败**（非 bool） |
-| `order_stock_async()` / `cancel_order_stock_async()` | `int` | 请求序号 `seq` |
-| `connect()` / `start()` / `subscribe()` / `unsubscribe()` | `int` | `0` 成功 |
-| `subscribe_quote()` / `subscribe_whole_quote()` | `int` | 订阅号，用于 `unsubscribe_quote()` |
-| `query_stock_asset()` / `positions` / `orders` / `trades` | 对象 / `list[对象]` | 含 `.cash` / `.total_asset` 等属性 |
-| `get_full_tick()` / `get_market_data_ex()` | `dict` / `dict[str, DataFrame]` | — |
+
+| 接口                                                      | 返回                            | 说明                               |
+| --------------------------------------------------------- | ------------------------------- | ---------------------------------- |
+| `order_stock()`                                           | `int`                           | 成功为正数，失败`-1`               |
+| `cancel_order_stock()` / `cancel_order_stock_sysid()`     | `int`                           | **`0` 成功，`-1` 失败**（非 bool） |
+| `order_stock_async()` / `cancel_order_stock_async()`      | `int`                           | 请求序号`seq`                      |
+| `connect()` / `start()` / `subscribe()` / `unsubscribe()` | `int`                           | `0` 成功                           |
+| `subscribe_quote()` / `subscribe_whole_quote()`           | `int`                           | 订阅号，用于`unsubscribe_quote()`  |
+| `query_stock_asset()` / `positions` / `orders` / `trades` | 对象 /`list[对象]`              | 含`.cash` / `.total_asset` 等属性  |
+| `get_full_tick()` / `get_market_data_ex()`                | `dict` / `dict[str, DataFrame]` | —                                 |
 
 - **`order_id` 双形态**：BIGQMT 仅有字符串合同编号 `m_strOrderSysID`。本桥返回的 `order_id`（含 `XtOrder` / `XtTrade` / 回调对象）为 `int` 子类：既支持 `isinstance(x, int)`、`x > 0`、`x == -1`，又支持 `str(x)` 取原始合同编号。客户端缓存最近 4096 条映射（落库转回普通 `int` 后仍可撤单）；如需纯字符串可直接用 `.order_sysid`。
 
 ### 行为差异与扩展接口
 
-| 项目 | MiniQMT | 本项目 |
-|------|---------|--------|
-| `get_full_tick(["SH"])` | 全市场 | 默认只取股票；全量传 `types=["all"]` |
-| `get_instrument_detail()` 查不到 | `None` | `{}`（均 falsy） |
-| `download_history_data()` | 无返回 | 返回 `{"finished": n, "total": n}` |
-| 账户类型 | 客户端指定 | 以服务端 `BIGQMT_ACCOUNT_TYPE` 为准（列表配置时支持按请求切换） |
-| 委托类型常量 | `xtconstant` | 内部翻译为 `passorder` 的 `opType`（含专项两融 40–45 → 70–75） |
+
+| 项目                             | MiniQMT      | 本项目                                                           |
+| -------------------------------- | ------------ | ---------------------------------------------------------------- |
+| `get_full_tick(["SH"])`          | 全市场       | 默认只取股票；全量传`types=["all"]`                              |
+| `get_instrument_detail()` 查不到 | `None`       | `{}`（均 falsy）                                                 |
+| `download_history_data()`        | 无返回       | 返回`{"finished": n, "total": n}`                                |
+| 账户类型                         | 客户端指定   | 以服务端`BIGQMT_ACCOUNT_TYPE` 为准（列表配置时支持按请求切换）   |
+| 委托类型常量                     | `xtconstant` | 内部翻译为`passorder` 的 `opType`（含专项两融 40–45 → 70–75） |
 
 **额外扩展（MiniQMT 无）**：`order_stock_result()`、`order_stock_batch()`、`wait_async_orders()`、`ipo_subscribe_all()`、`sync_deployment()`、`get_deployment_info()`、`query_execution_snapshot()`、`local_cache_stats()`、`convert_bond()` / `sell_back_bond()`（可转债转股/回售，对应 `passorder` opType 80–83，按账户类型自动选编号，`order_stock` 直接传 80–83 亦支持）。
 
@@ -365,11 +376,12 @@ xtdata.unsubscribe_quote(seq)
 
 **稳态延迟对照**（实盘终端，`schedule_adjust_interval="100nMilliSecond"`，等历史回放结束 `adjust cadence: ticks≈100` 后加随机轮间抖动实测，min / median / max，ms）：
 
-| 传输 + 模式 | `ping` | `query_stock_positions` | 说明 |
-|------------|--------|------------------------|------|
-| **VK + drain（默认）** | 23 / 102 / 106 | 85 / 103 / 109 | 地板为一拍（并发 `call_async` 单拍最多 20 条） |
-| VK + 后台线程 | 199 / 407 / 605 | 102 / 197 / 320 | 跨线程抢 GIL 每条命令付一拍 |
-| MySQL | ~104 | — | 轮询兜底 |
+
+| 传输 + 模式            | `ping`          | `query_stock_positions` | 说明                                          |
+| ---------------------- | --------------- | ----------------------- | --------------------------------------------- |
+| **VK + drain（默认）** | 23 / 102 / 106  | 85 / 103 / 109          | 地板为一拍（并发`call_async` 单拍最多 20 条） |
+| VK + 后台线程          | 199 / 407 / 605 | 102 / 197 / 320         | 跨线程抢 GIL 每条命令付一拍                   |
+| MySQL                  | ~104            | —                      | 轮询兜底                                      |
 
 > 自行复测务必等日志 `adjust cadence` 回到 `ticks≈100`（策略刚启动的回放窗口可达 5000 拍/秒，测出的是假象）且轮间隔带随机抖动（避免锁相）。详见 [docs/LATENCY_REPORT.md](LATENCY_REPORT.md)。
 
@@ -406,11 +418,12 @@ BIGQMT_CONFIG = {
 
 ### 多客户端共享同一座桥
 
-| 通道 | 多客户端机制 | 注意事项 |
-|------|-------------|---------|
-| **RPC 查询** | 按 `request_id` 写入独立响应键，互不串包 | 服务端串行吞吐共享；高频全市场 `get_full_tick(["SH"])` 建议单进程拉取再分发，或开启 `full_tick_cache` |
-| **全推行情** | 服务端按 `(client_id, sub_id)` 引用计数，同组合只订一次、pub/sub 广播 | `sub_id` 已含 PID 避免同机多进程撞车；**跨机**共用配置请各设不同 `BIGQMT_QUOTE_CLIENT_ID` |
-| **委托/成交回报** | 按账号广播至所有监听客户端 | 请按 `order_remark` / `strategy_name` 自行过滤 |
+
+| 通道              | 多客户端机制                                                         | 注意事项                                                                                             |
+| ----------------- | -------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| **RPC 查询**      | 按`request_id` 写入独立响应键，互不串包                              | 服务端串行吞吐共享；高频全市场`get_full_tick(["SH"])` 建议单进程拉取再分发，或开启 `full_tick_cache` |
+| **全推行情**      | 服务端按`(client_id, sub_id)` 引用计数，同组合只订一次、pub/sub 广播 | `sub_id` 已含 PID 避免同机多进程撞车；**跨机**共用配置请各设不同 `BIGQMT_QUOTE_CLIENT_ID`            |
+| **委托/成交回报** | 按账号广播至所有监听客户端                                           | 请按`order_remark` / `strategy_name` 自行过滤                                                        |
 
 ### 多账号与港股通
 
@@ -426,13 +439,12 @@ RPC 通道按 `account_id` 隔离，客户端侧写法在各模式下完全一�
        "你的期货账号": "FUTURE",
    }
    ```
-
 2. **同一账号多类型（港股通，0.3.54+）**：将类型配为列表（首个为默认），客户端按类型构造 `StockAccount`：
 
    ```python
    # 服务端（单账号或 MAP 的 value 均可写成列表）
    BIGQMT_ACCOUNT_TYPE = ["STOCK", "HUGANGTONG", "SHENGANGTONG"]
-
+   
    # 客户端
    acc_hk = StockAccount("你的股票账号", "SHENGANGTONG")  # 沪港通用 "HUGANGTONG"
    xt_trader.query_stock_positions(acc_hk)
@@ -440,7 +452,6 @@ RPC 通道按 `account_id` 隔离，客户端侧写法在各模式下完全一�
    ```
 
    类型在允许列表内则按该类型查询、撤单与回填合同编号，不在列表内则回退默认并记日志。
-
 3. **不同 QMT 客户端（多券商 / 多目录 / 多机器）**：在每个客户端各自的 `python` 目录放入同样 4 项文件与独立 `bigqmt_signal_trader_qmt_config.py`，连同一个 VK 即可自动按 `account_id` 隔离。**同一 QMT 客户端内不能跑两个桥实例**（共享 `sys.modules` 会撞配置）。
 
 **客户端同时操作多账号**：为每个账号创建独立的 `BigQmtRpcClient` / `BigQmtXtTrader` / `StockAccount`：
@@ -491,12 +502,13 @@ python -m bigqmt_signal_trader.qmt_launcher status  --dir "D:\QMT交易端"
 python -m bigqmt_signal_trader.qmt_launcher restart --dir "D:\QMT交易端"
 ```
 
-| `mode` | 行为 | 需要登录框交互 |
-|--------|------|---------------|
-| `exe` | 启动 `XtItClient.exe`，靠终端自动恢复会话 | 否（锁屏可跑） |
-| `bat` | 运行指定免密批处理脚本 | 否（锁屏可跑） |
-| `login` | 启动后通过物理输入填写账号密码（需 `pywin32` + `pyautogui`） | **是**（需未锁屏交互桌面，锁屏抛 `QmtLauncherError`） |
-| `linkmini` | `XtMiniQmt.exe linkMini` | 否 —— **对本项目桥不可用**（仅起迷你端，无策略运行时） |
+
+| `mode`     | 行为                                                        | 需要登录框交互                                          |
+| ---------- | ----------------------------------------------------------- | ------------------------------------------------------- |
+| `exe`      | 启动`XtItClient.exe`，靠终端自动恢复会话                    | 否（锁屏可跑）                                          |
+| `bat`      | 运行指定免密批处理脚本                                      | 否（锁屏可跑）                                          |
+| `login`    | 启动后通过物理输入填写账号密码（需`pywin32` + `pyautogui`） | **是**（需未锁屏交互桌面，锁屏抛 `QmtLauncherError`）   |
+| `linkmini` | `XtMiniQmt.exe linkMini`                                    | 否 ——**对本项目桥不可用**（仅起迷你端，无策略运行时） |
 
 密码优先读环境变量 `BIGQMT_LOGIN_USER` / `BIGQMT_LOGIN_PASSWORD`（为空时读启动目录 `.env`）。Python API：
 
@@ -521,6 +533,7 @@ python tools/build_single_file.py
 ```
 
 构建器读取启动目录 `.env`：
+
 - `BIGQMT_RPC_ALLOW_ORDER_METHODS`：`1` / `true` / `yes` / `on` 开启远程下单撤单（默认关，`bigqmt-init` 亦以此为默认值）。
 - `BIGQMT_QMT_SERIAL_PORT`：写入单文件串口配置，默认 `COM10`（独立桥接程序另用 `BIGQMT_SERIAL_PORT` 如 `COM11`）。
 - 策略运行时从进程环境读取 `BIGQMT_ACCOUNT_ID`；如需调整可编辑产物顶部的 `BIGQMT_ACCOUNT_TYPE` 与 `BIGQMT_CONFIG`。
@@ -555,22 +568,24 @@ python test_all_apis.py
 
 ### 下单报错速查
 
-| 报错信息 | 原因 | 解决方法 |
-|---------|------|---------|
-| `ValueError: rpc method is not allowed: order_stock` | 服务端 `rpc_allow_order_methods` 默认 `False` | `xt_trader.client.call("ping")["allow_order_methods"]` 确认；服务端改 `True` 后**重启策略**（`reload_deployment` 刷不了顶层文件） |
-| `RuntimeError: passorder is not available in Big QMT runtime` | 被当作普通脚本运行 | 在 QMT **模型交易**运行，且不勾「独立 Python 进程」 |
-| `server_error: passorder submitted but order not found in system`（模拟模式） | 模型交易默认「模拟」模式，委托不到券商 | 改为**实盘**模式 |
-| `server_error: passorder submitted but order not found in system`（已是实盘） | 终端下单前拦截（资金/仓位不足、越界、无权限），仅弹窗不建单 | 查看 QMT 弹窗；异步下单会收到 `on_order_error`（`source="settlement"`） |
-| `order_gateway is not configured` | 策略 `init()` 异常 | 查看启动日志定位根因 |
-| `直接还款 (order_type 32): the repayment amount goes in order_volume...` | 还款金额填进了 `price` | 金额（整数元）传给 `order_volume`，`price` 传 `0` |
-| `RequestExpired: ... NOT dispatched` / `TimeoutError: ... did NOT place this order` | 并发下单排队超时（`passorder` 串行 ~200ms/笔），桥已拒发 | 可安全重试（超时后客户端会自动查 `get_request_outcome` 明确告知是否已下）；降并发或调大 `timeout_seconds` |
+
+| 报错信息                                                                            | 原因                                                        | 解决方法                                                                                                                          |
+| ----------------------------------------------------------------------------------- | ----------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| `ValueError: rpc method is not allowed: order_stock`                                | 服务端`rpc_allow_order_methods` 默认 `False`                | `xt_trader.client.call("ping")["allow_order_methods"]` 确认；服务端改 `True` 后**重启策略**（`reload_deployment` 刷不了顶层文件） |
+| `RuntimeError: passorder is not available in Big QMT runtime`                       | 被当作普通脚本运行                                          | 在 QMT**模型交易**运行，且不勾「独立 Python 进程」                                                                                |
+| `server_error: passorder submitted but order not found in system`（模拟模式）       | 模型交易默认「模拟」模式，委托不到券商                      | 改为**实盘**模式                                                                                                                  |
+| `server_error: passorder submitted but order not found in system`（已是实盘）       | 终端下单前拦截（资金/仓位不足、越界、无权限），仅弹窗不建单 | 查看 QMT 弹窗；异步下单会收到`on_order_error`（`source="settlement"`）                                                            |
+| `order_gateway is not configured`                                                   | 策略`init()` 异常                                           | 查看启动日志定位根因                                                                                                              |
+| `直接还款 (order_type 32): the repayment amount goes in order_volume...`            | 还款金额填进了`price`                                       | 金额（整数元）传给`order_volume`，`price` 传 `0`                                                                                  |
+| `RequestExpired: ... NOT dispatched` / `TimeoutError: ... did NOT place this order` | 并发下单排队超时（`passorder` 串行 ~200ms/笔），桥已拒发    | 可安全重试（超时后客户端会自动查`get_request_outcome` 明确告知是否已下）；降并发或调大 `timeout_seconds`                          |
 
 ### 日志位置与配置
 
-| 环境 | 路径（按天轮转，默认保留 7 天） |
-|------|-------------------------------|
+
+| 环境                 | 路径（按天轮转，默认保留 7 天）     |
+| -------------------- | ----------------------------------- |
 | **QMT 内（服务端）** | `<QMT python 目录>\logs\bigqmt.log` |
-| **外部客户端** | `~\.cache\bigqmt\logs\bigqmt.log` |
+| **外部客户端**       | `~\.cache\bigqmt\logs\bigqmt.log`   |
 
 ```powershell
 Get-Content "D:\QMT交易端\python\logs\bigqmt.log" -Wait -Tail 50        # 实时跟踪
@@ -595,6 +610,7 @@ Get-Content "D:\QMT交易端\python\logs\bigqmt.log" | Select-String "ERROR|WARN
 仓库内置 [skill/](../skill/)（`SKILL.md`、`scripts/qmt.py`、`references/api_reference.md`），让支持 `SKILL.md` 的 AI 助手通过 47 个确定性 CLI 子命令操作 QMT（默认输出 `{ok, data, ts}` JSON，加 `--table` 切换表格，自动挂载 `src/` 并发现配置），人也可直接手动运行。
 
 **启用方式**：
+
 - 全局安装：`cp -r qmt-trader ~/.claude/skills/qmt-trader`（Claude Code）或 `~/.agents/skills/qmt-trader`（ZCode / 其他助手）。
 - 对话指定：让助手先读 `skill/SKILL.md` 再调 `skill/scripts/qmt.py`。
 - 手动使用：
@@ -607,15 +623,16 @@ python skill/scripts/qmt.py kline 600000.SH --period 1d --count 60 --dividend fr
 python skill/scripts/qmt.py buy 600000.SH 100 --price 7.50 --dry-run      # 干跑确认
 ```
 
-| 分类 | 命令 |
-|------|------|
-| **连通/全景** | `ping` / `snapshot` |
-| **账户** | `account` / `positions` / `orders` / `trades` |
-| **行情** | `tick` / `kline` / `instrument` / `sector` / `trading-dates` / `north` / `longhubang` / `financial` / `download` / `quote-subscribe` |
-| **期权分析** | `option-greeks <option_code>` / `option-greeks 510050.SH --expiry 202609` |
+
+| 分类                  | 命令                                                                                                                                                                                                                                                                                                                                                                                                    |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **连通/全景**         | `ping` / `snapshot`                                                                                                                                                                                                                                                                                                                                                                                     |
+| **账户**              | `account` / `positions` / `orders` / `trades`                                                                                                                                                                                                                                                                                                                                                           |
+| **行情**              | `tick` / `kline` / `instrument` / `sector` / `trading-dates` / `north` / `longhubang` / `financial` / `download` / `quote-subscribe`                                                                                                                                                                                                                                                                    |
+| **期权分析**          | `option-greeks <option_code>` / `option-greeks 510050.SH --expiry 202609`                                                                                                                                                                                                                                                                                                                               |
 | **扩展查询（25 个）** | `holiday` / `stock-name` / `instrument-type` / `divid-factors` / `market-times` / `trading-calendar` / `option-list` / `bsm-price` / `bsm-iv` / `hkt-stats` / `hkt-details` / `hkt-rate` / `top10-holder` / `holder-num` / `ipo` / `ipo-limit` / `credit-assure` / `credit-short` / `credit-debt` / `his-st` / `index-weight` / `industry` / `sector-info` / `local-data` / `timetag2dt` / `dt2timetag` |
-| **交易** | `buy` / `sell` / `cancel`（均支持 `--dry-run`，买卖支持 `--latest` / `--strategy` / `--remark`） |
-| **通用兜底** | `rpc <method> [json]`（调用白名单内任意方法） |
+| **交易**              | `buy` / `sell` / `cancel`（均支持 `--dry-run`，买卖支持 `--latest` / `--strategy` / `--remark`）                                                                                                                                                                                                                                                                                                        |
+| **通用兜底**          | `rpc <method> [json]`（调用白名单内任意方法）                                                                                                                                                                                                                                                                                                                                                           |
 
 **交易安全守则**：下单三命令受 `rpc_allow_order_methods` 控制（关闭时报 `ORDER_DISABLED`）；下单前先 `tick` 看价并 `--dry-run`；遇 `ORDER_TIMEOUT` 切勿盲目重试，先用 `orders` 确认是否已入库；查询全部委托用 `orders --strategy ""`。完整工作流与参数见 [skill/SKILL.md](../skill/SKILL.md) 和 [skill/references/api_reference.md](../skill/references/api_reference.md)。
 

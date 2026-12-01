@@ -151,7 +151,7 @@ from .compat.xttrader import BigQmtXtTrader
 from .local_cache import LocalMarketCache
 from .logging_setup import get_logger
 from .rpc_codec import TYPED_PAYLOAD_FLAG
-from .rpc_service import call_vk_rpc
+from .rpc_service import call_rpc
 
 log = get_logger("xtquant_compat")
 
@@ -366,7 +366,7 @@ class BigQmtRpcClient:
     def _transport(self):
         if self._transport_instance is None:
             if self.transport_name in ("valkey", "", "default"):
-                # VK 路径由 call_vk_rpc 构造请求。
+                # VK 路径由 call_rpc 构造请求。
                 return None
             from .transports.factory import build_transport
 
@@ -459,7 +459,7 @@ class BigQmtRpcClient:
                 pass
         transport = self._transport()
         if transport is not None:
-            # 与 call_vk_rpc 使用相同的请求结构。
+            # 与 call_rpc 使用相同的请求结构。
             request = {
                 "schema_version": 1,
                 "request_id": str(request_id or uuid.uuid4().hex),
@@ -472,7 +472,7 @@ class BigQmtRpcClient:
             }
             response = transport.send_request(request, wait_seconds)
         else:
-            response = call_vk_rpc(
+            response = call_rpc(
                 self._vk(),
                 account_id=target_account,
                 method=method,

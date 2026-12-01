@@ -1,31 +1,26 @@
 # coding: utf-8
 """依据 BIGQMT_ACCOUNT_TYPE_MAP 按请求解析 account_type。
 
-默认情况下，BigQmtOrderGateway 和 BigQmtPositionProvider 在初始化时会使用固定的
-account_type（``self.account_type = "STOCK"``）。在单账号部署中这是正确的；但在
-多账号部署中（一个 QMT 进程同时服务 STOCK 和 FUTURE），网关是共享的，因此
-``self.account_type`` 必须与请求中的 *account_id* 匹配，而不能始终使用网关默认值。
+默认情况下，BigQmtOrderGateway 和 BigQmtPositionProvider 在初始化时会使用固定的 account_type（``self.account_type = "STOCK"``）。
+在单账号部署中这是正确的；但在多账号部署中（一个 QMT 进程同时服务 STOCK 和 FUTURE），网关是共享的，
+因此 ``self.account_type`` 必须与请求中的 *account_id* 匹配，而不能始终使用网关默认值。
 
 BIGQMT_ACCOUNT_TYPE_MAP 是本地配置中的字典，格式为 ``{account_id: account_type}``。
-当该配置存在时，account_type_for() 会返回映射后的类型；否则回退到网关自身的
-默认类型（``default_type`` 参数），完全保持向后兼容。
+当该配置存在时，account_type_for() 会返回映射后的类型；否则回退到网关自身的默认类型（``default_type`` 参数），完全保持向后兼容。
 
 一个账号对应多种类型（港股通）
 --------------------------------
-股票账号可以通过同一个 account id 交易港股通，但终端会将对应的持仓、委托和成交
-记录在其他 account type 下，例如调用
-``get_trade_detail_data(acc, 'HUGANGTONG', 'POSITION')``，而不是 ``'STOCK'``。
+股票账号可以通过同一个 account id 交易港股通，但终端会将对应的持仓、委托和成交记录在其他 account type 下，例如
+调用 ``get_trade_detail_data(acc, 'HUGANGTONG', 'POSITION')``，而不是 ``'STOCK'``。
 因此，id 到单一类型的表无法满足需求，值可以写成列表：
 
     BIGQMT_ACCOUNT_TYPE = ["STOCK", "HUGANGTONG", "SHENGANGTONG"]
     BIGQMT_ACCOUNT_TYPE_MAP = {"123456": ["STOCK", "HUGANGTONG"]}
 
-第一个元素是默认类型。请求指明其中其他类型时——客户端会通过
-``StockAccount(id, "HUGANGTONG").account_type`` 参数发送该类型——在本次请求期间按
-该类型响应（使用线程局部存储，见 request_account_type()；调仓线程和重读工作线程各自
-持有自己的作用域）。如果账号未配置请求的类型，则忽略该类型，与之前的行为一致：
-部署配置决定账号可以采用哪些交易类型（#92），服务端会针对每个（账号、类型）组合
-记录一次拒绝日志。
+第一个元素是默认类型。请求指明其中其他类型时——客户端会通过 ``StockAccount(id, "HUGANGTONG").account_type`` 参数发送该类型——在本次请求期间按该类型响应（使用线程局部存储，见 request_account_type()；
+调仓线程和重读工作线程各自持有自己的作用域）。
+如果账号未配置请求的类型，则忽略该类型，与之前的行为一致：
+部署配置决定账号可以采用哪些交易类型（#92），服务端会针对每个（账号、类型）组合记录一次拒绝日志。
 
 网关方法中的用法：
 

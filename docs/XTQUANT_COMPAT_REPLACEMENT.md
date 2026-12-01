@@ -25,7 +25,7 @@ ticks = xtdata.get_full_tick(["600000.SH"])
 将仓库 `src` 置于 `PYTHONPATH` 最前，旧代码 `from xtquant ...` 自动命中 `src/xtquant/` shim（同机装有真实 `xtquant` 时必须保证 `src` 排在最前）：
 
 ```powershell
-$env:PYTHONPATH = "D:\gjzqqmt\xtquant_big_convert\src;$env:PYTHONPATH"
+$env:PYTHONPATH = "D:\gjzqqmt\bigqmt-adapter\src;$env:PYTHONPATH"
 ```
 
 在私有配置 `bigqmt_signal_trader_client_config.py` 中填写连接参数（勿提交）：
@@ -83,7 +83,7 @@ BIGQMT_CONFIG = {
 ## 自检与单测
 
 ```powershell
-cd D:\gjzqqmt\xtquant_big_convert
+cd D:\gjzqqmt\bigqmt-adapter
 python -B -m unittest discover -s tests\bigqmt_signal_trader
 ```
 

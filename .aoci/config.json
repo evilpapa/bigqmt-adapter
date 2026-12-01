@@ -334,7 +334,7 @@
       {
         "rule_id": "local-workspace-egg-info",
         "action": "exclude",
-        "pattern": "src/xtquant_big_convert.egg-info",
+        "pattern": "src/bigqmt-adapter.egg-info",
         "pattern_kind": "directory",
         "reason": "Generated packaging metadata",
         "source": "user",

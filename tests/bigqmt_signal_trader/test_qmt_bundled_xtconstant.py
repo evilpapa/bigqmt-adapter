@@ -68,7 +68,7 @@ def _bundled_names():
 def _server_side_modules():
     for root, _dirs, files in os.walk(SRC):
         # The shim itself. Compare path COMPONENTS: the repo directory is
-        # called xtquant_big_convert, so a substring test on the path excludes
+        # called bigqmt-adapter, so a substring test on the path excludes
         # every file in the project (which is how this guard first "passed").
         if "xtquant" in os.path.relpath(root, SRC).split(os.sep):
             continue

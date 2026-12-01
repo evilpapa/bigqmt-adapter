@@ -1,14 +1,14 @@
 ---
 name: qmt-trader
-description: "通过统一 CLI 脚本驱动大 QMT 迅投量化交易端的全部能力，含实时行情查询、K线历史数据、账户资产与持仓查询、委托与成交查询、买入卖出下单、撤单、板块龙虎榜北向资金财务数据等，并内置 xtquant_big_convert 桥接服务的安装部署引导（装包/同步 QMT 端文件/配置/启动验证/排错）。适用于大模型辅助量化交易分析、行情研判、持仓监控、半自动下单等场景。当用户需要查看股票行情、分析K线、查询持仓资产、查看今日委托成交、下单买卖、撤单、查询北向资金龙虎榜财务数据，或需要安装部署 QMT RPC 桥接服务时触发此 skill。"
+description: "通过统一 CLI 脚本驱动大 QMT 迅投量化交易端的全部能力，含实时行情查询、K线历史数据、账户资产与持仓查询、委托与成交查询、买入卖出下单、撤单、板块龙虎榜北向资金财务数据等，并内置 bigqmt-adapter 桥接服务的安装部署引导（装包/同步 QMT 端文件/配置/启动验证/排错）。适用于大模型辅助量化交易分析、行情研判、持仓监控、半自动下单等场景。当用户需要查看股票行情、分析K线、查询持仓资产、查看今日委托成交、下单买卖、撤单、查询北向资金龙虎榜财务数据，或需要安装部署 QMT RPC 桥接服务时触发此 skill。"
 ---
 
 # QMT Trader — 大模型驱动的 QMT 交易/行情工具
 
 ## 来源
 
-- 仓库：https://github.com/litaolemo/xtquant_big_convert
-- 技能目录：https://github.com/litaolemo/xtquant_big_convert/tree/main/qmt-trader
+- 仓库：https://github.com/litaolemo/bigqmt-adapter
+- 技能目录：https://github.com/litaolemo/bigqmt-adapter/tree/main/qmt-trader
 
 ## 概述
 
@@ -16,7 +16,7 @@ description: "通过统一 CLI 脚本驱动大 QMT 迅投量化交易端的全�
 交易与行情能力，避免每次现场写 Python 代码。所有命令默认输出 JSON（便于解析），加 `--table`
 切换人类可读表格。
 
-**前置条件**：本 skill 依赖 xtquant_big_convert 桥接服务已部署运行。若 `ping` 失败或用户尚未部署，
+**前置条件**：本 skill 依赖 bigqmt-adapter 桥接服务已部署运行。若 `ping` 失败或用户尚未部署，
 先按下文「首次部署」引导完成：装包 → 同步 QMT 端文件 → 写配置 → QMT 里运行入口 → 验证。
 
 ## 首次部署（只需一次，AI 逐步引导用户完成）
@@ -30,7 +30,7 @@ pip install "bigqmt-adapter[valkey]"
 ```
 
 
-> 没发布到 PyPI 的私有 fork 用源码安装：`git clone <repo> && cd xtquant_big_convert && pip install -e .[valkey]`
+> 没发布到 PyPI 的私有 fork 用源码安装：`git clone <repo> && cd bigqmt-adapter && pip install -e .[valkey]`
 
 ### 第 2 步：把服务端文件同步到 QMT 的 python 目录
 

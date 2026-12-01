@@ -8,7 +8,7 @@ import statistics
 import time
 
 from bigqmt_signal_trader.adapters.vk_common import build_vk_client
-from bigqmt_signal_trader.vk_rpc import call_vk_rpc
+from bigqmt_signal_trader.vk_rpc import call_rpc
 
 
 def _load_vk_config():
@@ -32,7 +32,7 @@ def bench(r, method, params, n=20, timeout=6):
     for i in range(n):
         t0 = time.time()
         try:
-            resp = call_vk_rpc(r, ACCOUNT, method, params, timeout_seconds=timeout)
+            resp = call_rpc(r, ACCOUNT, method, params, timeout_seconds=timeout)
             dt = (time.time() - t0) * 1000
             if resp.get("ok"):
                 lats.append(dt)
@@ -70,7 +70,7 @@ def main():
     r = build_vk_client(VK_CONFIG)
     # 预热连接
     try:
-        call_vk_rpc(r, ACCOUNT, "ping", {}, timeout_seconds=6)
+        call_rpc(r, ACCOUNT, "ping", {}, timeout_seconds=6)
         print("ping 预热成功\n")
     except Exception as e:
         print("预热失败：%s\n" % e)

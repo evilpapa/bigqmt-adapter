@@ -1,7 +1,7 @@
 # coding: utf-8
 """大 QMT VK 桥接命令行客户端（江海证券部署）。
 
-在外部 Python 环境运行，通过 xtquant_big_convert RPC 查询资产、持仓、委托、
+在外部 Python 环境运行，通过 bigqmt-adapter RPC 查询资产、持仓、委托、
 成交和行情，也可提交委托和撤单。用法示例：
 
     python qmt_cli.py discover

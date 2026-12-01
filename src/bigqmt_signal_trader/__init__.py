@@ -2,6 +2,10 @@
 
 import sys
 
+from .compat.xtdata import BigQmtXtData
+from .compat.xttrader import BigQmtXtTrader
+from .xtquant_compat import BigQmtRpcClient
+
 if sys.version_info < (3, 12):
     raise RuntimeError("bigqmt-adapter requires Python 3.12 or newer.")
 

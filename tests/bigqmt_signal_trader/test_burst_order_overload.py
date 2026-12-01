@@ -41,7 +41,7 @@ from bigqmt_signal_trader.vk_rpc import (  # noqa: E402
     READ_METHODS,
     BigQmtRpcHandlers,
     VkPubSubRpcService,
-    call_vk_rpc,
+    call_rpc,
 )
 from bigqmt_signal_trader.adapters.order_dryrun import DryRunOrderGateway  # noqa: E402
 
@@ -400,7 +400,7 @@ class ClientEnvelopeTest(unittest.TestCase):
                 return self.kv.get(key)
 
         vk_client = QueueVk()
-        call_vk_rpc(vk_client, "acct", "ping", timeout_seconds=4.5, request_id="rid-1")
+        call_rpc(vk_client, "acct", "ping", timeout_seconds=4.5, request_id="rid-1")
 
         from bigqmt_signal_trader.vk_rpc import decode_rpc_request_payload
         request = json.loads(decode_rpc_request_payload(vk_client.queued[0]))

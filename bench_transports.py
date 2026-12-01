@@ -7,7 +7,7 @@ import time
 import uuid
 
 from bigqmt_signal_trader.adapters.vk_common import build_vk_client
-from bigqmt_signal_trader.vk_rpc import call_vk_rpc
+from bigqmt_signal_trader.vk_rpc import call_rpc
 
 
 def _load_vk_config():
@@ -47,14 +47,14 @@ def bench_vk(n):
     r = build_vk_client(VK_CONFIG)
     # 预热并检查连通性
     try:
-        call_vk_rpc(r, ACCOUNT, "ping", {}, timeout_seconds=6)
+        call_rpc(r, ACCOUNT, "ping", {}, timeout_seconds=6)
     except Exception as e:
         print("无法连接 VK，跳过该项测试：%s" % e)
         return
     lats = []
     for _ in range(n):
         t0 = time.time()
-        call_vk_rpc(r, ACCOUNT, "ping", {}, timeout_seconds=6)
+        call_rpc(r, ACCOUNT, "ping", {}, timeout_seconds=6)
         lats.append((time.time() - t0) * 1000)
     _stats("VK", lats)
 
