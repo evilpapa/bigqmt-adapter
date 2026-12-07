@@ -39,6 +39,18 @@ DEFAULT_SHM_MAX_REQUEST_BYTES = 1024 * 1024
 DEFAULT_SHM_MAX_RESPONSE_BYTES = 32 * 1024 * 1024
 MIN_SHM_SLOT_BYTES = 4096
 MAX_SHM_SLOT_BYTES = 256 * 1024 * 1024
+SIM_MATCH_MODES = ("limit_or_market", "instant", "pending")
+SIM_MATCH_MODE_LABELS = {
+    "limit_or_market": "限价触价 / 市价即成 (limit_or_market)",
+    "instant": "全单立即成交 (instant)",
+    "pending": "仅挂单（可测撤单/手动撮合） (pending)",
+}
+DEFAULT_SIM_INITIAL_CASH = 1_000_000.0
+DEFAULT_SIM_MATCH_MODE = "limit_or_market"
+DEFAULT_SIM_COMMISSION_RATE = 0.00025
+DEFAULT_SIM_MIN_COMMISSION = 5.0
+DEFAULT_SIM_STAMP_TAX_RATE = 0.0005
+DEFAULT_SIM_SLIPPAGE_BPS = 0.0
 
 # QMT 侧支持的四种本机 IPC 适配器。四者均可经外部独立桥接接回 VK；
 # shm 也可关闭独立桥接（BIGQMT_SHM_BRIDGE=0），仅由 Windows 本机 Python 客户端直连。
@@ -560,6 +572,16 @@ def _as_int(value, name):
         raise ConfigError("%s 不是有效整数：%r" % (name, value))
 
 
+def _as_non_negative_float(value, name):
+    try:
+        parsed = float(str(value).strip())
+    except (TypeError, ValueError):
+        raise ConfigError("%s 不是有效数字：%r" % (name, value))
+    if parsed < 0 or parsed != parsed or parsed == float("inf"):
+        raise ConfigError("%s 必须为非负有限数值：%r" % (name, value))
+    return parsed
+
+
 def _as_slot_size(value, name):
     size = _as_int(value, name)
     if not MIN_SHM_SLOT_BYTES <= size <= MAX_SHM_SLOT_BYTES:
@@ -637,6 +659,16 @@ class Config(object):
         self.shm_max_request_bytes = DEFAULT_SHM_MAX_REQUEST_BYTES
         self.shm_max_response_bytes = DEFAULT_SHM_MAX_RESPONSE_BYTES
         self.shm_bridge = True
+        self.rpc_allow_order_methods = False
+        self.sim_enabled = False
+        self.sim_initial_cash = DEFAULT_SIM_INITIAL_CASH
+        self.sim_match_mode = DEFAULT_SIM_MATCH_MODE
+        self.sim_t_plus_one = False
+        self.sim_init_from_qmt = False
+        self.sim_commission_rate = DEFAULT_SIM_COMMISSION_RATE
+        self.sim_min_commission = DEFAULT_SIM_MIN_COMMISSION
+        self.sim_stamp_tax_rate = DEFAULT_SIM_STAMP_TAX_RATE
+        self.sim_slippage_bps = DEFAULT_SIM_SLIPPAGE_BPS
         self.max_frame_bytes = DEFAULT_MAX_FRAME_BYTES
         self.pubsub = False
         self.python = ""
@@ -702,11 +734,15 @@ class Config(object):
                 self.shm_max_response_bytes)
         else:
             endpoint = "%s %s" % (self.adapter_label, self.adapter_endpoint)
+        sim_tag = (
+            "  |  仿真模式（资金 %.0f / %s）" % (self.sim_initial_cash, self.sim_match_mode)
+            if getattr(self, "sim_enabled", False) else ""
+        )
         if not self.requires_bridge:
-            return "账号 %s  |  %s  |  QMT %s" % (
-                self.account or "(未配置)", endpoint, self.qmt_root or "(未配置)")
-        return "账号 %s  |  %s  |  VK %s（超时 %s 秒）  |  QMT %s" % (
-            self.account or "(未配置)", endpoint,
+            return "账号 %s  |  %s%s  |  QMT %s" % (
+                self.account or "(未配置)", endpoint, sim_tag, self.qmt_root or "(未配置)")
+        return "账号 %s  |  %s%s  |  VK %s（超时 %s 秒）  |  QMT %s" % (
+            self.account or "(未配置)", endpoint, sim_tag,
             redact_url(self.vk_url), self.vk_timeout, self.qmt_root or "(未配置)")
 
     def login_credentials(self):
@@ -778,6 +814,46 @@ def load_config(overrides=None, env_file=None):
     if shm_bridge_raw is None:
         shm_bridge_raw = values.get("BIGQMT_SHM_BRIDGE",
                                     os.environ.get("BIGQMT_SHM_BRIDGE"))
+    rpc_allow_orders_raw = overrides.get("rpc_allow_order_methods")
+    if rpc_allow_orders_raw is None:
+        rpc_allow_orders_raw = values.get("BIGQMT_RPC_ALLOW_ORDER_METHODS",
+                                          os.environ.get("BIGQMT_RPC_ALLOW_ORDER_METHODS"))
+    sim_enabled_raw = overrides.get("sim_enabled")
+    if sim_enabled_raw is None:
+        sim_enabled_raw = values.get("BIGQMT_SIM_ENABLED",
+                                     os.environ.get("BIGQMT_SIM_ENABLED"))
+    sim_initial_cash_raw = pick(
+        "sim_initial_cash", "BIGQMT_SIM_INITIAL_CASH", str(DEFAULT_SIM_INITIAL_CASH)
+    ) or str(DEFAULT_SIM_INITIAL_CASH)
+    sim_match_mode = (
+        pick("sim_match_mode", "BIGQMT_SIM_MATCH_MODE", DEFAULT_SIM_MATCH_MODE)
+        or DEFAULT_SIM_MATCH_MODE
+    ).lower()
+    if sim_match_mode not in SIM_MATCH_MODES:
+        raise ConfigError(
+            "BIGQMT_SIM_MATCH_MODE 只支持 %s，当前为 %r"
+            % (" / ".join(SIM_MATCH_MODES), sim_match_mode)
+        )
+    sim_t_plus_one_raw = overrides.get("sim_t_plus_one")
+    if sim_t_plus_one_raw is None:
+        sim_t_plus_one_raw = values.get("BIGQMT_SIM_T_PLUS_ONE",
+                                        os.environ.get("BIGQMT_SIM_T_PLUS_ONE"))
+    sim_init_from_qmt_raw = overrides.get("sim_init_from_qmt")
+    if sim_init_from_qmt_raw is None:
+        sim_init_from_qmt_raw = values.get("BIGQMT_SIM_INIT_FROM_QMT",
+                                           os.environ.get("BIGQMT_SIM_INIT_FROM_QMT"))
+    sim_commission_rate_raw = pick(
+        "sim_commission_rate", "BIGQMT_SIM_COMMISSION_RATE", str(DEFAULT_SIM_COMMISSION_RATE)
+    ) or str(DEFAULT_SIM_COMMISSION_RATE)
+    sim_min_commission_raw = pick(
+        "sim_min_commission", "BIGQMT_SIM_MIN_COMMISSION", str(DEFAULT_SIM_MIN_COMMISSION)
+    ) or str(DEFAULT_SIM_MIN_COMMISSION)
+    sim_stamp_tax_rate_raw = pick(
+        "sim_stamp_tax_rate", "BIGQMT_SIM_STAMP_TAX_RATE", str(DEFAULT_SIM_STAMP_TAX_RATE)
+    ) or str(DEFAULT_SIM_STAMP_TAX_RATE)
+    sim_slippage_bps_raw = pick(
+        "sim_slippage_bps", "BIGQMT_SIM_SLIPPAGE_BPS", str(DEFAULT_SIM_SLIPPAGE_BPS)
+    ) or str(DEFAULT_SIM_SLIPPAGE_BPS)
     pubsub_raw = overrides.get("pubsub")
     if pubsub_raw is None:
         pubsub_raw = values.get("BIGQMT_SERIAL_VK_PUBSUB",
@@ -843,6 +919,16 @@ def load_config(overrides=None, env_file=None):
                                 if adapter == "shm" else
                                 _as_int(shm_max_response, "BIGQMT_SHM_MAX_RESPONSE_BYTES")),
         shm_bridge=_as_bool(shm_bridge_raw, default=True),
+        rpc_allow_order_methods=_as_bool(rpc_allow_orders_raw, default=False),
+        sim_enabled=_as_bool(sim_enabled_raw, default=False),
+        sim_initial_cash=_as_non_negative_float(sim_initial_cash_raw, "BIGQMT_SIM_INITIAL_CASH"),
+        sim_match_mode=sim_match_mode,
+        sim_t_plus_one=_as_bool(sim_t_plus_one_raw, default=False),
+        sim_init_from_qmt=_as_bool(sim_init_from_qmt_raw, default=False),
+        sim_commission_rate=_as_non_negative_float(sim_commission_rate_raw, "BIGQMT_SIM_COMMISSION_RATE"),
+        sim_min_commission=_as_non_negative_float(sim_min_commission_raw, "BIGQMT_SIM_MIN_COMMISSION"),
+        sim_stamp_tax_rate=_as_non_negative_float(sim_stamp_tax_rate_raw, "BIGQMT_SIM_STAMP_TAX_RATE"),
+        sim_slippage_bps=_as_non_negative_float(sim_slippage_bps_raw, "BIGQMT_SIM_SLIPPAGE_BPS"),
         max_frame_bytes=_as_int(max_frame, "BIGQMT_SERIAL_MAX_FRAME_BYTES"),
         pubsub=_as_bool(pubsub_raw),
         python=python,
@@ -1206,7 +1292,12 @@ def child_env(config):
                 "BIGQMT_QMT_SERIAL_PORT", "BIGQMT_PIPE_NAME",
                 "BIGQMT_COPYDATA_WINDOW", "BIGQMT_SHM_NAMESPACE",
                 "BIGQMT_SHM_MAX_REQUEST_BYTES", "BIGQMT_SHM_MAX_RESPONSE_BYTES",
-                "BIGQMT_SHM_BRIDGE"):
+                "BIGQMT_SHM_BRIDGE", "BIGQMT_RPC_ALLOW_ORDER_METHODS",
+                "BIGQMT_SIM_ENABLED", "BIGQMT_SIM_INITIAL_CASH",
+                "BIGQMT_SIM_MATCH_MODE", "BIGQMT_SIM_T_PLUS_ONE",
+                "BIGQMT_SIM_INIT_FROM_QMT", "BIGQMT_SIM_COMMISSION_RATE",
+                "BIGQMT_SIM_MIN_COMMISSION", "BIGQMT_SIM_STAMP_TAX_RATE",
+                "BIGQMT_SIM_SLIPPAGE_BPS"):
         if not env.get(key) and config.dotenv.get(key):
             env[key] = config.dotenv[key]
     if config.account:
@@ -1330,7 +1421,27 @@ def _single_file_env_values(config):
             getattr(config, "shm_max_request_bytes", DEFAULT_SHM_MAX_REQUEST_BYTES)),
         "BIGQMT_SHM_MAX_RESPONSE_BYTES": str(
             getattr(config, "shm_max_response_bytes", DEFAULT_SHM_MAX_RESPONSE_BYTES)),
+        "BIGQMT_SIM_ENABLED": "1" if getattr(config, "sim_enabled", False) else "0",
+        "BIGQMT_SIM_INITIAL_CASH": str(
+            getattr(config, "sim_initial_cash", DEFAULT_SIM_INITIAL_CASH)),
+        "BIGQMT_SIM_MATCH_MODE": str(
+            getattr(config, "sim_match_mode", DEFAULT_SIM_MATCH_MODE)
+            or DEFAULT_SIM_MATCH_MODE),
+        "BIGQMT_SIM_T_PLUS_ONE": "1" if getattr(config, "sim_t_plus_one", False) else "0",
+        "BIGQMT_SIM_INIT_FROM_QMT": "1" if getattr(config, "sim_init_from_qmt", False) else "0",
+        "BIGQMT_SIM_COMMISSION_RATE": str(
+            getattr(config, "sim_commission_rate", DEFAULT_SIM_COMMISSION_RATE)),
+        "BIGQMT_SIM_MIN_COMMISSION": str(
+            getattr(config, "sim_min_commission", DEFAULT_SIM_MIN_COMMISSION)),
+        "BIGQMT_SIM_STAMP_TAX_RATE": str(
+            getattr(config, "sim_stamp_tax_rate", DEFAULT_SIM_STAMP_TAX_RATE)),
+        "BIGQMT_SIM_SLIPPAGE_BPS": str(
+            getattr(config, "sim_slippage_bps", DEFAULT_SIM_SLIPPAGE_BPS)),
     })
+    if hasattr(config, "rpc_allow_order_methods"):
+        values["BIGQMT_RPC_ALLOW_ORDER_METHODS"] = (
+            "1" if getattr(config, "rpc_allow_order_methods", False) else "0"
+        )
     for secret_key in (
         "BIGQMT_LOGIN_PASSWORD", "BIGQMT_VK_PASSWORD",
         "BIGQMT_VK_URL", "BIGQMT_SERIAL_VK_URL",

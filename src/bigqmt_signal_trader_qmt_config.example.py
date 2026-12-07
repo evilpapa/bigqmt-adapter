@@ -50,6 +50,19 @@ BIGQMT_CONFIG = {
     "password": "",
     # 默认关闭远程下单和撤单。
     "rpc_allow_order_methods": False,
+    # 非交易时段内存仿真环境（默认关闭）。开启后委托/撤单/持仓/资产全部由内存仿真撮合器处理，
+    # 绝不调用真实 passorder/cancel，行情仍使用 QMT 真实数据。
+    "sim_enabled": False,
+    "sim": {
+        "initial_cash": 1000000.0,
+        "match_mode": "limit_or_market",
+        "t_plus_one": False,
+        "init_from_qmt": False,
+        "commission_rate": 0.00025,
+        "min_commission": 5.0,
+        "stamp_tax_rate": 0.0005,
+        "slippage_bps": 0.0,
+    },
     # 未指定 strategy_name 的委托带的 投资备注，默认 "bigqmt_rpc"。
     # 注意这不是内部字段：QMT 把它显示在 委托 列表的「报单来源」列里
     # （issue #154），任何看那个界面的人都能看到。设成自己的名字，或者设成

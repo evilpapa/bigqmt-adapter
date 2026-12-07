@@ -480,3 +480,50 @@ def test_settings_rejects_same_bridge_and_qmt_serial_port(app, monkeypatch, tmp_
     showerror.assert_called_once()
     assert not env_file.exists()
     gui.threading.Thread.assert_not_called()
+
+
+def test_settings_saves_sim_config_and_regenerates_sim_single_file(app, monkeypatch, tmp_path):
+    env_file = tmp_path / ".env"
+    qmt_dir = tmp_path / "qmt"
+    qmt_dir.mkdir()
+    app.config = gui.core.Config(env_file=str(env_file))
+    app.config_var = Mock()
+    app._post = Mock()
+    monkeypatch.setattr(gui.messagebox, "showwarning", Mock())
+    fields = {
+        "adapter": "pipe", "port": "COM11", "qmt_serial_port": "COM10",
+        "baudrate": "921600", "max_frame": "8388608", "pipe_name": "sim_pipe",
+        "window_name": "window-a", "shm_namespace": "shm-a",
+        "shm_max_request": "4096", "shm_max_response": "65536",
+        "account": "test-account", "qmt_dir": str(qmt_dir), "qmt_mode": "exe",
+        "qmt_exe": "", "single_file_name": "SIM_GUI.py",
+        "login_user": "", "login_password": "", "pubsub": False,
+        "vk_timeout": "5",
+        "rpc_allow_order_methods": True,
+        "sim_enabled": True,
+        "sim_initial_cash": "500000",
+        "sim_match_mode": "instant",
+        "sim_t_plus_one": False,
+        "sim_init_from_qmt": True,
+    }
+
+    _save_dialog(app, monkeypatch, fields)
+
+    assert app.config.sim_enabled is True
+    assert app.config.rpc_allow_order_methods is True
+    assert app.config.sim_initial_cash == 500000.0
+    assert app.config.sim_match_mode == "instant"
+    assert app.config.sim_init_from_qmt is True
+    assert app.config.dotenv["BIGQMT_SIM_ENABLED"] == "1"
+    reloaded = gui.core.load_config(env_file=str(env_file))
+    assert reloaded.sim_enabled is True
+    assert reloaded.sim_match_mode == "instant"
+
+    monkeypatch.setattr(gui.core, "resolve_python", lambda _p: ([sys.executable], sys.executable))
+    app._build_single_file_worker(reason="save")
+    generated = qmt_dir / "python" / "SIM_GUI.py"
+    assert generated.is_file()
+    source = generated.read_text(encoding="ascii")
+    assert '"sim_enabled": True,' in source
+    assert '"rpc_allow_order_methods": True,' in source
+    assert "instant" in source

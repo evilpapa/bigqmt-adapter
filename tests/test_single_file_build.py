@@ -406,6 +406,33 @@ serial.Serial = unavailable_port
         self.assertIn("simulated port unavailable", completed.stdout)
         self.assertNotIn("检测到策略尝试外部 I/O", completed.stdout)
 
+    def test_sim_mode_single_file_runs_in_sandbox_with_zero_external_io(self):
+        with tempfile.TemporaryDirectory() as build_dir:
+            (Path(build_dir) / ".env").write_text(
+                "BIGQMT_ADAPTER=serial\n"
+                "BIGQMT_RPC_ALLOW_ORDER_METHODS=1\n"
+                "BIGQMT_SIM_ENABLED=1\n"
+                "BIGQMT_SIM_INITIAL_CASH=500000\n"
+                "BIGQMT_SIM_MATCH_MODE=instant\n",
+                encoding="utf-8",
+            )
+            artifact = Path(build_dir) / "sim_strategy.py"
+            built = subprocess.run(
+                [sys.executable, os.path.join(TOOLS, "build_single_file.py")],
+                cwd=build_dir,
+                env=dict(os.environ, BIGQMT_BUILD_OUT=str(artifact)),
+                stdout=subprocess.PIPE,
+                stderr=subprocess.STDOUT,
+            )
+            self.assertEqual(built.returncode, 0, built.stdout.decode("utf-8", "replace"))
+            source = artifact.read_text(encoding="ascii")
+            self.assertIn('"sim_enabled": True,', source)
+            completed = self.run_simulator(str(artifact), "--rpc", "sim_status")
+            self.assertEqual(completed.returncode, 0, completed.stdout)
+            self.assertIn('"enabled": true', completed.stdout)
+            self.assertIn('"cash": 500000.0', completed.stdout)
+            self.assertNotIn("检测到策略尝试外部 I/O", completed.stdout)
+
 
 def tearDownModule():
     for path, _source in _built.values():
