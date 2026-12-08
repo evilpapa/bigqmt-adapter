@@ -156,6 +156,22 @@ class SettingsDialog(tk.Toplevel):
         self.shm_max_request = tk.StringVar(value=str(cfg.shm_max_request_bytes))
         self.shm_max_response = tk.StringVar(value=str(cfg.shm_max_response_bytes))
         self.shm_bridge = tk.BooleanVar(value=bool(getattr(cfg, "shm_bridge", True)))
+        self.rpc_allow_order_methods = tk.BooleanVar(
+            value=bool(getattr(cfg, "rpc_allow_order_methods", False)))
+        self.sim_enabled = tk.BooleanVar(value=bool(getattr(cfg, "sim_enabled", False)))
+        self.sim_initial_cash = tk.StringVar(
+            value=str(getattr(cfg, "sim_initial_cash", core.DEFAULT_SIM_INITIAL_CASH)))
+        sim_mode = (
+            str(getattr(cfg, "sim_match_mode", core.DEFAULT_SIM_MATCH_MODE)
+                or core.DEFAULT_SIM_MATCH_MODE).lower()
+        )
+        self.sim_match_mode = tk.StringVar(value=sim_mode)
+        self.sim_match_mode_display = tk.StringVar(
+            value=core.SIM_MATCH_MODE_LABELS.get(
+                sim_mode, core.SIM_MATCH_MODE_LABELS[core.DEFAULT_SIM_MATCH_MODE]))
+        self.sim_t_plus_one = tk.BooleanVar(value=bool(getattr(cfg, "sim_t_plus_one", False)))
+        self.sim_init_from_qmt = tk.BooleanVar(
+            value=bool(getattr(cfg, "sim_init_from_qmt", False)))
         self.pubsub = tk.BooleanVar(value=cfg.pubsub)
         self.account = tk.StringVar(value=cfg.account)
         self.login_user = tk.StringVar(value=cfg.login_user)
@@ -173,23 +189,33 @@ class SettingsDialog(tk.Toplevel):
         self.vk_password = tk.StringVar(value=cfg.vk_password)
         self.vk_timeout = tk.StringVar(value=str(cfg.vk_timeout))
 
+        notebook = ttk.Notebook(frame)
+        notebook.grid(row=0, column=0, sticky="nsew", pady=(0, 6))
+        basic_tab = ttk.Frame(notebook, padding=6)
+        basic_tab.columnconfigure(0, weight=1)
+        sim_tab = ttk.Frame(notebook, padding=8)
+        sim_tab.columnconfigure(0, weight=1)
+        notebook.add(basic_tab, text="基础与连接")
+        notebook.add(sim_tab, text="仿真与交易")
+        self.settings_notebook = notebook
+
         row = 0
-        adapter_frame = ttk.LabelFrame(frame, text="QMT 适配器模式", padding=(8, 6))
-        adapter_frame.grid(row=row, column=0, sticky="ew", pady=(0, 6))
+        adapter_frame = ttk.LabelFrame(basic_tab, text="QMT 适配器模式", padding=(8, 4))
+        adapter_frame.grid(row=row, column=0, sticky="ew", pady=(0, 5))
         adapter_frame.columnconfigure(2, weight=1)
         ttk.Label(adapter_frame, text="模式").grid(
-            row=0, column=0, sticky="w", padx=(0, 6), pady=3)
+            row=0, column=0, sticky="w", padx=(0, 6), pady=2)
         self.adapter_box = ttk.Combobox(
             adapter_frame, textvariable=self.adapter_display,
             values=tuple(core.ADAPTER_LABELS[mode] for mode in core.ADAPTER_MODES),
             state="readonly", width=14)
-        self.adapter_box.grid(row=0, column=1, sticky="w", pady=3)
+        self.adapter_box.grid(row=0, column=1, sticky="w", pady=2)
         self.adapter_box.bind("<<ComboboxSelected>>",
                               lambda _event: self._on_adapter_changed())
         self.pubsub_check = ttk.Checkbutton(
             adapter_frame, text="客户端用 VK pub/sub 发请求（--vk-pubsub）",
             variable=self.pubsub)
-        self.pubsub_check.grid(row=0, column=2, sticky="w", padx=(16, 0), pady=3)
+        self.pubsub_check.grid(row=0, column=2, sticky="w", padx=(16, 0), pady=2)
         self.adapter_hint = ttk.Label(adapter_frame, text="", foreground="#777777",
                                       wraplength=640, justify="left")
         self.adapter_hint.grid(row=1, column=0, columnspan=3, sticky="w", pady=(2, 0))
@@ -198,7 +224,7 @@ class SettingsDialog(tk.Toplevel):
         mode_row = row
         self.mode_frames = {}
 
-        serial_frame = ttk.LabelFrame(frame, text="串口参数", padding=(8, 6))
+        serial_frame = ttk.LabelFrame(basic_tab, text="串口参数", padding=(8, 4))
         serial_frame.columnconfigure(1, weight=1)
         serial_frame.columnconfigure(3, weight=1)
         self._label_entry(serial_frame, 0, "桥接串口", self.port, width=14, column=0)
@@ -207,21 +233,21 @@ class SettingsDialog(tk.Toplevel):
         self._label_entry(serial_frame, 1, "单帧上限（字节）", self.max_frame, width=14, column=2)
         self.mode_frames["serial"] = serial_frame
 
-        pipe_frame = ttk.LabelFrame(frame, text="命名管道参数", padding=(8, 6))
+        pipe_frame = ttk.LabelFrame(basic_tab, text="命名管道参数", padding=(8, 4))
         pipe_frame.columnconfigure(1, weight=2)
         pipe_frame.columnconfigure(3, weight=1)
         self._label_entry(pipe_frame, 0, "管道名", self.pipe_name, width=26, column=0)
         self._label_entry(pipe_frame, 0, "单帧上限（字节）", self.max_frame, width=14, column=2)
         self.mode_frames["pipe"] = pipe_frame
 
-        copydata_frame = ttk.LabelFrame(frame, text="窗口消息参数", padding=(8, 6))
+        copydata_frame = ttk.LabelFrame(basic_tab, text="窗口消息参数", padding=(8, 4))
         copydata_frame.columnconfigure(1, weight=2)
         copydata_frame.columnconfigure(3, weight=1)
         self._label_entry(copydata_frame, 0, "窗口名", self.window_name, width=26, column=0)
         self._label_entry(copydata_frame, 0, "单帧上限（字节）", self.max_frame, width=14, column=2)
         self.mode_frames["copydata"] = copydata_frame
 
-        shm_frame = ttk.LabelFrame(frame, text="共享内存参数", padding=(8, 6))
+        shm_frame = ttk.LabelFrame(basic_tab, text="共享内存参数", padding=(8, 4))
         shm_frame.columnconfigure(1, weight=2)
         shm_frame.columnconfigure(3, weight=1)
         shm_frame.columnconfigure(5, weight=1)
@@ -233,17 +259,17 @@ class SettingsDialog(tk.Toplevel):
             text="启用独立桥接接回 VK（关闭则仅 Windows 本机 Python 直连）",
             variable=self.shm_bridge,
             command=self._on_adapter_changed)
-        self.shm_bridge_check.grid(row=1, column=0, columnspan=6, sticky="w", pady=(3, 0))
+        self.shm_bridge_check.grid(row=1, column=0, columnspan=6, sticky="w", pady=(2, 0))
         self.mode_frames["shm"] = shm_frame
 
         for mode_frame in self.mode_frames.values():
-            mode_frame.grid(row=mode_row, column=0, sticky="ew", pady=(0, 6))
+            mode_frame.grid(row=mode_row, column=0, sticky="ew", pady=(0, 5))
             mode_frame.grid_remove()
         self._on_adapter_changed()
 
         row += 1
-        account = ttk.LabelFrame(frame, text="BIGQMT 账户", padding=(8, 6))
-        account.grid(row=row, column=0, sticky="ew", pady=(0, 6))
+        account = ttk.LabelFrame(basic_tab, text="BIGQMT 账户", padding=(8, 4))
+        account.grid(row=row, column=0, sticky="ew", pady=(0, 5))
         account.columnconfigure(1, weight=1)
         account.columnconfigure(3, weight=1)
         account.columnconfigure(5, weight=1)
@@ -256,23 +282,23 @@ class SettingsDialog(tk.Toplevel):
                                              sticky="w", pady=(2, 0))
 
         row += 1
-        qmt = ttk.LabelFrame(frame, text="QMT 软件目录", padding=(8, 6))
-        qmt.grid(row=row, column=0, sticky="ew", pady=(0, 6))
+        qmt = ttk.LabelFrame(basic_tab, text="QMT 软件目录", padding=(8, 4))
+        qmt.grid(row=row, column=0, sticky="ew", pady=(0, 5))
         qmt.columnconfigure(1, weight=1)
         qmt.columnconfigure(3, weight=2)
         self._label_entry(qmt, 0, "目录", self.qmt_dir, width=48,
                           browse=self._browse_qmt_dir, column=0, columnspan=3)
         ttk.Label(qmt, text="启动方式").grid(row=1, column=0, sticky="w",
-                                           padx=(0, 6), pady=3)
+                                           padx=(0, 6), pady=2)
         ttk.Combobox(qmt, textvariable=self.qmt_mode, values=("exe", "login"),
-                     state="readonly", width=14).grid(row=1, column=1, sticky="ew", pady=3)
+                     state="readonly", width=14).grid(row=1, column=1, sticky="ew", pady=2)
         self._label_entry(qmt, 1, "可执行文件", self.qmt_exe, width=26,
                           column=2, columnspan=2)
         self._label_entry(qmt, 2, "单文件目标文件名", self.single_file_name, width=48,
                           column=0, columnspan=4)
         ttk.Label(
             qmt,
-            text="exe：依赖 QMT 自己的自动登录；login：由 qmt_launcher 代输账号密码；"
+            text="exe：依赖 QMT 自动登录；login：由 qmt_launcher 代输账号密码；"
                  "保存后自动生成单文件到 <QMT目录>/python/<目标文件名>。",
             foreground="#777777",
             wraplength=640,
@@ -280,8 +306,8 @@ class SettingsDialog(tk.Toplevel):
         ).grid(row=3, column=0, columnspan=5, sticky="w", pady=(2, 0))
 
         row += 1
-        vk_frame = ttk.LabelFrame(frame, text="VK", padding=(8, 6))
-        vk_frame.grid(row=row, column=0, sticky="ew", pady=(0, 6))
+        vk_frame = ttk.LabelFrame(basic_tab, text="VK", padding=(8, 4))
+        vk_frame.grid(row=row, column=0, sticky="ew", pady=(0, 2))
         vk_frame.columnconfigure(1, weight=3)
         vk_frame.columnconfigure(3, weight=1)
         vk_frame.columnconfigure(5, weight=1)
@@ -296,8 +322,63 @@ class SettingsDialog(tk.Toplevel):
                   foreground="#777777").grid(row=2, column=0, columnspan=6,
                                              sticky="w", pady=(2, 0))
 
+        # 仿真与交易选项卡
+        sim_frame = ttk.LabelFrame(sim_tab, text="仿真环境与交易开关（非交易时段测试）", padding=(10, 8))
+        sim_frame.grid(row=0, column=0, sticky="ew", pady=(0, 6))
+        sim_frame.columnconfigure(1, weight=1)
+        sim_frame.columnconfigure(3, weight=2)
+        self.sim_enabled_check = ttk.Checkbutton(
+            sim_frame,
+            text="启用 QMT 内存仿真环境（不调用真实 passorder / cancel）",
+            variable=self.sim_enabled,
+            command=self._on_sim_toggled,
+        )
+        self.sim_enabled_check.grid(row=0, column=0, columnspan=4, sticky="w", pady=3)
+        self.allow_orders_check = ttk.Checkbutton(
+            sim_frame,
+            text="允许 RPC 远程下单 / 撤单（BIGQMT_RPC_ALLOW_ORDER_METHODS）",
+            variable=self.rpc_allow_order_methods,
+        )
+        self.allow_orders_check.grid(row=1, column=0, columnspan=4, sticky="w", pady=3)
+        self.sim_cash_entry = self._label_entry(
+            sim_frame, 2, "初始资金", self.sim_initial_cash, width=16, column=0)
+        ttk.Label(sim_frame, text="撮合模式").grid(
+            row=2, column=2, sticky="w", padx=(14, 6), pady=3)
+        self.sim_match_box = ttk.Combobox(
+            sim_frame,
+            textvariable=self.sim_match_mode_display,
+            values=tuple(core.SIM_MATCH_MODE_LABELS[m] for m in core.SIM_MATCH_MODES),
+            state="readonly",
+            width=34,
+        )
+        self.sim_match_box.grid(row=2, column=3, sticky="ew", pady=3)
+        self.sim_match_box.bind("<<ComboboxSelected>>",
+                                lambda _event: self._on_sim_match_mode_changed())
+        self.sim_t1_check = ttk.Checkbutton(
+            sim_frame,
+            text="启用 T+1 限制（关闭可当日买后即卖）",
+            variable=self.sim_t_plus_one,
+        )
+        self.sim_t1_check.grid(row=3, column=0, columnspan=4, sticky="w", pady=3)
+        self.sim_from_qmt_check = ttk.Checkbutton(
+            sim_frame,
+            text="启动时从 QMT 账户一次性拷贝初始资金与持仓（不发真实委托）",
+            variable=self.sim_init_from_qmt,
+        )
+        self.sim_from_qmt_check.grid(row=4, column=0, columnspan=4, sticky="w", pady=3)
+        ttk.Label(
+            sim_frame,
+            text="说明：仿真环境在 QMT 策略内存内撮合，行情仍读取 QMT 真实数据，"
+                 "委托/成交/撤单均通过原事件通道推送，重启策略后状态重置。"
+                 "保存后会自动重新生成单文件策略，重启 QMT 即生效。",
+            foreground="#777777",
+            wraplength=620,
+            justify="left",
+        ).grid(row=5, column=0, columnspan=4, sticky="w", pady=(6, 0))
+        self._update_sim_controls()
+
         footer = ttk.Frame(frame)
-        footer.grid(row=row + 1, column=0, sticky="ew", pady=(2, 0))
+        footer.grid(row=1, column=0, sticky="ew", pady=(2, 0))
         footer.columnconfigure(0, weight=1)
 
         info = ttk.Frame(footer)
@@ -328,6 +409,31 @@ class SettingsDialog(tk.Toplevel):
                                          title="选择 QMT 安装目录")
         if chosen:
             self.qmt_dir.set(core.normalize_qmt_root(chosen))
+
+    def _on_sim_toggled(self):
+        if bool(self.sim_enabled.get()) and not bool(self.rpc_allow_order_methods.get()):
+            self.rpc_allow_order_methods.set(True)
+        self._update_sim_controls()
+
+    def _on_sim_match_mode_changed(self):
+        label = self.sim_match_mode_display.get()
+        for mode in core.SIM_MATCH_MODES:
+            if core.SIM_MATCH_MODE_LABELS[mode] == label:
+                self.sim_match_mode.set(mode)
+                return
+
+    def _update_sim_controls(self):
+        enabled = bool(self.sim_enabled.get()) if hasattr(self, "sim_enabled") else False
+        entry_state = "normal" if enabled else "disabled"
+        combo_state = "readonly" if enabled else "disabled"
+        if hasattr(self, "sim_cash_entry"):
+            self.sim_cash_entry.configure(state=entry_state)
+        if hasattr(self, "sim_match_box"):
+            self.sim_match_box.configure(state=combo_state)
+        for attr in ("sim_t1_check", "sim_from_qmt_check"):
+            widget = getattr(self, attr, None)
+            if widget is not None:
+                widget.configure(state=entry_state)
 
     def _on_adapter_changed(self):
         label = self.adapter_display.get()
@@ -456,6 +562,40 @@ class SettingsDialog(tk.Toplevel):
             url, host, vk_port, db, username, password = self._vk_fields()
             shm_bridge_var = getattr(self, "shm_bridge", None)
             shm_bridge = bool(shm_bridge_var.get()) if shm_bridge_var is not None else True
+            allow_orders_var = getattr(self, "rpc_allow_order_methods", None)
+            rpc_allow_order_methods = (
+                bool(allow_orders_var.get())
+                if allow_orders_var is not None
+                else bool(getattr(self.app.config, "rpc_allow_order_methods", False))
+            )
+            sim_enabled_var = getattr(self, "sim_enabled", None)
+            sim_enabled = (
+                bool(sim_enabled_var.get())
+                if sim_enabled_var is not None
+                else bool(getattr(self.app.config, "sim_enabled", False))
+            )
+            sim_initial_cash = core._as_non_negative_float(
+                value("sim_initial_cash", str(getattr(self.app.config, "sim_initial_cash", core.DEFAULT_SIM_INITIAL_CASH))),
+                "仿真初始资金",
+            )
+            sim_match_mode = (
+                value("sim_match_mode", str(getattr(self.app.config, "sim_match_mode", core.DEFAULT_SIM_MATCH_MODE)))
+                or core.DEFAULT_SIM_MATCH_MODE
+            ).lower()
+            if sim_match_mode not in core.SIM_MATCH_MODES:
+                raise ValueError("仿真撮合模式只支持 %s" % " / ".join(core.SIM_MATCH_MODES))
+            sim_t1_var = getattr(self, "sim_t_plus_one", None)
+            sim_t_plus_one = (
+                bool(sim_t1_var.get())
+                if sim_t1_var is not None
+                else bool(getattr(self.app.config, "sim_t_plus_one", False))
+            )
+            sim_from_qmt_var = getattr(self, "sim_init_from_qmt", None)
+            sim_init_from_qmt = (
+                bool(sim_from_qmt_var.get())
+                if sim_from_qmt_var is not None
+                else bool(getattr(self.app.config, "sim_init_from_qmt", False))
+            )
             pubsub_var = getattr(self, "pubsub", None)
             pubsub = bool(pubsub_var.get()) if pubsub_var is not None else False
         except (ValueError, TypeError, core.ConfigError) as exc:
@@ -484,6 +624,12 @@ class SettingsDialog(tk.Toplevel):
             "BIGQMT_SHM_MAX_REQUEST_BYTES": str(shm_max_request),
             "BIGQMT_SHM_MAX_RESPONSE_BYTES": str(shm_max_response),
             "BIGQMT_SHM_BRIDGE": "1" if shm_bridge else "0",
+            "BIGQMT_RPC_ALLOW_ORDER_METHODS": "1" if rpc_allow_order_methods else "0",
+            "BIGQMT_SIM_ENABLED": "1" if sim_enabled else "0",
+            "BIGQMT_SIM_INITIAL_CASH": str(sim_initial_cash),
+            "BIGQMT_SIM_MATCH_MODE": sim_match_mode,
+            "BIGQMT_SIM_T_PLUS_ONE": "1" if sim_t_plus_one else "0",
+            "BIGQMT_SIM_INIT_FROM_QMT": "1" if sim_init_from_qmt else "0",
             "BIGQMT_VK_HOST": host,
             "BIGQMT_VK_PORT": str(vk_port),
             "BIGQMT_VK_DB": str(db),
@@ -526,6 +672,12 @@ class SettingsDialog(tk.Toplevel):
             "shm_max_request_bytes": shm_max_request,
             "shm_max_response_bytes": shm_max_response,
             "shm_bridge": shm_bridge,
+            "rpc_allow_order_methods": rpc_allow_order_methods,
+            "sim_enabled": sim_enabled,
+            "sim_initial_cash": sim_initial_cash,
+            "sim_match_mode": sim_match_mode,
+            "sim_t_plus_one": sim_t_plus_one,
+            "sim_init_from_qmt": sim_init_from_qmt,
             "max_frame_bytes": max_frame,
             "pubsub": pubsub,
             "vk_url": url,
@@ -657,6 +809,9 @@ class SerialControllerApp(object):
         self.elevation_label.pack(side="left", padx=(22, 0))
         self.elevation_label.configure(
             foreground="#1b5e20" if core.is_admin() else "#8a5a00")
+        self.sim_mode_var = tk.StringVar(value="")
+        self.sim_mode_label = ttk.Label(status, textvariable=self.sim_mode_var)
+        self.sim_mode_label.pack(side="left", padx=(22, 0))
 
         self.hint_var = tk.StringVar(value="就绪。点击「启动」：先启动桥接，端点就绪后再拉起 QMT。")
         hint = ttk.Label(main, textvariable=self.hint_var, foreground="#555555",
@@ -877,6 +1032,15 @@ class SerialControllerApp(object):
                     "vk_host", "vk_port", "vk_db", "vk_username",
                     "vk_password", "vk_timeout"):
             setattr(config, key, settings[key])
+        for key, default in (
+            ("rpc_allow_order_methods", getattr(config, "rpc_allow_order_methods", False)),
+            ("sim_enabled", getattr(config, "sim_enabled", False)),
+            ("sim_initial_cash", getattr(config, "sim_initial_cash", core.DEFAULT_SIM_INITIAL_CASH)),
+            ("sim_match_mode", getattr(config, "sim_match_mode", core.DEFAULT_SIM_MATCH_MODE)),
+            ("sim_t_plus_one", getattr(config, "sim_t_plus_one", False)),
+            ("sim_init_from_qmt", getattr(config, "sim_init_from_qmt", False)),
+        ):
+            setattr(config, key, settings.get(key, default))
         config.qmt_serial_port = (
             str(settings.get(
                 "qmt_serial_port",
@@ -914,6 +1078,12 @@ class SerialControllerApp(object):
             "BIGQMT_SHM_MAX_REQUEST_BYTES": str(config.shm_max_request_bytes),
             "BIGQMT_SHM_MAX_RESPONSE_BYTES": str(config.shm_max_response_bytes),
             "BIGQMT_SHM_BRIDGE": "1" if config.shm_bridge else "0",
+            "BIGQMT_RPC_ALLOW_ORDER_METHODS": "1" if config.rpc_allow_order_methods else "0",
+            "BIGQMT_SIM_ENABLED": "1" if config.sim_enabled else "0",
+            "BIGQMT_SIM_INITIAL_CASH": str(config.sim_initial_cash),
+            "BIGQMT_SIM_MATCH_MODE": str(config.sim_match_mode),
+            "BIGQMT_SIM_T_PLUS_ONE": "1" if config.sim_t_plus_one else "0",
+            "BIGQMT_SIM_INIT_FROM_QMT": "1" if config.sim_init_from_qmt else "0",
             "BIGQMT_VK_HOST": config.vk_host,
             "BIGQMT_VK_PORT": str(config.vk_port),
             "BIGQMT_VK_DB": str(config.vk_db),
@@ -1045,6 +1215,15 @@ class SerialControllerApp(object):
         self.bridge_label.configure(
             foreground="#555555" if not requires_bridge
             else ("#1b5e20" if running else "#555555"))
+        if hasattr(self, "sim_mode_var") and hasattr(self, "sim_mode_label"):
+            if getattr(self.config, "sim_enabled", False):
+                self.sim_mode_var.set(
+                    "交易模式：仿真（%s）" % getattr(self.config, "sim_match_mode", core.DEFAULT_SIM_MATCH_MODE)
+                )
+                self.sim_mode_label.configure(foreground="#0d47a1")
+            else:
+                self.sim_mode_var.set("交易模式：原生 QMT")
+                self.sim_mode_label.configure(foreground="#555555")
 
         if self.busy:
             state = "disabled"

@@ -129,7 +129,6 @@ def build_app(context_info=None, config=None):
 
     if mode == "bigqmt":
         from .adapters.market_bigqmt import BigQmtMarketDataProvider
-        from .adapters.order_bigqmt import BigQmtOrderGateway
         from .adapters.position_bigqmt import BigQmtPositionProvider
 
         qmt_api = config.get("qmt_api") or {}
@@ -143,25 +142,65 @@ def build_app(context_info=None, config=None):
             _native_enabled = True
         market_data = market_data or BigQmtMarketDataProvider(
             context_info, qmt_api=qmt_api, native_xtdata_enabled=bool(_native_enabled))
-        position_provider = position_provider or BigQmtPositionProvider(
-            get_trade_detail_data_func=get_trade_detail_data_func,
-            account_type=config.get("account_type", "STOCK"),
+
+        sim_cfg = dict(config.get("sim") or {})
+        sim_enabled = _config_bool(config.get("sim_enabled"), False) or _config_bool(
+            sim_cfg.get("enabled"), False
         )
-        # passorder / cancel need the RAW QMT ContextInfo as their last arg -- QMT's
-        # injected passorder reads internals off it (e.g. .request_id). Our runtime
-        # wrapper (BigQmtRuntimeAdapter) doesn't have those, so unwrap it here.
-        raw_context_info = getattr(context_info, "context_info", context_info)
-        order_gateway = order_gateway or BigQmtOrderGateway(
-            context_info=raw_context_info,
-            account_id=account_id,
-            passorder_func=qmt_api.get("passorder"),
-            cancel_func=qmt_api.get("cancel"),
-            get_trade_detail_data_func=get_trade_detail_data_func,
-            account_type=config.get("account_type", "STOCK"),
-            combo_type=int(config.get("combo_type", 1101)),
-            price_type=int(config.get("order_price_type", 11)),
-            quick_trade=int(config.get("quick_trade", 2)),
-        )
+        if sim_enabled:
+            from .adapters.sim_broker import (
+                SimOrderGateway,
+                SimPositionProvider,
+                SimulatedBroker,
+            )
+
+            seed_provider = None
+            if _config_bool(sim_cfg.get("init_from_qmt"), False) and get_trade_detail_data_func is not None:
+                seed_provider = BigQmtPositionProvider(
+                    get_trade_detail_data_func=get_trade_detail_data_func,
+                    account_type=config.get("account_type", "STOCK"),
+                )
+            sim_broker = SimulatedBroker(
+                account_id=account_id,
+                config=dict(sim_cfg, enabled=True),
+                market_data=market_data,
+                seed_position_provider=seed_provider,
+                event_callback=config.get("sim_event_callback"),
+                account_type=config.get("account_type", "STOCK"),
+            )
+            position_provider = position_provider or SimPositionProvider(
+                sim_broker,
+                account_type=config.get("account_type", "STOCK"),
+            )
+            order_gateway = order_gateway or SimOrderGateway(
+                sim_broker,
+                account_type=config.get("account_type", "STOCK"),
+                combo_type=int(config.get("combo_type", 1101)),
+                price_type=int(config.get("order_price_type", 11)),
+                quick_trade=int(config.get("quick_trade", 2)),
+            )
+        else:
+            from .adapters.order_bigqmt import BigQmtOrderGateway
+
+            position_provider = position_provider or BigQmtPositionProvider(
+                get_trade_detail_data_func=get_trade_detail_data_func,
+                account_type=config.get("account_type", "STOCK"),
+            )
+            # passorder / cancel need the RAW QMT ContextInfo as their last arg -- QMT's
+            # injected passorder reads internals off it (e.g. .request_id). Our runtime
+            # wrapper (BigQmtRuntimeAdapter) doesn't have those, so unwrap it here.
+            raw_context_info = getattr(context_info, "context_info", context_info)
+            order_gateway = order_gateway or BigQmtOrderGateway(
+                context_info=raw_context_info,
+                account_id=account_id,
+                passorder_func=qmt_api.get("passorder"),
+                cancel_func=qmt_api.get("cancel"),
+                get_trade_detail_data_func=get_trade_detail_data_func,
+                account_type=config.get("account_type", "STOCK"),
+                combo_type=int(config.get("combo_type", 1101)),
+                price_type=int(config.get("order_price_type", 11)),
+                quick_trade=int(config.get("quick_trade", 2)),
+            )
 
     return SignalTradingApp(
         account_id=account_id,

@@ -57,6 +57,7 @@ Windows 客户端，用于控制串口 / 命名管道 / 窗口消息 / 共享内
 - [部署快速开始](docs/DEPLOY_QUICKSTART.md)；
 - [RPC API 参考](docs/RPC_API_REFERENCE.md)；
 - [传输层](docs/RPC_TRANSPORTS.md)：串口、Windows 本机命名管道、窗口消息（WM_COPYDATA）与共享内存配置
+- [仿真环境与远程部署](docs/SIMULATION_AND_REMOTE_DEPLOY.md)：非交易时段 QMT 内存仿真撮合、GUI 设置与 Linux 远程单文件部署/QMT 启停
 - [策略转换工具](docs/MiniQMT_2_BigQMT-Skill/README.md)；
 - [延迟报告](docs/LATENCY_REPORT.md)
 - 实现细节和行为契约见 `src/` 与 `tests/`。

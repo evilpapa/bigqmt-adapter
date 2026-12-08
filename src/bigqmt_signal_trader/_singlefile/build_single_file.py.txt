@@ -45,6 +45,65 @@ DEFAULT_SERIAL_BAUDRATE = 921600
 DEFAULT_PIPE_NAME = "qmt_bridge"
 DEFAULT_COPYDATA_WINDOW = "qmt_bridge"
 DEFAULT_SHM_NAMESPACE = "qmt_shm"
+SUPPORTED_SIM_MATCH_MODES = ("limit_or_market", "instant", "pending")
+DEFAULT_SIM_INITIAL_CASH = 1000000.0
+DEFAULT_SIM_MATCH_MODE = "limit_or_market"
+DEFAULT_SIM_COMMISSION_RATE = 0.00025
+DEFAULT_SIM_MIN_COMMISSION = 5.0
+DEFAULT_SIM_STAMP_TAX_RATE = 0.0005
+DEFAULT_SIM_SLIPPAGE_BPS = 0.0
+
+
+def _parse_bool_flag(values, key, default=False):
+    raw = (values.get(key) or "").strip().lower()
+    if not raw:
+        return bool(default)
+    return raw in ("1", "true", "yes", "y", "on")
+
+
+def _parse_non_negative_float(values, key, default):
+    raw = (values.get(key) or "").strip()
+    if not raw:
+        return float(default)
+    try:
+        parsed = float(raw)
+    except ValueError as exc:
+        raise SystemExit("%s 需要数字，当前为 %r" % (key, raw)) from exc
+    if parsed < 0:
+        raise SystemExit("%s 不能为负数，当前为 %r" % (key, raw))
+    return parsed
+
+
+def resolve_sim_config(values):
+    """从 .env 读取单文件策略的仿真环境配置，默认关闭。"""
+    sim_enabled = _parse_bool_flag(values, "BIGQMT_SIM_ENABLED", False)
+    match_mode = (values.get("BIGQMT_SIM_MATCH_MODE") or "").strip().lower() or DEFAULT_SIM_MATCH_MODE
+    if match_mode not in SUPPORTED_SIM_MATCH_MODES:
+        raise SystemExit(
+            "不支持的 BIGQMT_SIM_MATCH_MODE=%r，可选值：%s"
+            % (match_mode, " / ".join(SUPPORTED_SIM_MATCH_MODES))
+        )
+    sim_cfg = {
+        "initial_cash": _parse_non_negative_float(
+            values, "BIGQMT_SIM_INITIAL_CASH", DEFAULT_SIM_INITIAL_CASH
+        ),
+        "match_mode": match_mode,
+        "t_plus_one": _parse_bool_flag(values, "BIGQMT_SIM_T_PLUS_ONE", False),
+        "init_from_qmt": _parse_bool_flag(values, "BIGQMT_SIM_INIT_FROM_QMT", False),
+        "commission_rate": _parse_non_negative_float(
+            values, "BIGQMT_SIM_COMMISSION_RATE", DEFAULT_SIM_COMMISSION_RATE
+        ),
+        "min_commission": _parse_non_negative_float(
+            values, "BIGQMT_SIM_MIN_COMMISSION", DEFAULT_SIM_MIN_COMMISSION
+        ),
+        "stamp_tax_rate": _parse_non_negative_float(
+            values, "BIGQMT_SIM_STAMP_TAX_RATE", DEFAULT_SIM_STAMP_TAX_RATE
+        ),
+        "slippage_bps": _parse_non_negative_float(
+            values, "BIGQMT_SIM_SLIPPAGE_BPS", DEFAULT_SIM_SLIPPAGE_BPS
+        ),
+    }
+    return sim_enabled, sim_cfg
 
 
 def _parse_positive_int(values, key, default=None):
@@ -234,6 +293,7 @@ def main():
     local_env = runpy.run_path(os.path.join(package_dir, "local_env.py"))
     values = local_env["read_local_env"]()
     allow_order_methods = local_env["rpc_order_methods_enabled"](values)
+    sim_enabled, sim_config = resolve_sim_config(values)
     transport, endpoints = resolve_transport_config(values)
     transport_block = render_transport_block(transport, endpoints)
     sources = collect_package(package_dir, top_dir)
@@ -252,6 +312,8 @@ def main():
     template = template.replace("__GENERATED_AT__", generated_at, 1)
     template = template.replace("__TRANSPORT_CONFIG_BLOCK__", transport_block, 1)
     template = template.replace("__RPC_ALLOW_ORDER_METHODS__", repr(allow_order_methods), 1)
+    template = template.replace("__SIM_ENABLED__", repr(sim_enabled), 1)
+    template = template.replace("__SIM_CONFIG__", _format_inline_dict(sim_config), 1)
     template = template.replace("__EMBEDDED_SOURCES_BLOCK__", embedded)
 
     total = sum(len(v) for v in sources.values()) + sum(len(v) for v in extra.values())
@@ -259,6 +321,16 @@ def main():
         f.write(template)
     print("已生成 %s" % OUT_PATH)
     print("传输模式：%s" % transport)
+    print(
+        "仿真模式：%s（initial_cash=%s, match_mode=%s, t_plus_one=%s, init_from_qmt=%s）"
+        % (
+            "开启" if sim_enabled else "关闭",
+            sim_config["initial_cash"],
+            sim_config["match_mode"],
+            sim_config["t_plus_one"],
+            sim_config["init_from_qmt"],
+        )
+    )
     print("已嵌入 %d 个包内模块和 %d 个顶层模块" % (len(sources), len(extra)))
     print("内嵌源码共 %d 字节" % total)
 
@@ -291,6 +363,8 @@ BIGQMT_ACCOUNT_TYPE = "STOCK"
 BIGQMT_CONFIG = {
 __TRANSPORT_CONFIG_BLOCK__
     "rpc_allow_order_methods": __RPC_ALLOW_ORDER_METHODS__,
+    "sim_enabled": __SIM_ENABLED__,
+    "sim": __SIM_CONFIG__,
     # 请求通过 QMT 的 run_time("adjust", ...) 回调在主策略线程中排队。
     # get_trade_detail_data 在其他线程中返回 EMPTY，因此
     # 订单/查询方法不得移至后台线程。

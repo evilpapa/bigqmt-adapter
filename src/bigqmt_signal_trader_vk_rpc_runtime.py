@@ -96,6 +96,8 @@ VK_PASSWORD                               = os.environ.get("BIGQMT_VK_PASSWORD")
 VK_URL                                    = os.environ.get("BIGQMT_VK_URL")
 VK_PROTOCOL                               = os.environ.get("BIGQMT_VK_PROTOCOL") or 2
 RPC_ALLOW_ORDER_METHODS                   = False
+SIM_ENABLED                               = False
+SIM_CONFIG                                = {}
 RPC_DEFAULT_STRATEGY_NAME                 = None # 未指定策略名时委托带的 投资备注。QMT 会把它显示在 委托 列表的 报单来源 列 （issue #154），所以这不是内部字段。设为 "" 可让该列留空，和手动下单一样。
 RPC_PROCESS_IN_LISTENER                   = True
 RPC_BACKGROUND_THREADS                    = False
@@ -223,6 +225,7 @@ _RUNTIME_SIMPLE_FIELDS = (
     ("VK_URL",                                   "url",                                   None),
     ("VK_PROTOCOL",                              "protocol",                              None),
     ("RPC_ALLOW_ORDER_METHODS",                  "rpc_allow_order_methods",               bool),
+    ("SIM_ENABLED",                              "sim_enabled",                           bool),
     ("RPC_DEFAULT_STRATEGY_NAME",                "rpc_default_strategy_name",             None),
     ("RPC_BACKGROUND_THREADS",                   "rpc_background_threads",                bool),
     ("RPC_LISTENER_METHODS",                     "rpc_listener_methods",                  tuple),
@@ -253,6 +256,7 @@ _RUNTIME_SUBCONFIG_FIELDS = (
     ("RPC_PIPE_CONFIG",     "pipe"),
     ("RPC_COPYDATA_CONFIG", "copydata"),
     ("RPC_SHM_CONFIG",      "shm"),
+    ("SIM_CONFIG",          "sim"),
 )
 
 
@@ -354,6 +358,8 @@ def _apply_config(account_id):
         adjust_log_interval_seconds=ADJUST_LOG_INTERVAL_SECONDS,
         valkey=_vk_block(),
         rpc=rpc_block,
+        sim_enabled=bool(SIM_ENABLED or (SIM_CONFIG or {}).get("enabled")),
+        sim=dict(SIM_CONFIG or {}, enabled=bool(SIM_ENABLED or (SIM_CONFIG or {}).get("enabled"))),
         quote_push=QUOTE_PUSH_CONFIG,
         full_tick_cache={
             "enabled": FULL_TICK_CACHE_ENABLED,

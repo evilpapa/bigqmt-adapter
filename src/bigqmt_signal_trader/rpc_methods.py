@@ -91,6 +91,11 @@ READ_METHODS = {
     "get_option_subject_position",
     "get_comb_option",
     "get_hkt_exchange_rate",
+    # 仿真环境状态与控制（非交易时段内存撮合；仅在 sim_enabled=True 时允许变更操作）
+    "sim_status",
+    "sim_reset",
+    "sim_set_position",
+    "sim_match_orders",
 }
 
 ORDER_METHODS = {
@@ -156,6 +161,10 @@ LISTENER_DEFERRED_METHODS = {
     "get_value_by_order_id",
     "get_last_order_id",
     "get_history_trade_detail_data",
+    "sim_status",
+    "sim_reset",
+    "sim_set_position",
+    "sim_match_orders",
 }
 
 # READ_METHODS 中的行情查询可以在监听线程执行。仅将上列依赖交易上下文的

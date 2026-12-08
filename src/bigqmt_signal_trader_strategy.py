@@ -559,6 +559,43 @@ def _use_qmt_stdout():
     use_qmt_stdout()
 
 
+def _is_sim_enabled(config=None):
+    cfg = config if config is not None else _config
+    sim_cfg = dict(cfg.get("sim") or {})
+    return _config_bool(cfg.get("sim_enabled"), False) or _config_bool(sim_cfg.get("enabled"), False)
+
+
+def _handle_sim_exec_event(event_type, event):
+    """接收仿真撮合器产出的委托/成交/废单事件，写入盯盘表并按现有通道推送。"""
+    if not isinstance(event, dict):
+        return
+    if event_type == "order":
+        try:
+            _order_watch_table.note(event)
+        except Exception:
+            pass
+    try:
+        config = _build_config()
+        event_config = dict(config.get("exec_events") or {})
+        if _config_bool(event_config.get("enabled"), True) and _exec_events is not None:
+            account_id = str(
+                event.get("account_id")
+                or event_config.get("account_id")
+                or config.get("account_id")
+                or _account_id
+                or ""
+            )
+            sink = _exec_event_sink(config) if account_id else None
+            if sink is not None:
+                _publish_one(_exec_events, sink, account_id, event, event_type, config)
+    except Exception as exc:
+        _log_err("sim_exec_events", "推送仿真事件失败（%s）：%s" % (event_type, exc))
+    if event_type == "order":
+        forward_order_event(event)
+    elif event_type == "trade":
+        forward_trade_event(event)
+
+
 def _build_config():
     config = dict(_config)
     transport_name = _transport_name(config)
@@ -574,6 +611,8 @@ def _build_config():
         config["exec_events"] = dict(config.get("exec_events") or {}, enabled=False)
     if _account_id:
         config["account_id"] = _account_id
+    if _is_sim_enabled(config) and not config.get("sim_event_callback"):
+        config["sim_event_callback"] = _handle_sim_exec_event
     qmt_api = dict(config.get("qmt_api") or {})
     for name in ("passorder", "cancel", "get_trade_detail_data"):
         if qmt_api.get(name) is None:
@@ -786,19 +825,76 @@ def _build_rpc_service(context_info, app, config):
     quote_manager = (
         _quote_subscription_service[0] if _quote_subscription_service is not None else None
     )
-    handlers = BigQmtRpcHandlers(
-        account_id=account_id,
-        market_data=BigQmtMarketDataProvider(
-            context_info,
-            qmt_api=qmt_api,
-            # RPC 处理器自行创建行情提供器，显式传入是否允许访问原生 xtdata。
-            native_xtdata_enabled=_native_xtdata_enabled(rpc_config),
-        ),
-        position_provider=BigQmtPositionProvider(
+    rpc_market_data = BigQmtMarketDataProvider(
+        context_info,
+        qmt_api=qmt_api,
+        # RPC 处理器自行创建行情提供器，显式传入是否允许访问原生 xtdata。
+        native_xtdata_enabled=_native_xtdata_enabled(rpc_config),
+    )
+    sim_enabled = _is_sim_enabled(config)
+    if sim_enabled:
+        app_pos = getattr(app, "position_provider", None)
+        app_gw = getattr(app, "order_gateway", None)
+        if getattr(app_pos, "is_simulated", False) and getattr(app_gw, "is_simulated", False):
+            rpc_position_provider = app_pos
+            rpc_order_gateway = app_gw
+            sim_broker = getattr(app_gw, "sim_broker", None)
+        else:
+            if _load_bridge_module is not None:
+                _sim_mod = _load_bridge_module("bigqmt_signal_trader.adapters.sim_broker")
+            else:
+                from bigqmt_signal_trader.adapters import sim_broker as _sim_mod
+            sim_cfg = dict(config.get("sim") or {}, enabled=True)
+            seed_provider = None
+            if _config_bool(sim_cfg.get("init_from_qmt"), False) and qmt_api.get("get_trade_detail_data") is not None:
+                seed_provider = BigQmtPositionProvider(
+                    get_trade_detail_data_func=qmt_api.get("get_trade_detail_data"),
+                    account_type=config.get("account_type", "STOCK"),
+                )
+            sim_broker = _sim_mod.SimulatedBroker(
+                account_id=account_id,
+                config=sim_cfg,
+                market_data=rpc_market_data,
+                seed_position_provider=seed_provider,
+                event_callback=config.get("sim_event_callback") or _handle_sim_exec_event,
+                account_type=config.get("account_type", "STOCK"),
+            )
+            rpc_position_provider = _sim_mod.SimPositionProvider(
+                sim_broker,
+                account_type=config.get("account_type", "STOCK"),
+            )
+            rpc_order_gateway = _sim_mod.SimOrderGateway(
+                sim_broker,
+                account_type=config.get("account_type", "STOCK"),
+                combo_type=int(config.get("combo_type", 1101)),
+                price_type=int(config.get("order_price_type", 11)),
+                quick_trade=int(config.get("quick_trade", 2)),
+            )
+        if sim_broker is not None:
+            print(
+                "[bigqmt_sim] 仿真交易环境已启用（不调用真实 passorder/cancel）："
+                "account=%s cash=%.2f match_mode=%s t_plus_one=%s init_from_qmt=%s seeded_from_qmt=%s"
+                % (
+                    account_id,
+                    sim_broker.cash,
+                    sim_broker.config.get("match_mode"),
+                    sim_broker.config.get("t_plus_one"),
+                    sim_broker.config.get("init_from_qmt"),
+                    sim_broker.seeded_from_qmt,
+                )
+            )
+    else:
+        rpc_position_provider = BigQmtPositionProvider(
             get_trade_detail_data_func=qmt_api.get("get_trade_detail_data"),
             account_type=config.get("account_type", "STOCK"),
-        ),
-        order_gateway=getattr(app, "order_gateway", None),
+        )
+        rpc_order_gateway = getattr(app, "order_gateway", None)
+
+    handlers = BigQmtRpcHandlers(
+        account_id=account_id,
+        market_data=rpc_market_data,
+        position_provider=rpc_position_provider,
+        order_gateway=rpc_order_gateway,
         position_sync_sink=getattr(app, "position_sync_sink", None),
         allow_order_methods=allow_order_methods,
         allowed_methods=rpc_config.get("allowed_methods"),
@@ -1327,7 +1423,7 @@ def _diag_startup(ContextInfo, config):
     # 1. RPC service status
     rpc_config = dict(config.get("rpc") or {})
     transport = rpc_config.get("transport", "valkey")
-    print("[bigqmt_diag] 传输方式=%s" % transport)
+    print("[bigqmt_diag] 传输方式=%s sim_enabled=%s" % (transport, _is_sim_enabled(config)))
     if _rpc_service is not None:
         print("[bigqmt_diag] rpc_service=运行中（type=%s）" % type(_rpc_service).__name__)
     else:
@@ -1947,6 +2043,8 @@ def _publish_exec_event(kind, obj, context_info=None, normalized_event=None):
 
 def order_callback(ContextInfo, orderInfo):
     """Standard Big QMT order callback."""
+    if _is_sim_enabled():
+        return None
     # Settlement feeds on this even when client push is off (issue #164).
     _note_order_watch(orderInfo)
     event = _recover_callback_remark("order", orderInfo)
@@ -1956,6 +2054,8 @@ def order_callback(ContextInfo, orderInfo):
 
 def deal_callback(ContextInfo, dealInfo):
     """Standard Big QMT deal callback."""
+    if _is_sim_enabled():
+        return None
     event = _recover_callback_remark("trade", dealInfo)
     _publish_exec_event("trade", dealInfo, ContextInfo, normalized_event=event)
     return forward_trade_event(BigQmtRuntimeAdapter.to_trade_event(dealInfo))

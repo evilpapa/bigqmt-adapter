@@ -227,6 +227,11 @@ class BigQmtRpcHandlers:
             "pong": True,
             "account_id": self.account_id,
             "allow_order_methods": bool(self.allow_order_methods),
+            "sim_enabled": bool(self._sim_broker() is not None),
+            "sim_match_mode": (
+                self._sim_broker().config.get("match_mode", "")
+                if self._sim_broker() is not None else ""
+            ),
             "rpc_revision": RPC_REVISION,
             "version": _deployed_version(),
             "account_type": self._reported_account_type(params.get("account_id") or self.account_id),
@@ -234,6 +239,60 @@ class BigQmtRpcHandlers:
             "account_types": self._reported_account_types(params.get("account_id") or self.account_id),
             "server_time": _dt.datetime.now(),
         }
+
+    def _sim_broker(self):
+        return (
+            getattr(self.order_gateway, "sim_broker", None)
+            or getattr(self.position_provider, "sim_broker", None)
+        )
+
+    def _require_sim_broker(self):
+        broker = self._sim_broker()
+        if broker is None:
+            raise RuntimeError("仿真环境未启用（请设置 sim_enabled=True 或 BIGQMT_SIM_ENABLED=1）")
+        return broker
+
+    def _handle_sim_status(self, params):
+        broker = self._sim_broker()
+        if broker is None:
+            return {"enabled": False, "account_id": self.account_id}
+        return broker.status()
+
+    def _handle_sim_reset(self, params):
+        broker = self._require_sim_broker()
+        allowed = (
+            "initial_cash", "initial_positions", "init_from_qmt",
+            "match_mode", "t_plus_one", "commission_rate",
+            "min_commission", "stamp_tax_rate", "slippage_bps",
+            "check_lot_size", "default_price",
+        )
+        overrides = {key: params[key] for key in allowed if key in params}
+        return broker.reset(**overrides)
+
+    def _handle_sim_set_position(self, params):
+        broker = self._require_sim_broker()
+        stock_code = str(params.get("stock_code") or params.get("code") or "").strip()
+        if not stock_code:
+            raise ValueError("stock_code 是必需的")
+        volume = int(params.get("volume", params.get("quantity", 0)) or 0)
+        available = params.get("available")
+        cost = float(params.get("cost", params.get("avg_cost", 0.0)) or 0.0)
+        stock_name = str(params.get("stock_name") or "")
+        return broker.set_position(
+            stock_code=stock_code,
+            volume=volume,
+            available=available,
+            cost=cost,
+            stock_name=stock_name,
+        )
+
+    def _handle_sim_match_orders(self, params):
+        broker = self._require_sim_broker()
+        return broker.match_open_orders(
+            order_sys_id=params.get("order_sys_id") or params.get("order_id"),
+            price=params.get("price"),
+            volume=params.get("volume"),
+        )
 
     def _reported_account_types(self, account_id=None):
         try:
@@ -276,6 +335,7 @@ class BigQmtRpcHandlers:
             "strategy_dir": "",
             "python_version": "",
             "rpc_revision": RPC_REVISION,
+            "sim_enabled": bool(self._sim_broker() is not None),
         }
         try:
             info["python_version"] = ".".join(
@@ -1917,10 +1977,13 @@ class BigQmtRpcHandlers:
         submitted_at = time.time()
         result = self.order_gateway.submit(request)
 
-        # 委托后校验：确认委托是否真的进了系统。passorder 调用成功但委托没进系统时（静默失败），记录 server_error 让客户端知道。
-        # 匹配严格按 user_order_id(remark) 精确比对，不做 stock_code+action 的模糊兜底。
-        # QMT 的委托号是异步分配的（passorder 无返回值），这里按唯一 user_order_id(remark) 精确匹配并回填 order_sys_id，避免客户端把「已提交但暂无委托号」误判为下单失败（issue #38）。
         self._last_server_error = ""
+        if getattr(self.order_gateway, "is_simulated", False):
+            if getattr(result, "status", "") == "REJECTED":
+                self._last_server_error = str(getattr(result, "message", "") or "simulated order rejected")
+            elif getattr(result, "order_sys_id", None):
+                self._remember_settled_sysid(request.remark, str(result.order_sys_id))
+            return result
 
         # 异步调用方选择不等待订单号。MiniQMT 的 order_stock_async 立刻返回 seq 并通过 order_callback 交付 id，所以把回复压到结算才发，正是异步 API 存在的意义所要避免的延迟（问题 #50）。
         # order_callback 推送本来就带 order_sys_id，所以什么都不丢——只是跳过提交后的“落地了吗”检查，而静默 拒单会表现为那条推送的缺失，而不是 server_error。
@@ -2284,19 +2347,23 @@ class BigQmtRpcHandlers:
                 continue
             try:
                 result = self._handle_submit_order(item)
+                rejected = getattr(result, "status", "") == "REJECTED"
                 response = {
                     "index": index,
                     "batch_id": batch_id,
-                    "success": True,
-                    "accepted": True,
-                    "confirmed": False,
+                    "success": not rejected,
+                    "accepted": not rejected,
+                    "confirmed": bool(getattr(self.order_gateway, "is_simulated", False)),
                     "idempotent": False,
-                    "code": 0,
+                    "code": -1 if rejected else 0,
                     "order_sys_id": str(getattr(result, "order_sys_id", None) or ""),
                     "user_order_id": str(getattr(result, "user_order_id", None) or ""),
                 }
+                if rejected:
+                    response["explicit_failure"] = True
+                    response["error"] = str(getattr(result, "message", "") or "order rejected")
                 # 调用方选择退出时不写日志：那些标签不是身份（异步可能为真正不同的委托重复同一备注），记录它们会让一条记录压掉后来复用该字符串的有意 order_stock_batch 项。
-                if order_tag and idempotent:
+                if order_tag and idempotent and not rejected:
                     self._submit_journal[journal_key] = dict(response)
                 results.append(response)
             except Exception as exc:
@@ -2373,6 +2440,18 @@ class BigQmtRpcHandlers:
             user_order_id=str(params.get("user_order_id") or ""),
         )
         result = self.order_gateway.cancel(order_ref, account_id=account_id)
+        if getattr(self.order_gateway, "is_simulated", False):
+            if not getattr(result, "success", False):
+                msg = str(getattr(result, "message", "") or "simulated cancel failed")
+                self._last_server_error = msg
+                self._publish_cancel_error(
+                    CancelSettlement(
+                        order_ref, account_id, result, 0.0,
+                        account_type=self._configured_account_type(account_id),
+                    ),
+                    msg,
+                )
+            return result
 
         # 原生撤单返回值两个方向都不可信。#148：券商已接受撤单（67ms 内状态变成
         # 54）时它返回假。#151：对根本不存在的委托它返回真——这个返回值描述的是
@@ -2442,7 +2521,8 @@ class BigQmtRpcHandlers:
             try:
                 result = self.order_gateway.cancel(order_ref, account_id=account_id)
                 entry["success"] = bool(getattr(result, "success", result))
-                entry["accepted"] = True
+                entry["accepted"] = entry["success"] or not getattr(self.order_gateway, "is_simulated", False)
+                entry["confirmed"] = bool(getattr(self.order_gateway, "is_simulated", False))
                 entry["message"] = str(getattr(result, "message", "") or "")
             except Exception as exc:
                 entry["error"] = "%s: %s" % (type(exc).__name__, exc)
