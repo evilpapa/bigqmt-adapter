@@ -166,7 +166,7 @@ class ExecEventsPreloadTest(unittest.TestCase):
         finally:
             strategy._exec_events = saved
 
-    def test_publish_failures_log_the_exception_type_and_traceback(self):
+    def test_publish_failures_log_only_the_exception_type(self):
         """str(exc) alone reads "error return without exception set" and stops
         there -- that is what made this take a day to diagnose."""
         import bigqmt_signal_trader_strategy as strategy
@@ -180,6 +180,9 @@ class ExecEventsPreloadTest(unittest.TestCase):
         class _Events(object):
             def normalize_order_event(self, obj, account_id):
                 raise SystemError("error return without exception set")
+
+            from bigqmt_signal_trader.order_audit import audit_error_type
+            audit_error_type = staticmethod(audit_error_type)
 
         saved = {
             name: getattr(strategy, name)
@@ -198,8 +201,8 @@ class ExecEventsPreloadTest(unittest.TestCase):
         self.assertEqual(len(logged), 1, logged)
         message = logged[0]
         self.assertIn("SystemError", message)
-        self.assertIn("error return without exception set", message)
-        self.assertIn("Traceback", message)
+        self.assertNotIn("error return without exception set", message)
+        self.assertNotIn("Traceback", message)
 
 
 if __name__ == "__main__":

@@ -10,9 +10,11 @@ Big QMT 在策略进程中触发 ``order_callback(ContextInfo, orderInfo)`` 和 
 标准化后的字段名与 ``BigQmtXtTrader._order_from_dict`` / ``_trade_from_dict`` 匹配，因此客户端可以直接将其构造为 MiniQMT 对象。
 """
 
+import calendar
 import json
 import time
 
+from .order_audit import audit_broker_observation, audit_error_type
 from .order_remarks import recover_order_remarks, bounded_identity_client
 from .vk_safe_value import (
     PREFIX as _ORDER_IDENTITY_PREFIX,
@@ -168,7 +170,9 @@ def date_time_seconds(raw_date, raw_time):
     m_strTradeDate/m_strTradeTime/m_strInsertDate/m_strInsertTime unspecified,
     so tolerate the shapes seen in practice: date '20260819' or '2026-08-19',
     time '93015' / '093015', '09:30:15(.123)', or a full 'YYYY-MM-DD HH:MM:SS' carried
-    in the time field alone. Numeric timestamps pass through (ms normalized).
+    in the time field alone. Interpret QMT exchange wall time as UTC+8,
+    matching the account's remark-recovery date. Numeric timestamps pass
+    through (ms normalized).
     """
     if isinstance(raw_time, (int, float)) and not isinstance(raw_time, bool):
         value = float(raw_time)
@@ -189,7 +193,7 @@ def date_time_seconds(raw_date, raw_time):
     time_digits = (time_digits + "000000")[:6]  # pad to HHMMSS, drop ms
     try:
         parsed = time.strptime(date_digits[:8] + time_digits, "%Y%m%d%H%M%S")
-        return int(time.mktime(parsed))
+        return calendar.timegm(parsed) - 8 * 3600
     except ValueError:
         return 0
 
@@ -536,9 +540,8 @@ def _warn_order_identity(exc):
     now = time.monotonic()
     if now - _last_identity_warning >= 60:
         _last_identity_warning = now
-        print("[bigqmt_rpc] 委托身份读取失败：%s: %s；"
-              "strategy_name 可能回退为 QMT 进程名（#393）"
-              % (exc.__class__.__name__, exc))
+        print("[bigqmt_rpc] 委托身份读取失败（%s）；strategy_name 可能回退为 QMT 进程名（#393）"
+              % audit_error_type(exc))
 
 
 def _read_order_identity(vk_client, account_id, user_order_id):
@@ -603,10 +606,7 @@ def remember_order_identity(vk_client, account_id, user_order_id, strategy_name=
         new_name = payload["strategy_name"]
         if existing_name:
             if new_name and new_name != existing_name:
-                print("[bigqmt_rpc] 委托备注 %r 已被多个策略复用："
-                      "保留 %r，忽略 %r；此前已回报的行继续使用原名称（#393）。"
-                      "请为每笔委托使用唯一备注。"
-                      % (user_order_id, existing_name, new_name))
+                print("[bigqmt_rpc] 委托备注已被多个策略复用，保留首次具名归属（#393）")
             return None
         if not new_name:
             return None

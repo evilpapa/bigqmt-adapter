@@ -400,7 +400,7 @@ class OrderSettlement(object):
     """
 
     __slots__ = ("order_request", "result", "deadline", "attempts", "server_error",
-                 "request", "response", "submitted_at", "shadow")
+                 "request", "response", "submitted_at", "shadow", "audit")
 
     def __init__(self, order_request, result, deadline, submitted_at=None, shadow=False):
         self.order_request = order_request
@@ -410,6 +410,7 @@ class OrderSettlement(object):
         self.server_error = ""
         self.request = None
         self.response = None
+        self.audit = None
         # 影子结算（#345）属于回复已经发出去的那种委托（order_stock_async，
         # wait_settlement=False）。它不会被作答；它只盯住这笔委托是否出现，并在
         # 截止时间已过仍无踪影时推一条 order_error，使调用方的 on_order_error 因

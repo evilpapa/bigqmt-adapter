@@ -176,10 +176,10 @@ def _note_refused(account_id, wanted, types):
     try:
         from .logging_setup import get_logger
         get_logger("rpc").warning(
-            "请求的 account_type 为 %s，账号 %s*** 已配置类型为 %s，本次按 %s 应答。"
+            "请求的 account_type 超出账号配置，本次按 %s 应答。"
             "如需支持该类型，请加入 QMT 端的 BIGQMT_ACCOUNT_TYPE 列表或 "
             "BIGQMT_ACCOUNT_TYPE_MAP，随后重启策略。",
-            wanted, str(account_id or "")[:3], "/".join(types), types[0])
+            types[0] if types[0] in _TYPE_BY_CODE.values() else "部署默认类型")
     except Exception:
         pass
 

@@ -117,6 +117,20 @@ def test_recreated_handler_recovers_exact_association_without_changing_facts(cli
     fresh.close()
 
 
+def test_strategy_filter_uses_recovered_remark_for_order_and_trade(client):
+    recover(client, [row()])
+    order = row("", strategy_name="QMT_BRIDGE")
+    trade = row("", order_time=0, traded_time=STAMP, strategy_name="QMT_BRIDGE")
+    handlers = handler(client, [order], [trade])
+    handlers._remember_order_identity_local("account-a", "intent-1", "grid")
+
+    for query, native in ((handlers._handle_query_orders, order),
+                          (handlers._handle_query_trades, trade)):
+        (result,) = query({"strategy_name": "grid"})
+        assert (result.user_order_id, result.strategy_name) == ("intent-1", "grid")
+        assert (native.user_order_id, native.strategy_name) == ("", "QMT_BRIDGE")
+
+
 def test_whole_batch_observed_before_blank_order_and_deal_recovery(client):
     trade = row(order_time=0, traded_time=STAMP)
     result = handler(client, [row("")], [trade])._handle_query_execution_snapshot({})

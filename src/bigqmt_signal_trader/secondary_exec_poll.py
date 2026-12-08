@@ -101,11 +101,10 @@ class SecondaryExecPoller(object):
             try:
                 orders = list(self.query_rows(account, "ORDER") or [])
                 trades = list(self.query_rows(account, "DEAL") or [])
-            except Exception as exc:
+            except Exception:
                 self._failures += 1
                 if self._failures <= 3 or self._failures % 100 == 0:
-                    self._log("次级账户 %s*** 成交回报轮询失败：%s"
-                              % (account[:3], exc))
+                    self._log("次级账户成交回报轮询失败")
                 continue
             first = not state["baselined"]
             for row in orders:
@@ -133,11 +132,10 @@ class SecondaryExecPoller(object):
         try:
             self.publish(kind, account, row)
             return 1
-        except Exception as exc:
+        except Exception:
             self._failures += 1
             if self._failures <= 3 or self._failures % 100 == 0:
-                self._log("次级账户 %s*** 发布 %s 成交回报失败：%s"
-                          % (account[:3], kind, exc))
+                self._log("次级账户发布 %s 成交回报失败" % kind)
             return 0
 
     def status(self):
@@ -179,6 +177,7 @@ def build_row_publisher(sink, context_info=None, identity_vk=None, log=None):
         if not event.get("instrument_name"):
             event["instrument_name"] = _instrument_name(event.get("stock_code"))
         event["source"] = "poll"
+        exec_events.audit_broker_observation(event, source="poll")
         exec_events.publish_exec_event(sink, account_id, event)
         if kind == "order":
             try:

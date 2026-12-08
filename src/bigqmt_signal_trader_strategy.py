@@ -1628,29 +1628,19 @@ def _exec_event_sink(config):
 
 
 def _note_exec_publish_failure(kind, exc):
-    """Count a failure, demote VK once it is clearly not coming back, and
-    keep the log readable.
-
-    The full traceback is deliberate -- issue #76 took a day because str(exc)
-    alone read "error return without exception set" with no origin. But a
-    persistently unreachable VK prints that for EVERY order and deal, which
-    buries the log it is meant to explain. Full detail the first few times,
-    a one-liner after that.
-    """
+    """Count and throttle failures, and demote the failing VK event sink."""
     state = _exec_sink_state
     state["vk_failures"] += 1
     state["reports"] += 1
     if state["reports"] <= 3:
         _log_err(
             "exec_events",
-            "发布 %s 失败：%s（%s）\n%s"
-            % (kind, exc, exc.__class__.__name__, _traceback.format_exc()),
+            "发布 %s 失败（%s）" % (kind, _exec_error_type(exc)),
         )
     elif state["reports"] % 50 == 0:
         _log_err(
             "exec_events",
-            "发布 %s 已连续失败 %d 次：%s（%s）"
-            % (kind, state["reports"], exc, exc.__class__.__name__),
+            "发布 %s 已连续失败 %d 次" % (kind, state["reports"]),
         )
     if not state["demoted"] and state["vk_failures"] >= _EXEC_VK_FAILURE_LIMIT:
         state["demoted"] = bool(_push_channel_sink())
@@ -1659,6 +1649,11 @@ def _note_exec_publish_failure(kind, exc):
                   "将改用行情推送通道。若不需要该能力，可从本地配置中删除 "
                   "VK 配置块。"
                   % state["vk_failures"])
+
+
+def _exec_error_type(exc):
+    classify = getattr(_exec_events, "audit_error_type", None)
+    return classify(exc) if classify is not None else "other"
 
 
 def _publish_one(exec_events, sink, account_id, event, kind, config):
@@ -1850,16 +1845,21 @@ def _event_account_id(obj):
 
 def _recover_callback_remark(kind, obj):
     """Record native associations independently of push enablement/success."""
+    event = None
     try:
         event = (_exec_events.normalize_trade_event(obj, _account_id) if kind == "trade"
                  else _exec_events.normalize_order_event(obj, _account_id))
         handlers = getattr(_rpc_service, "handlers", None)
         if handlers is not None:
-            return handlers._recover_order_remarks(event.get("account_id"), [event])[0]
+            event = handlers._recover_order_remarks(event.get("account_id"), [event])[0]
         return event
-    except Exception as exc:
-        print("[bigqmt_exec] 委托备注观测失败：%s" % type(exc).__name__)
+    except Exception:
+        print("[bigqmt_exec] 委托备注观测失败")
         return None
+    finally:
+        audit = getattr(_exec_events, "audit_broker_observation", None)
+        if audit is not None:
+            audit(event)
 
 
 def _publish_exec_event(kind, obj, context_info=None, normalized_event=None):
@@ -1876,10 +1876,10 @@ def _publish_exec_event(kind, obj, context_info=None, normalized_event=None):
         return
     if _config_bool(event_config.get("debug_raw_fields"), False):
         try:
-            print(exec_events.format_raw_snapshot(kind, obj))
             raw_fields = exec_events.raw_field_snapshot(obj)
-        except Exception as exc:
-            print("[bigqmt_exec_raw] 原始快照 %s 获取失败：%s" % (kind, exc))
+            print("[bigqmt_exec_raw] %s 原始字段数量=%d" % (kind, len(raw_fields)))
+        except Exception:
+            print("[bigqmt_exec_raw] 原始快照 %s 获取失败" % kind)
     if not _config_bool(event_config.get("enabled"), True):
         return
     # The channel is per account, so it has to be THIS event's account: a
@@ -1939,14 +1939,9 @@ def _publish_exec_event(kind, obj, context_info=None, normalized_event=None):
                 _publish_one(exec_events, sink, account_id, err_event,
                              "order_error", config)
     except Exception as exc:
-        # Publishing itself is handled (and throttled) inside _publish_one, so
-        # anything reaching here came from normalizing the QMT object. str(exc)
-        # alone reads "error return without exception set" with no hint of where
-        # it came from -- that is what made issue #76 take a day to pin down.
         _log_err(
             "exec_events",
-            "构建 %s 成交回报失败：%s（%s）\n%s"
-            % (kind, exc, exc.__class__.__name__, _traceback.format_exc()),
+            "构建 %s 成交回报失败（%s）" % (kind, _exec_error_type(exc)),
         )
 
 

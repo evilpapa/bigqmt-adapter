@@ -193,7 +193,7 @@ class DemotionTest(_StrategyState):
 
 
 class ThrottleTest(_StrategyState):
-    """Issue #76 earned the traceback; #145 showed it needs a ceiling."""
+    """Keep the diagnostic classification while throttling repeated failures."""
 
     def setUp(self):
         _StrategyState.setUp(self)
@@ -207,27 +207,19 @@ class ThrottleTest(_StrategyState):
 
     @staticmethod
     def _fail_once():
-        """Report from inside an except block, the way _publish_one does.
+        strategy._note_exec_publish_failure("order", RuntimeError("Timeout connecting to server"))
 
-        format_exc() outside one returns "NoneType: None"; calling it directly
-        would assert against something the real call site never produces.
-        """
-        try:
-            raise RuntimeError("Timeout connecting to server")
-        except RuntimeError as exc:
-            strategy._note_exec_publish_failure("order", exc)
-
-    def test_the_first_failures_carry_the_full_traceback(self):
+    def test_the_first_failures_log_the_type_without_raw_error(self):
         self._fail_once()
 
-        self.assertIn("Traceback", self.logged[0])
+        self.assertIn("RuntimeError", self.logged[0])
+        self.assertNotIn("Timeout connecting to server", self.logged[0])
 
-    def test_a_persistent_failure_stops_printing_a_traceback_every_time(self):
+    def test_a_persistent_failure_is_throttled(self):
         for _ in range(30):
             self._fail_once()
 
-        with_traceback = [m for m in self.logged if "Traceback" in m]
-        self.assertLessEqual(len(with_traceback), 3)
+        self.assertEqual(len(self.logged), 3)
 
     def test_it_still_says_something_occasionally(self):
         """Silence would be its own bug -- the events are still being lost."""

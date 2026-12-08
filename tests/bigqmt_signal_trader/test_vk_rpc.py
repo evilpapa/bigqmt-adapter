@@ -3,6 +3,7 @@ import time
 import os
 import sys
 import unittest
+from types import SimpleNamespace
 
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(__file__)))
@@ -646,6 +647,63 @@ class VkRpcTest(unittest.TestCase):
         )
 
         self.assertEqual(gateway.strategy_names, [("acct", "")])
+
+    def test_order_and_trade_queries_filter_by_attributed_strategy(self):
+        account_id = "secondary-acct"
+        bridge = "QMT_BRIDGE"
+
+        def row(sys_id, remark, source):
+            return SimpleNamespace(
+                m_strOrderSysID=sys_id, m_strTradeID="deal-" + sys_id,
+                m_strInstrumentID="600000", m_strExchangeID="SH",
+                m_strRemark=remark, m_strSource=source,
+            )
+
+        native_rows = {
+            account_id: [
+                row("owned", "intent-1", bridge),
+                row("other", "intent-2", bridge),
+                row("legacy", "", bridge),
+                row("unnamed", "unknown-intent", ""),
+            ],
+            "acct": [row("wrong-account", "intent-1", bridge)],
+        }
+        calls = []
+
+        def native_query(aid, account_type, kind, strategy_name=""):
+            calls.append((aid, account_type, kind, strategy_name))
+            if not strategy_name:
+                return native_rows[aid]
+            if strategy_name == bridge:
+                return [record for record in native_rows[aid] if record.m_strSource == bridge]
+            return []
+
+        handlers = BigQmtRpcHandlers(
+            account_id="acct", market_data=FakeMarketData(),
+            position_provider=FakePositionProvider(),
+            order_gateway=BigQmtOrderGateway(
+                context_info=None, get_trade_detail_data_func=native_query),
+        )
+        handlers._remember_order_identity_local(account_id, "intent-1", "grid")
+        handlers._remember_order_identity_local(account_id, "intent-2", "grid-v2")
+        handlers._remember_order_identity_local("acct", "intent-1", "different-account")
+        handlers._remember_order_identity_local("acct", "unknown-intent", "grid")
+
+        for method, kind in (("query_stock_orders", "ORDER"), ("query_stock_trades", "DEAL")):
+            for strategy, expected in (
+                ("grid", [("owned", "grid")]),
+                (bridge, [("legacy", bridge)]),
+                ("GRID", []),
+                (None, [("owned", "grid"), ("other", "grid-v2"), ("legacy", bridge), ("unnamed", "")]),
+            ):
+                with self.subTest(method=method, strategy=strategy):
+                    calls.clear()
+                    params = {"account": {"account_id": account_id}}
+                    if strategy is not None:
+                        params["strategy_name"] = strategy
+                    rows = handlers.handle(method, params)
+                    self.assertEqual([(r.order_sys_id, r.strategy_name) for r in rows], expected)
+                    self.assertEqual(calls, [(account_id, "STOCK", kind, "")])
 
     def test_submit_orders_batch_returns_one_result_per_order(self):
         handlers = BigQmtRpcHandlers(

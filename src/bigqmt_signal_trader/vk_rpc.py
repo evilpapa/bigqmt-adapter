@@ -1036,34 +1036,34 @@ class BigQmtRpcHandlers:
     def _handle_query_orders(self, params):
         if self.order_gateway is None:
             raise RuntimeError("order_gateway 未配置")
-        # strategy_name 按 passorder 里用的名字过滤委托。空字符串返回该账户的 **全部** 委托（诊断确认过：st="" -> 9 笔，st="bigqmt_signal_trader" -> 0 笔）。默认 ""，使调用方看到每一笔委托，除非显式过滤。
-        orders = self.order_gateway.query_orders(
-            self._request_account_id(params),
-            str(params.get("strategy_name") or ""),
-        )
-        orders = self._recover_order_remarks(self._request_account_id(params), orders)
+        account_id = self._request_account_id(params)
+        orders = self._recover_order_remarks(
+            account_id, self.order_gateway.query_orders(account_id, ""))
         if _bool_value(params.get("cancelable_only"), False):
             orders = [
                 order
                 for order in orders
                 if str(getattr(order, "status", "") or "") in CANCELABLE_ORDER_STATUSES
             ]
-        return self._attribute_to_strategies(
-            self._request_account_id(params), orders)
+        return self._filter_attributed_rows(account_id, orders, str(params.get("strategy_name") or ""))
 
     def _handle_query_trades(self, params):
         if self.order_gateway is None:
             raise RuntimeError("order_gateway 未配置")
-        # 空 strategy_name 返回该账户的 **全部** 成交（见 query_orders 的说明）。默认 ""，使调用方看到每笔成交，除非显式过滤。
         strategy_name = params.get("strategy_name")
         if strategy_name is None:
             strategy_name = ""
         account_id = self._request_account_id(params)
-        return self._attribute_to_strategies(
-            account_id,
-            self._recover_order_remarks(
-                account_id, self.order_gateway.query_trades(account_id, str(strategy_name))),
-        )
+        trades = self._recover_order_remarks(
+            account_id, self.order_gateway.query_trades(account_id, ""))
+        return self._filter_attributed_rows(account_id, trades, str(strategy_name))
+
+    def _filter_attributed_rows(self, account_id, snapshots, strategy_name):
+        # QMT 原生筛选可能只识别桥接注册名，外部策略名须在归属恢复后匹配。
+        rows = self._attribute_to_strategies(account_id, snapshots)
+        if strategy_name:
+            return [row for row in rows if getattr(row, "strategy_name", "") == strategy_name]
+        return rows
 
     def _recover_order_remarks(self, account_id, snapshots):
         return _exec_events.recover_order_remarks(
@@ -1181,10 +1181,7 @@ class BigQmtRpcHandlers:
                 if existing_name and existing_name != name:
                     # 第一条 **具名** 记录胜出（#393）：被复用的备注不能给已经上报过的行改名——无条件覆盖会把它们翻成最近一次同备注提交的名字，或者当那次提交传了 "" 时彻底抹掉，让行退回 QMT 进程名。
                     if name:
-                        print("[bigqmt_rpc] 委托备注 %r 已被多个策略复用："
-                              "保留 %r，忽略 %r（#393）。"
-                              "请为每笔委托使用唯一备注。"
-                              % (remark, existing_name, name))
+                        print("[bigqmt_rpc] 本地委托备注重复，保留首次具名归属（#393）")
                     journal.move_to_end(key)
                     return
             journal[key] = (now, name)
@@ -2190,7 +2187,6 @@ class BigQmtRpcHandlers:
             raise ValueError("orders 必须是非空列表")
         if len(orders) > 500:
             raise ValueError("orders 超过批量上限 500")
-        batch_started = time.time()
         batch_id = str(params.get("batch_id") or uuid.uuid4().hex)
         account_id = self._request_account_id(params)
         strategy_name = self._resolve_strategy_name(
@@ -2314,17 +2310,6 @@ class BigQmtRpcHandlers:
                     "error": "%s: %s" % (exc.__class__.__name__, exc),
                     "user_order_id": order_tag,
                 })
-        # 每个批量无条件打一行：超出客户端超时的批量会在这里继续跑到完成，没有这一行，随后翻倍的委托在服务端就毫无痕迹。
-        try:
-            from .logging_setup import get_logger
-            get_logger("rpc").info(
-                "批量提交 account=%s items=%d 已提交=%d 失败=%d %.0fms",
-                account_id, len(orders),
-                sum(1 for r in results if r.get("success") and not r.get("idempotent")),
-                sum(1 for r in results if not r.get("success")),
-                (time.time() - batch_started) * 1000.0)
-        except Exception:
-            pass
         return results
 
     def _handle_passorder(self, params):

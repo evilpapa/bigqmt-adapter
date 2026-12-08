@@ -5,7 +5,9 @@ promises: the ORDER row carries a submit time we never read, and a wide
 stock_list shares one RPC timeout so it either fits or loses everything.
 """
 
+import datetime
 import os
+import subprocess
 import sys
 import time
 import unittest
@@ -59,11 +61,28 @@ class OrderTimeParsingTest(unittest.TestCase):
         del order_bigqmt._missing_order_time_reported[:]
 
     def _expected(self, text):
-        return int(time.mktime(time.strptime(text, "%Y%m%d%H%M%S")))
+        return int(datetime.datetime.strptime(text + "+0800", "%Y%m%d%H%M%S%z").timestamp())
 
     def test_parses_split_date_and_time(self):
         row = _order_row(m_strInsertDate="20260819", m_strInsertTime="093015")
         self.assertEqual(_order_time_seconds(row), self._expected("20260819093015"))
+
+    @unittest.skipUnless(hasattr(time, "tzset"), "requires POSIX TZ handling")
+    def test_native_trade_clock_is_independent_of_host_timezone(self):
+        script = """
+import sys
+sys.path.insert(0, sys.argv[1])
+from bigqmt_signal_trader.exec_events import date_time_seconds
+print(date_time_seconds("20261014", "100000"))
+"""
+        expected = datetime.datetime(2026, 10, 14, 2, tzinfo=datetime.timezone.utc)
+        for timezone in ("Asia/Shanghai", "America/Los_Angeles"):
+            with self.subTest(timezone=timezone):
+                output = subprocess.check_output(
+                    [sys.executable, "-c", script, os.path.join(ROOT, "src")],
+                    env=dict(os.environ, TZ=timezone), text=True,
+                )
+                self.assertEqual(int(output), int(expected.timestamp()))
 
     def test_hhmmss_preserves_seconds_and_afternoon_hours(self):
         for clock in ("93000", "93003", "93004", "93010", "93015", "93016", "93017",
@@ -142,8 +161,7 @@ class OrderSnapshotTest(unittest.TestCase):
         rows = [_order_row(m_strInsertDate="20260819", m_strInsertTime="093015")]
         order = _gateway(rows).query_orders("acct", "")[0]
 
-        self.assertEqual(order.order_time,
-                         int(time.mktime(time.strptime("20260819093015", "%Y%m%d%H%M%S"))))
+        self.assertEqual(order.order_time, 1787103015)  # 2026-08-19 09:30:15 UTC+8
         self.assertEqual(order.stock_code, "601398.SH")
 
 
@@ -156,7 +174,7 @@ class ClientOrderTimeTest(unittest.TestCase):
         return trader
 
     def test_order_time_is_exposed(self):
-        stamp = int(time.mktime(time.strptime("20260819093015", "%Y%m%d%H%M%S")))
+        stamp = 1787103015  # 2026-08-19 09:30:15 UTC+8
         orders = self._trader([{
             "stock_code": "601398.SH", "action": "BUY", "order_sys_id": "sys-1",
             "volume": 100, "order_time": stamp,

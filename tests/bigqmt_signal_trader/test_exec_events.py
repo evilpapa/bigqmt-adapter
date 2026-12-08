@@ -211,13 +211,13 @@ class ExecEventsServerTest(unittest.TestCase):
     def test_normalize_trade_event_emits_real_traded_time(self):
         # 官方 Deal 字段 m_strTradeDate + m_strTradeTime -> 真实成交 Unix 秒。
         ev = normalize_trade_event(FakeDealWithOfficialDateTime(), "acct")
-        expected = int(time.mktime(time.strptime("20260702100001", "%Y%m%d%H%M%S")))
+        expected = 1782957601  # 2026-07-02 10:00:01 UTC+8
         self.assertEqual(ev["traded_time"], expected)
 
     def test_normalize_trade_event_parses_datetime_shaped_trade_time(self):
         # m_strTradeTime 也可能是 'YYYY-MM-DD HH:MM:SS' 完整日期时间 (无 TradeDate)。
         ev = normalize_trade_event(FakeDeal(), "acct")
-        expected = int(time.mktime(time.strptime("2026-07-02 10:00:00", "%Y-%m-%d %H:%M:%S")))
+        expected = 1782957600  # 2026-07-02 10:00:00 UTC+8
         self.assertEqual(ev.get("traded_time"), expected)
 
     def test_normalize_order_event_maps_thinktrader_fields(self):
@@ -262,7 +262,7 @@ class ExecEventsServerTest(unittest.TestCase):
     def test_normalize_order_event_emits_real_order_time(self):
         # 官方 Order 字段 m_strInsertDate + m_strInsertTime -> 真实报单 Unix 秒。
         ev = normalize_order_event(FakeOrderWithInsertDateTime(), "acct")
-        expected = int(time.mktime(time.strptime("20260702093000", "%Y%m%d%H%M%S")))
+        expected = 1782955800  # 2026-07-02 09:30:00 UTC+8
         self.assertEqual(ev["order_time"], expected)
 
     def test_normalize_order_event_appends_exchange_suffix_to_bare_code(self):

@@ -46,6 +46,7 @@ from ..account_type_map import account_type_for
 from ..code_utils import normalize_stock_code
 from ..exec_events import date_time_seconds
 from ..models import CancelResult, OrderSnapshot, OrderSubmitResult, SignalAction, TradeSnapshot
+from ..order_audit import call_passorder
 from .position_bigqmt import _attr, _full_code, skip_unparsable_row
 
 
@@ -624,7 +625,7 @@ class BigQmtOrderGateway:
 
         user_order_id = str(request.remark or "").strip() or self.build_user_order_id(request.signal_id)
         account_id = request.account_id or self.account_id
-        passorder(
+        call_passorder(passorder, (
             op_type,
             self.combo_type,
             account_id,
@@ -636,7 +637,7 @@ class BigQmtOrderGateway:
             self.quick_trade,
             user_order_id,
             self.context_info,
-        )
+        ), action=action)
         return OrderSubmitResult(
             status="SUBMITTED",
             user_order_id=user_order_id,
@@ -701,7 +702,7 @@ class BigQmtOrderGateway:
                 "args": list(args),
                 "context_info_supplied": self.context_info is not None,
             }
-        passorder(*(args + [self.context_info]))
+        call_passorder(passorder, args + [self.context_info])
         return {
             "dry_run": False,
             "submitted": True,

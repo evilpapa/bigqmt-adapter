@@ -14,6 +14,7 @@ import traceback
 import uuid
 
 from .adapters.vk_common import decode_text
+from .order_audit import SUBMIT_METHODS, begin_order_audit
 from .rpc_codec import (
     decode_rpc_request_payload,
     encode_rpc_request_payload,
@@ -28,6 +29,7 @@ from .rpc_methods import (
     HEAVY_READ_METHODS,
     LISTENER_DEFERRED_METHODS,
     ORDER_METHODS,
+    OrderSettlement,
     READ_METHODS,
 )
 
@@ -518,10 +520,14 @@ class VkPubSubRpcService:
                     response, state="settled")
             except Exception:
                 pass
+            delivery_failed = False
             try:
                 self._publish_response(settlement.request, response)
             except Exception:
-                pass
+                delivery_failed = True
+            audit = getattr(settlement, "audit", None)
+            if audit is not None:
+                audit.finish(response, settled=True, delivery_failed=delivery_failed)
             settled += 1
             if (getattr(settlement, "shadow", False)
                     and not isinstance(settlement, CancelSettlement)):
@@ -574,8 +580,8 @@ class VkPubSubRpcService:
             return
         try:
             publish(request, str(settlement.server_error or ""))
-        except Exception as exc:
-            print("%s 影子 order_error 推送失败：%s" % (self.print_prefix, exc))
+        except Exception:
+            print("%s 影子 order_error 推送失败" % self.print_prefix)
 
     def drain_pending(self, max_items=20, budget_seconds=None):
         """在 adjust 线程上运行已排队的请求，然后结算。
@@ -707,7 +713,7 @@ class VkPubSubRpcService:
             return None
         return now - float(request.get("_received_at") or now)
 
-    def _refuse_expired(self, request, response, method, waited, order_key):
+    def _refuse_expired(self, request, response, method, waited, order_key, audit=None):
         """不派发，直接回复 RequestExpired（#303）。
 
         委托在 QMT 策略线程上一笔一笔执行，每笔约 200ms。32 个并发 order_stock 配
@@ -724,14 +730,18 @@ class VkPubSubRpcService:
         response["_t_reply"] = time.time()
         if order_key is not None:
             self._remember_order_response(order_key, response, state="refused")
-        if self._expired_request_count <= 5 or self._expired_request_count % 100 == 0:
+        if self._canonical(method) not in SUBMIT_METHODS and (
+                self._expired_request_count <= 5 or self._expired_request_count % 100 == 0):
             print("%s 已拒绝过期请求 method=%s request_id=%s waited=%.1fs（累计 %d）"
                   % (self.print_prefix, method, response.get("request_id"), waited,
                      self._expired_request_count))
+        delivery_failed = False
         try:
             self._publish_response(request, response)
         except Exception:
-            pass
+            delivery_failed = True
+        if audit is not None:
+            audit.finish(response, expired=True, delivery_failed=delivery_failed)
         return response
 
     def _request_outcome(self, params, account_id=None):
@@ -762,6 +772,7 @@ class VkPubSubRpcService:
         request_id = str(request.get("request_id") or request.get("id") or uuid.uuid4().hex)
         account_id = str(request.get("account_id") or self.account_id or "")
         method = str(request.get("method") or "")
+        canonical = self._canonical(method)
 
         # 写操作的至多一次（#245）。客户端的 valkey-py 连接在
         # ConnectionError/TimeoutError 上会透明重试，而重试会重发整条命令——
@@ -774,14 +785,15 @@ class VkPubSubRpcService:
         # 第二份是可识别的。用第一份的回复作答，而不是再派发一次——两份指向同一个
         # 回复键，所以它会落在客户端已经等待的地方。
         order_key = None
-        if request_id and self._canonical(method) in ORDER_METHODS:
+        if request_id and canonical in ORDER_METHODS:
             order_key = (account_id, request_id)
             seen = self._claim_order_request(order_key)
             if seen is not None:
                 self._duplicate_order_requests += 1
                 remembered = seen.get("response")
-                print("%s 已抑制重复委托请求 method=%s request_id=%s"
-                      % (self.print_prefix, method, request_id))
+                if canonical not in SUBMIT_METHODS:
+                    print("%s 已抑制重复委托请求 method=%s request_id=%s"
+                          % (self.print_prefix, method, request_id))
                 if remembered is None:
                     # 仍在途：第一份结算时会发布到同一个回复键。除了不派发，无事
                     # 可做。
@@ -809,19 +821,25 @@ class VkPubSubRpcService:
             # 无需猜测（#104）。
             "_t_recv": time.time(),
         }
+        params = request.get("params") or {}
+        audit = begin_order_audit(canonical, request_id, account_id, params)
         waited = self._expired_before_dispatch(request, method)
         if waited is not None:
-            return self._refuse_expired(request, response, method, waited, order_key)
+            return self._refuse_expired(request, response, method, waited, order_key, audit)
         _t0 = _t1 = _t_json1 = None
+        error = None
         try:
             if self.account_id and account_id and account_id != self.account_id:
                 raise PermissionError("account_id 不匹配")
             _t0 = time.perf_counter()
             try:
                 if method == "get_request_outcome":
-                    result = self._request_outcome(request.get("params") or {}, account_id)
+                    result = self._request_outcome(params, account_id)
+                elif audit is not None:
+                    with audit:
+                        result = self.handlers.handle(method, params)
                 else:
-                    result = self.handlers.handle(method, request.get("params") or {})
+                    result = self.handlers.handle(method, params)
             finally:
                 _t1 = time.perf_counter()
                 self._note_slow_request(method, _t1 - _t0)
@@ -847,28 +865,36 @@ class VkPubSubRpcService:
             if settlement is not None:
                 settlement.request = request
                 settlement.response = response
+                if audit is not None and isinstance(settlement, OrderSettlement):
+                    settlement.audit = audit
                 self._pending_settlements.put(settlement)
                 self._deferred_count += 1
                 if order_key is not None:
                     self._remember_order_response(order_key, response, state="dispatched")
                 return response
         except Exception as exc:
+            error = exc
             response["error"] = "%s: %s" % (exc.__class__.__name__, exc)
         response["_t_reply"] = time.time()
         if order_key is not None:
             self._remember_order_response(order_key, response, state="settled")
         _t_pub0 = time.perf_counter()
+        delivery_failed = False
         try:
             self._publish_response(request, response)
         except Exception:
+            delivery_failed = True
             # 响应发布失败（例如 VK 故障）不能传播到 adjust 线程——QMT 在回调抛
             # 异常时会停掉策略。请求已经执行；客户端只会看到超时。
-            try:
-                from .logging_setup import get_logger
-                get_logger("rpc").exception("发布应答失败 method=%s", method)
-            except Exception:
-                pass
+            if canonical not in SUBMIT_METHODS:
+                try:
+                    from .logging_setup import get_logger
+                    get_logger("rpc").exception("发布应答失败 method=%s", method)
+                except Exception:
+                    pass
         _t_pub1 = time.perf_counter()
+        if audit is not None:
+            audit.finish(response, error=error, delivery_failed=delivery_failed)
         self._note_slow_response(method, _t0, _t1, _t_json1, _t_pub0, _t_pub1)
         if method == "ping":
             # 在发布 **之后** 记录：这条 print 会写到 QMT 输出面板，在服务线程上要花

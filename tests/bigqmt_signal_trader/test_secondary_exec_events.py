@@ -190,7 +190,9 @@ class PollerTest(unittest.TestCase):
         terminal.rows[("SEC2", "ORDER")] = [_order("b", account="SEC2")]
         clock.t += 1; poller.poll()
         self.assertEqual(["b"], [r.m_strOrderSysID for _, _, r in published])
-        self.assertTrue(logs and "SEC***" in logs[0] or "SEC" in logs[0])
+        self.assertIn("次级账户成交回报轮询失败", logs[0])
+        self.assertNotIn("SEC1", logs[0])
+        self.assertNotIn("boom", logs[0])
 
     def test_a_failing_publish_does_not_lose_the_next_event(self):
         terminal = _Terminal()

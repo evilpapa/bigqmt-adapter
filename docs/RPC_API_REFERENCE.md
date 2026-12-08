@@ -130,10 +130,39 @@
 | `get_asset`（`query_stock_asset`） | `account_id` | `{"cash", "total_asset", "market_value", "account_id"}`（`ASSET`） |
 | `get_positions`（`query_stock_positions`） | `account_id` | `dict[code -> {...}]`（`POSITION`），上下文未绑定降级 `{}` |
 | `query_stock_position` | `account_id`, `stock_code` / `code` | 单股持仓 dict 或 `None` |
-| `query_orders`（`query_stock_orders`） | `account_id`, `strategy_name=""`, `cancelable_only=False` | `list[OrderSnapshot]`；默认 `strategy_name=""` 查全部（非空须与下单一致） |
-| `query_trades`（`query_stock_trades`） | `account_id`, `strategy_name=""` | 成交列表；`strategy_name` 优先取 DEAL 行 `m_strStrategyName`，缺失再回填过滤参数 |
+| `query_orders`（`query_stock_orders`） | `account_id`, `strategy_name=""`, `cancelable_only=False` | `list[OrderSnapshot]` |
+| `query_trades`（`query_stock_trades`） | `account_id`, `strategy_name=""` | `list[TradeSnapshot]` |
 | `describe_trade_detail_fields` | `account_id`, `detail_types=["ORDER","DEAL"]` | 诊断 RPC：仅返回 `rows` 与属性名列表（不返回值），区分「终端未给」与「桥未转发」 |
 | `reload_deployment` / `reload_status` | `reason` / 无 | 排期至下一 `adjust` 拍清理 `bigqmt_signal_trader.*` 并重跑 `init()`（约 1s 短暂超时）；无法刷新顶层 `bigqmt_signal_trader_strategy.py` 与 `BIGQMT_VK_DRYRUN.py` |
+
+委托和成交均只读取请求解析出的账号。`strategy_name` 省略或为空时，返回该账号的全部明细（委托仍受 `cancelable_only` 控制）。传入非空名称时，桥接先按备注和已有身份记录恢复归属，再对返回行的 `strategy_name` 做区分大小写的精确匹配。无可恢复归属的历史明细保留原生策略名或报单来源，来源可能只表示 QMT 桥接注册名。原生名称也缺失的明细保留空名，可通过无策略筛选的请求查看。
+
+### 本地下单联调
+
+`tools/simulate_qmt.py --mock-orders` 在当前进程用模拟网关执行正式 RPC 方法，按 JSON Lines 从标准输入读请求，向标准输出写正式 RPC 响应和 `{"type":"event","data":…}` 执行事件。固定模拟账号为 `qmt-simulator`，可省略信封的 `account_id`。每次进程启动时账本为空。支持 `order_stock`、`order_stock_async`、`order_stock_batch`、`passorder`、`query_stock_orders`、`query_stock_trades` 及其规范方法名，也可调用 `get_request_outcome`。同一进程中同账号、同 `request_id` 的写请求走正式去重缓存。模拟网关支持股票单账号按股数买卖。
+
+```bash
+printf '%s\n' \
+  '{"request_id":"demo-1","method":"order_stock","scenario":"delayed","params":{"stock_code":"000001.SZ","action":"BUY","price":10,"volume":100,"strategy_name":"grid_demo","remark":"demo-intent","wait_settlement":false}}' \
+  '{"method":"query_stock_orders","params":{"strategy_name":"grid_demo"}}' \
+  '{"advance":true}' \
+  '{"method":"query_stock_orders","params":{"strategy_name":"grid_demo"}}' \
+  '{"method":"query_stock_trades","params":{"strategy_name":"grid_demo"}}' \
+  | uv run --frozen --python 3.12 python tools/simulate_qmt.py --mock-orders
+```
+
+在信封上可显式选 `scenario`。`success`（默认）模拟原生返回 `0`，且立即产生已成委托和成交；`reject` 返回 `false` 并报告原生废单状态 `57`；`unknown` 返回 `None` 且无后续行；`timeout` 模拟原生调用抛出 `TimeoutError`；`delayed` 返回 `None`，收到单独一行 `{"advance":true}` 后才产生委托、成交和回报。对于原生 `false` 或 `None`，RPC 仍保持正式桥接契约，`SUBMITTED` 只说明调用返回。使用程序化入口时可导入 `tools.simulate_qmt.MockOrderRpc`。模拟模式没有网络监听，进程退出后状态随之清除。
+
+下单面板日志以 `[bigqmt_order_audit]` 开头，模拟命令将这些行写到标准错误。`request_ref` 关联 RPC 请求、原生调用和 RPC 响应。`order_ref` 在有备注时关联原生委托和后续观察，`order_sys_ref` 关联已看到的合同号。关联值为进程内加钥摘要，进程重启后会改变。普通策略名和证券代码通过格式检查后保留，原生返回仅公开布尔值和小范围非正整数。字符串、较大数值和对象仅记录类型与脱敏标记。下列为脱敏后的字段节选：
+
+```jsonl
+{"stage":"rpc_request","request_ref":"a3f0…","stock_code":"000001.SZ","action":"BUY","volume":100,"price":10,"strategy_name":"grid_demo"}
+{"stage":"native_result","request_ref":"a3f0…","order_ref":"5b20…","outcome":"native_no_value","native_type":"NoneType","elapsed_ms":0.013}
+{"stage":"rpc_result","request_ref":"a3f0…","order_ref":"5b20…","outcome":"bridge_accepted","rpc_ok":true,"bridge_status":"SUBMITTED"}
+{"stage":"broker_observation","source":"mock","order_ref":"5b20…","event_type":"order","order_status":56}
+```
+
+柜台回报单独标为 `broker_observation`，只记录实际收到的回报或轮询观察。存在合同号的 RPC 响应也只说明返回中带有编号。原生无返回、查询未确认和桥接层成功各有独立状态。
 
 ### 4.5 官方交易查询函数（运行时注入全局）
 
