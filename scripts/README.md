@@ -1,6 +1,6 @@
-# deploy/ — 一键部署包（2核4G Windows 服务器适用）
+# 一键部署包（2核4G Windows 服务器适用）
 
-把整个 `deploy\` 文件夹拷到新服务器，按下面执行。
+把 `scripts\` 下的 `deploy_qmt_bridge.ps1` 和 `qmt_cli.py` 拷到新服务器，按下面执行。
 
 如果服务器已有 VK 实例，按[部署快速开始](../docs/DEPLOY_QUICKSTART.md)配置好客户端和 QMT 策略即可复用。本页的一键脚本用于安装并管理独立的 `ValkeyBigQMT` 服务。
 
@@ -18,7 +18,7 @@
 ## 一键部署
 
 ```powershell
-cd <deploy目录>
+cd <scripts目录>
 powershell -ExecutionPolicy Bypass -File .\deploy_qmt_bridge.ps1 `
     -QmtDir  "C:\你的券商QMT目录" `
     -Account "资金账号" `
@@ -31,7 +31,7 @@ powershell -ExecutionPolicy Bypass -File .\deploy_qmt_bridge.ps1 `
 
 脚本使用 [valkey-windows 社区发行包](https://github.com/valkey-windows/valkey-windows/releases/tag/9.1.4)，安装 `ValkeyBigQMT` 服务。下载受阻时，可传 `-VkZip "C:\path\Valkey-9.1.4-Windows-x64-cygwin-with-Service.zip"` 或 `-VkUrl` 指定镜像。
 
-从源码运行时，脚本安装当前检出的桥接包。单独复制 `deploy\` 时，可用 `-BridgePackage` 指定支持 VK 的源码目录或 wheel。已有服务占用 `6379` 时，可用 `-VkPort` 选择空闲端口，脚本会同步写入两份配置。
+从源码运行时，脚本安装当前检出的桥接包。单独复制这两个部署脚本时，可用 `-BridgePackage` 指定支持 VK 的源码目录或 wheel。已有服务占用 `6379` 时，可用 `-VkPort` 选择空闲端口，脚本会同步写入两份配置。
 
 **下单默认关闭**：生成的服务端配置 `rpc_allow_order_methods=False`，新部署只应答查询；
 确认风控后加 `-AllowOrders` 重跑（或改配置为 True 并重启策略）才开放 buy/sell/cancel。

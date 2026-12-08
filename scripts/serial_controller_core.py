@@ -1,7 +1,7 @@
 # coding: utf-8
 """Big QMT 桥接控制台的无界面逻辑。
 
-GUI（tools/bridge_gui.py）和打包后的 exe 共用这里的配置解析、子进程命令、
+GUI（scripts/bridge_gui.py）和打包后的 exe 共用这里的配置解析、子进程命令、
 QMT 日志解码与 tail。模块不依赖 tkinter，便于单元测试。
 
 约束：这些代码全部在 QMT 进程之外运行；QMT 进程内的策略仍受仓库 AGENTS.md 的
@@ -37,8 +37,11 @@ DEFAULT_WINDOW_NAME = "qmt_bridge"
 DEFAULT_SHM_NAMESPACE = "qmt_shm"
 DEFAULT_SHM_MAX_REQUEST_BYTES = 1024 * 1024
 DEFAULT_SHM_MAX_RESPONSE_BYTES = 32 * 1024 * 1024
+DEFAULT_SHM_MAX_MEMORY_MB = 512
+DEFAULT_SHM_MIN_FREE_VIRTUAL_MB = 1024
 MIN_SHM_SLOT_BYTES = 4096
 MAX_SHM_SLOT_BYTES = 256 * 1024 * 1024
+MAX_SHM_MEMORY_MB = 1024 * 1024
 SIM_MATCH_MODES = ("limit_or_market", "instant", "pending")
 SIM_MATCH_MODE_LABELS = {
     "limit_or_market": "限价触价 / 市价即成 (limit_or_market)",
@@ -441,7 +444,7 @@ def _first_existing(paths, kind=os.path.isfile):
 
 
 def app_dir():
-    """exe 所在目录；源码运行时是 tools/ 目录。"""
+    """exe 所在目录；源码运行时是 scripts/ 目录。"""
     if getattr(sys, "frozen", False):
         return os.path.dirname(os.path.abspath(sys.executable))
     return os.path.dirname(os.path.abspath(__file__))
@@ -590,6 +593,13 @@ def _as_slot_size(value, name):
     return size
 
 
+def _as_memory_mb(value, name):
+    size = _as_int(value, name)
+    if not 0 <= size <= MAX_SHM_MEMORY_MB:
+        raise ConfigError("%s 须在 0 到 %s MB 之间" % (name, MAX_SHM_MEMORY_MB))
+    return size
+
+
 def parse_vk_timeout(value):
     message = "VK 桥接超时必须为大于 0 且不超过 60 的秒数"
     try:
@@ -658,6 +668,8 @@ class Config(object):
         self.shm_namespace = DEFAULT_SHM_NAMESPACE
         self.shm_max_request_bytes = DEFAULT_SHM_MAX_REQUEST_BYTES
         self.shm_max_response_bytes = DEFAULT_SHM_MAX_RESPONSE_BYTES
+        self.shm_max_memory_mb = DEFAULT_SHM_MAX_MEMORY_MB
+        self.shm_min_free_virtual_mb = DEFAULT_SHM_MIN_FREE_VIRTUAL_MB
         self.shm_bridge = True
         self.rpc_allow_order_methods = False
         self.sim_enabled = False
@@ -810,6 +822,10 @@ def load_config(overrides=None, env_file=None):
                            str(DEFAULT_SHM_MAX_REQUEST_BYTES))
     shm_max_response = pick("shm_max_response_bytes", "BIGQMT_SHM_MAX_RESPONSE_BYTES",
                             str(DEFAULT_SHM_MAX_RESPONSE_BYTES))
+    shm_max_memory = pick("shm_max_memory_mb", "BIGQMT_SHM_MAX_MEMORY_MB",
+                          str(DEFAULT_SHM_MAX_MEMORY_MB))
+    shm_min_free_virtual = pick("shm_min_free_virtual_mb", "BIGQMT_SHM_MIN_FREE_VIRTUAL_MB",
+                                str(DEFAULT_SHM_MIN_FREE_VIRTUAL_MB))
     shm_bridge_raw = overrides.get("shm_bridge")
     if shm_bridge_raw is None:
         shm_bridge_raw = values.get("BIGQMT_SHM_BRIDGE",
@@ -918,6 +934,9 @@ def load_config(overrides=None, env_file=None):
         shm_max_response_bytes=(_as_slot_size(shm_max_response, "BIGQMT_SHM_MAX_RESPONSE_BYTES")
                                 if adapter == "shm" else
                                 _as_int(shm_max_response, "BIGQMT_SHM_MAX_RESPONSE_BYTES")),
+        shm_max_memory_mb=_as_memory_mb(shm_max_memory, "BIGQMT_SHM_MAX_MEMORY_MB"),
+        shm_min_free_virtual_mb=_as_memory_mb(
+            shm_min_free_virtual, "BIGQMT_SHM_MIN_FREE_VIRTUAL_MB"),
         shm_bridge=_as_bool(shm_bridge_raw, default=True),
         rpc_allow_order_methods=_as_bool(rpc_allow_orders_raw, default=False),
         sim_enabled=_as_bool(sim_enabled_raw, default=False),
@@ -1292,6 +1311,7 @@ def child_env(config):
                 "BIGQMT_QMT_SERIAL_PORT", "BIGQMT_PIPE_NAME",
                 "BIGQMT_COPYDATA_WINDOW", "BIGQMT_SHM_NAMESPACE",
                 "BIGQMT_SHM_MAX_REQUEST_BYTES", "BIGQMT_SHM_MAX_RESPONSE_BYTES",
+                "BIGQMT_SHM_MAX_MEMORY_MB", "BIGQMT_SHM_MIN_FREE_VIRTUAL_MB",
                 "BIGQMT_SHM_BRIDGE", "BIGQMT_RPC_ALLOW_ORDER_METHODS",
                 "BIGQMT_SIM_ENABLED", "BIGQMT_SIM_INITIAL_CASH",
                 "BIGQMT_SIM_MATCH_MODE", "BIGQMT_SIM_T_PLUS_ONE",
@@ -1335,6 +1355,9 @@ def bridge_command(python_command, config):
             "--shm-namespace", config.shm_namespace,
             "--shm-max-request-bytes", str(config.shm_max_request_bytes),
             "--shm-max-response-bytes", str(config.shm_max_response_bytes),
+            "--shm-max-memory-mb", str(getattr(config, "shm_max_memory_mb", DEFAULT_SHM_MAX_MEMORY_MB)),
+            "--shm-min-free-virtual-mb", str(
+                getattr(config, "shm_min_free_virtual_mb", DEFAULT_SHM_MIN_FREE_VIRTUAL_MB)),
         ]
     command += [
         "--account-id", config.account,
@@ -1376,11 +1399,11 @@ def find_single_file_builder(config=None):
     base = app_dir()
     candidates = [
         os.path.join(base, "build_single_file.py"),
-        os.path.join(os.path.dirname(base), "tools", "build_single_file.py"),
+        os.path.join(os.path.dirname(base), "scripts", "build_single_file.py"),
     ]
     env_dir = getattr(config, "env_dir", "") if config is not None else ""
     if env_dir:
-        candidates.append(os.path.join(env_dir, "tools", "build_single_file.py"))
+        candidates.append(os.path.join(env_dir, "scripts", "build_single_file.py"))
     return _first_existing(candidates)
 
 
@@ -1421,6 +1444,8 @@ def _single_file_env_values(config):
             getattr(config, "shm_max_request_bytes", DEFAULT_SHM_MAX_REQUEST_BYTES)),
         "BIGQMT_SHM_MAX_RESPONSE_BYTES": str(
             getattr(config, "shm_max_response_bytes", DEFAULT_SHM_MAX_RESPONSE_BYTES)),
+        "BIGQMT_SHM_MIN_FREE_VIRTUAL_MB": str(
+            getattr(config, "shm_min_free_virtual_mb", DEFAULT_SHM_MIN_FREE_VIRTUAL_MB)),
         "BIGQMT_SIM_ENABLED": "1" if getattr(config, "sim_enabled", False) else "0",
         "BIGQMT_SIM_INITIAL_CASH": str(
             getattr(config, "sim_initial_cash", DEFAULT_SIM_INITIAL_CASH)),

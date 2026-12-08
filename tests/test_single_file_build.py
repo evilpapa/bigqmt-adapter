@@ -1,8 +1,8 @@
 """The single-file QMT builds must actually build and load (issues #56, #76).
 
 Some brokers' QMT sandboxes reject external imports and file loading outright,
-so the only way in is one self-contained strategy file. tools/build_single_file
-and tools/build_no_vk_single_file_flat generate those.
+so the only way in is one self-contained strategy file. scripts/build_single_file
+and scripts/build_no_vk_single_file_flat generate those.
 
 The flat builder execs every embedded module inside a ``def _mod_N():`` body.
 That is precisely the shape that made ``from xtquant.xtconstant import *`` a
@@ -26,7 +26,7 @@ import pytest
 
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-TOOLS = os.path.join(ROOT, "tools")
+SCRIPTS = os.path.join(ROOT, "scripts")
 
 BUILDERS = {
     "valkey": ("build_single_file.py", "utf-8"),
@@ -44,8 +44,8 @@ def build(kind):
     os.close(handle)
     env = dict(os.environ, BIGQMT_BUILD_OUT=out_path)
     completed = subprocess.run(
-        [sys.executable, os.path.join(TOOLS, script)],
-        cwd=TOOLS, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+        [sys.executable, os.path.join(SCRIPTS, script)],
+        cwd=SCRIPTS, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
     if completed.returncode != 0:
         raise AssertionError("%s failed:\n%s"
                              % (script, completed.stdout.decode("utf-8", "replace")))
@@ -66,7 +66,7 @@ def build_serial():
     with tempfile.TemporaryDirectory() as build_dir:
         (Path(build_dir) / ".env").write_text("BIGQMT_ADAPTER=serial\n", encoding="utf-8")
         completed = subprocess.run(
-            [sys.executable, os.path.join(TOOLS, script)],
+            [sys.executable, os.path.join(SCRIPTS, script)],
             cwd=build_dir, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
     if completed.returncode != 0:
         raise AssertionError("%s failed:\n%s"
@@ -106,6 +106,18 @@ class BuildsSucceedTest(unittest.TestCase):
             _path, source = build(kind)
             offenders = re.findall(r"^\s*from \S+ import \*\s*$", source, re.M)
             self.assertEqual(offenders, [], "%s build: %s" % (kind, offenders))
+
+    def test_builder_matches_packaged_singlefile_template(self):
+        """Recurring ablation failure guard: editing scripts/build_single_file.py
+        without syncing src/bigqmt_signal_trader/_singlefile/build_single_file.py.txt
+        must fail here immediately, not only in test_architecture.py."""
+        builder = Path(SCRIPTS) / "build_single_file.py"
+        packaged = Path(ROOT) / "src" / "bigqmt_signal_trader" / "_singlefile" / "build_single_file.py.txt"
+        self.assertEqual(
+            builder.read_bytes(),
+            packaged.read_bytes(),
+            "scripts/build_single_file.py diverged from src/bigqmt_signal_trader/_singlefile/build_single_file.py.txt; copy it to keep packaged builds in sync.",
+        )
 
 
 class ConfigBlockTest(unittest.TestCase):
@@ -200,7 +212,7 @@ def test_builder_bakes_strategy_settings_from_local_env(
     )
     artifact = tmp_path / "strategy.py"
     subprocess.run(
-        [sys.executable, os.path.join(TOOLS, "build_single_file.py")],
+        [sys.executable, os.path.join(SCRIPTS, "build_single_file.py")],
         cwd=tmp_path,
         env=dict(os.environ, BIGQMT_BUILD_OUT=str(artifact)),
         check=True,
@@ -268,7 +280,7 @@ def test_builder_bakes_transport_and_endpoints_from_local_env(
         (tmp_path / ".env").write_text(dotenv_text, encoding="utf-8-sig")
     artifact = tmp_path / "strategy.py"
     subprocess.run(
-        [sys.executable, os.path.join(TOOLS, "build_single_file.py")],
+        [sys.executable, os.path.join(SCRIPTS, "build_single_file.py")],
         cwd=tmp_path,
         env=dict(os.environ, BIGQMT_BUILD_OUT=str(artifact)),
         check=True,
@@ -293,7 +305,7 @@ def test_builder_rejects_invalid_transport_env(tmp_path, dotenv_text, expected_e
     (tmp_path / ".env").write_text(dotenv_text, encoding="utf-8")
     artifact = tmp_path / "strategy.py"
     completed = subprocess.run(
-        [sys.executable, os.path.join(TOOLS, "build_single_file.py")],
+        [sys.executable, os.path.join(SCRIPTS, "build_single_file.py")],
         cwd=tmp_path,
         env=dict(os.environ, BIGQMT_BUILD_OUT=str(artifact), PYTHONIOENCODING="utf-8"),
         capture_output=True,
@@ -306,7 +318,7 @@ def test_builder_rejects_invalid_transport_env(tmp_path, dotenv_text, expected_e
 
 class EmbeddedContentTest(unittest.TestCase):
     def test_both_builds_embed_the_whole_package(self):
-        sys.path.insert(0, TOOLS)
+        sys.path.insert(0, SCRIPTS)
         import build_single_file
 
         package = os.path.join(ROOT, "src", "bigqmt_signal_trader")
@@ -337,7 +349,7 @@ class EmbeddedContentTest(unittest.TestCase):
         """An earlier attempt at trimming this build excluded a module that was
         imported at the top level of another, and it died on load instead of at
         build time."""
-        sys.path.insert(0, TOOLS)
+        sys.path.insert(0, SCRIPTS)
         import build_single_file
 
         top_dir, package_dir = build_single_file.resolve_source_dirs()
@@ -351,7 +363,7 @@ class EmbeddedContentTest(unittest.TestCase):
 class SimulatorTest(unittest.TestCase):
     def run_simulator(self, *args):
         return subprocess.run(
-            [sys.executable, os.path.join(TOOLS, "simulate_qmt.py"), *args],
+            [sys.executable, os.path.join(SCRIPTS, "simulate_qmt.py"), *args],
             cwd=ROOT,
             env=dict(os.environ, BIGQMT_ACCOUNT_ID="ignored", BIGQMT_VK_PORT="invalid"),
             stdout=subprocess.PIPE, stderr=subprocess.STDOUT, encoding="utf-8", timeout=15,
@@ -418,7 +430,7 @@ serial.Serial = unavailable_port
             )
             artifact = Path(build_dir) / "sim_strategy.py"
             built = subprocess.run(
-                [sys.executable, os.path.join(TOOLS, "build_single_file.py")],
+                [sys.executable, os.path.join(SCRIPTS, "build_single_file.py")],
                 cwd=build_dir,
                 env=dict(os.environ, BIGQMT_BUILD_OUT=str(artifact)),
                 stdout=subprocess.PIPE,

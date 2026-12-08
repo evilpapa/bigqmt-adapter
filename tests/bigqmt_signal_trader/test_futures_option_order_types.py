@@ -6,7 +6,7 @@
 
 数值全部对着官方枚举核过，不是按数字规律推的：
 https://dict.thinktrader.net/innerApi/enum_constants.html?id=NF25nX
-（本仓库 docs/BIGQMT_INNER_PYTHON_API_REFERENCE.md 10.1 节是它的抄录）
+（本仓库 docs/QMT_PYTHON_API.md 10.1 节是它的抄录）
 
 两个容易踩的地方，各有一组用例钉住：
 

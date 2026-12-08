@@ -352,14 +352,14 @@ def _materialize_packaged_builder(script):
 def build_single_file(repo_root, deployment, answers, out_path=None):
     """运行构建器并把向导配置写入产物。"""
     script, default_name, encoding = BUILDERS[deployment]
-    builder = os.path.join(repo_root, "tools", script)
+    builder = os.path.join(repo_root, "scripts", script)
     if not os.path.exists(builder):
         builder = _materialize_packaged_builder(script)
     if builder is None:
         raise ValueError(
             "找不到构建器 %s（已检查 %s 和安装包内的 "
             "bigqmt_signal_trader/_singlefile）。请升级 bigqmt-adapter，"
-            "或通过 --repo-root 指定源码仓库。" % (script, os.path.join(repo_root, "tools", script)))
+            "或通过 --repo-root 指定源码仓库。" % (script, os.path.join(repo_root, "scripts", script)))
     target = out_path or os.path.join(os.getcwd(), default_name)
     env = dict(os.environ, BIGQMT_BUILD_OUT=target, PYTHONIOENCODING="utf-8")
     try:
@@ -446,7 +446,7 @@ def main(argv=None):
     parser.add_argument("--force", action="store_true",
                         help="已存在的文件直接覆盖，不再询问")
     parser.add_argument("--repo-root", default=None,
-                        help="仓库根目录（单文件构建需要 tools/ 下的生成器）")
+                        help="仓库根目录（单文件构建需要 scripts/ 下的生成器）")
     args = parser.parse_args(argv)
 
     repo_root = args.repo_root or os.path.dirname(

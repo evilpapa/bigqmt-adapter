@@ -15,12 +15,12 @@ import sys
 import time
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
-SRC = os.path.join(ROOT, "src")
+SRC = os.path.join(ROOT, "../src")
 
 # 测试分组（组名、路径、是否需要在线服务）
 GROUPS = [
-    ("signal_trader", [os.path.join("tests", "bigqmt_signal_trader")], False),
-    ("backtest", [os.path.join("tests", "bigqmt_backtest")], False),
+    ("signal_trader", [os.path.join("../tests", "bigqmt_signal_trader")], False),
+    ("backtest", [os.path.join("../tests", "bigqmt_backtest")], False),
 ]
 LIVE_GROUP = ("live_api", ["test_all_apis.py"], True)
 

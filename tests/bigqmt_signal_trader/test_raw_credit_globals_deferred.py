@@ -1,7 +1,7 @@
 # coding: utf-8
 """#204 / #205：真两融账户体检报告暴露的两个问题（#201 的后续）。
 
-一位有两融账户的用户跑 tools/credit_api_report.py 回报，同一次运行里：
+一位有两融账户的用户跑 scripts/credit_api_report.py 回报，同一次运行里：
 
   query_stk_compacts      -> get_unclosed_compacts      52 行
   get_unclosed_compacts   -> get_unclosed_compacts       0 行   <-- 直连的空

@@ -336,8 +336,8 @@ class ArchitectureBoundaryTest(unittest.TestCase):
         self.assertEqual(shadows, [], "Shadowed top-level definitions found: %r" % (shadows,))
 
     def test_single_file_builder_and_packaged_template_are_identical(self):
-        """tools/build_single_file.py and its packaged .txt template must stay byte-identical."""
-        builder = os.path.join(ROOT, "tools", "build_single_file.py")
+        """scripts/build_single_file.py and its packaged .txt template must stay byte-identical."""
+        builder = os.path.join(ROOT, "scripts", "build_single_file.py")
         packaged = os.path.join(
             SRC, "bigqmt_signal_trader", "_singlefile", "build_single_file.py.txt"
         )
@@ -348,7 +348,7 @@ class ArchitectureBoundaryTest(unittest.TestCase):
         self.assertEqual(
             builder_bytes,
             packaged_bytes,
-            "tools/build_single_file.py diverged from _singlefile/build_single_file.py.txt",
+            "scripts/build_single_file.py diverged from _singlefile/build_single_file.py.txt",
         )
 
     def test_decomposed_module_size_ratchets(self):

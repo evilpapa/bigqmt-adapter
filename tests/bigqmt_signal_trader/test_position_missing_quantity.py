@@ -9,7 +9,7 @@ The row's "unknown" was lost in the adapter, so even the public raw RPC
 could not recover it.
 
 The three are unconditional ``int`` members of big QMT's POSITION struct
-(docs/BIGQMT_INNER_PYTHON_API_REFERENCE.md lists them with no 股票不适用
+(docs/QMT_PYTHON_API.md lists them with no 股票不适用
 caveat, unlike the futures-only fields around them), and #81 cross-checked
 them on six live stock positions. A row without one is malformed by the
 terminal's own contract. Reporting it as 0 is the worst answer: a strategy

@@ -43,7 +43,7 @@ flowchart LR
 pip install ".[valkey]"
 ```
 
-项目要求 **Python 3.12 版本**，适用于客户端、QMT 策略和独立串口桥接。直连 Valkey 的 QMT 策略需在实际运行的解释器中安装 `valkey`。客户端和策略可连接同一个 Valkey 服务。部署步骤见[使用指南](docs/USER_GUIDE.md)。
+项目要求 **Python 3.12 版本**，适用于客户端、QMT 策略和独立串口桥接。直连 Valkey 的 QMT 策略需在实际运行的解释器中安装 `valkey`。客户端和策略可连接同一个 Valkey 服务。
 
 外部客户端、CLI 和串口桥接会读取启动目录中的 `.env`。可参照 [`.env.example`](.env.example) 设置 `BIGQMT_ACCOUNT_ID` 和 Valkey 连接参数。显式传入的参数优先，其次是 `.env`，再按各入口原有顺序读取其他配置。QMT 策略沿用部署配置和进程环境，`bigqmt-init` 可在 QMT 外读取 `.env` 的账号和 Valkey 分项值，作为生成部署配置的默认值。
 
@@ -51,16 +51,10 @@ Windows 客户端，用于控制串口 / 命名管道 / 窗口消息 / 共享内
 
 ![demo](docs/images/serial_bridge.png)
 
-## 文档导读
+## 契约与验证
 
-- [使用指南](docs/USER_GUIDE.md)：功能、配置与排错
-- [部署快速开始](docs/DEPLOY_QUICKSTART.md)；
-- [RPC API 参考](docs/RPC_API_REFERENCE.md)；
-- [传输层](docs/RPC_TRANSPORTS.md)：串口、Windows 本机命名管道、窗口消息（WM_COPYDATA）与共享内存配置
-- [仿真环境与远程部署](docs/SIMULATION_AND_REMOTE_DEPLOY.md)：非交易时段 QMT 内存仿真撮合、GUI 设置与 Linux 远程单文件部署/QMT 启停
-- [策略转换工具](docs/MiniQMT_2_BigQMT-Skill/README.md)；
-- [延迟报告](docs/LATENCY_REPORT.md)
-- 实现细节和行为契约见 `src/` 与 `tests/`。
+- 实现细节、架构边界与行为契约以 `src/` 和 `tests/` 为准（参见 [AGENTS.md](AGENTS.md) 中的守护测试集）。
+- 版本变更记录见 [CHANGELOG.md](CHANGELOG.md)。
 
 ## License
 

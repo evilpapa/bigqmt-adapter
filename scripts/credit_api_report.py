@@ -10,7 +10,7 @@
 
 用法::
 
-    python tools/credit_api_report.py
+    python scripts/credit_api_report.py
 
 配置和 test_all_apis.py 一样，从 bigqmt_signal_trader_qmt_config 或环境变量
 读，不用改脚本。可选参数::

@@ -9,7 +9,7 @@ from unittest.mock import Mock
 import pytest
 
 pytest.importorskip("tkinter")
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 
 import bridge_gui as gui
 
@@ -480,6 +480,39 @@ def test_settings_rejects_same_bridge_and_qmt_serial_port(app, monkeypatch, tmp_
     showerror.assert_called_once()
     assert not env_file.exists()
     gui.threading.Thread.assert_not_called()
+
+
+def test_settings_saves_shm_memory_limits_and_rejects_negative(app, monkeypatch, tmp_path):
+    env_file = tmp_path / ".env"
+    app.config = gui.core.Config(env_file=str(env_file))
+    app.config_var = Mock()
+    monkeypatch.setattr(gui.messagebox, "showwarning", Mock())
+    showerror = Mock()
+    monkeypatch.setattr(gui.messagebox, "showerror", showerror)
+    fields = {
+        "adapter": "shm", "port": "COM11", "baudrate": "921600",
+        "max_frame": "8388608", "pipe_name": "pipe-a",
+        "window_name": "window-a", "shm_namespace": "shm-a",
+        "shm_max_request": "4096", "shm_max_response": "65536",
+        "shm_max_memory": "-1", "shm_min_free_virtual": "1024",
+        "shm_bridge": True,
+        "account": "test-account", "qmt_dir": str(tmp_path), "qmt_mode": "exe",
+        "qmt_exe": "", "login_user": "", "login_password": "", "pubsub": False,
+        "vk_timeout": "5",
+    }
+
+    _save_dialog(app, monkeypatch, fields)
+    showerror.assert_called_once()
+    assert not env_file.exists()
+
+    fields["shm_max_memory"] = "384"
+    fields["shm_min_free_virtual"] = "1536"
+    _save_dialog(app, monkeypatch, fields)
+    assert app.config.shm_max_memory_mb == 384
+    assert app.config.shm_min_free_virtual_mb == 1536
+    reloaded = gui.core.load_config(env_file=str(env_file))
+    assert reloaded.shm_max_memory_mb == 384
+    assert reloaded.shm_min_free_virtual_mb == 1536
 
 
 def test_settings_saves_sim_config_and_regenerates_sim_single_file(app, monkeypatch, tmp_path):

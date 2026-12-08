@@ -296,12 +296,12 @@ class SingleFileInjectionTest(unittest.TestCase):
 
 
 class SingleFileFromPipInstallTest(unittest.TestCase):
-    """pip 安装不带 tools/，单文件构建必须能吃包内副本（用户实测踩过：
-    builder not found: ...miniconda3\\Lib\\tools\\build_single_file.py）。"""
+    """pip 安装不带 scripts/，单文件构建必须能吃包内副本（用户实测踩过：
+    builder not found: ...miniconda3\\Lib\\scripts\\build_single_file.py）。"""
 
     def setUp(self):
         self.tmp = tempfile.mkdtemp()
-        self.bogus_root = os.path.join(self.tmp, "no-tools-here")
+        self.bogus_root = os.path.join(self.tmp, "no-scripts-here")
         os.makedirs(self.bogus_root)
 
     def _answers(self, **overrides):

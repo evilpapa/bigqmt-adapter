@@ -12,11 +12,11 @@ Windows 本机 Python 客户端以 ``transport="shm"`` 直连的模式。
 
 源码运行：
 
-    python tools/bridge_gui.py
+    python scripts/bridge_gui.py
 
 打包成单文件 exe：
 
-    python tools/build_gui_exe.py
+    python scripts/build_gui_exe.py
 """
 
 import argparse
@@ -155,6 +155,10 @@ class SettingsDialog(tk.Toplevel):
         self.shm_namespace = tk.StringVar(value=cfg.shm_namespace)
         self.shm_max_request = tk.StringVar(value=str(cfg.shm_max_request_bytes))
         self.shm_max_response = tk.StringVar(value=str(cfg.shm_max_response_bytes))
+        self.shm_max_memory = tk.StringVar(
+            value=str(getattr(cfg, "shm_max_memory_mb", core.DEFAULT_SHM_MAX_MEMORY_MB)))
+        self.shm_min_free_virtual = tk.StringVar(
+            value=str(getattr(cfg, "shm_min_free_virtual_mb", core.DEFAULT_SHM_MIN_FREE_VIRTUAL_MB)))
         self.shm_bridge = tk.BooleanVar(value=bool(getattr(cfg, "shm_bridge", True)))
         self.rpc_allow_order_methods = tk.BooleanVar(
             value=bool(getattr(cfg, "rpc_allow_order_methods", False)))
@@ -254,12 +258,16 @@ class SettingsDialog(tk.Toplevel):
         self._label_entry(shm_frame, 0, "命名空间", self.shm_namespace, width=18, column=0)
         self._label_entry(shm_frame, 0, "请求槽大小（字节）", self.shm_max_request, width=12, column=2)
         self._label_entry(shm_frame, 0, "应答槽大小（字节）", self.shm_max_response, width=12, column=4)
+        self._label_entry(shm_frame, 1, "桥接内存上限（MB）", self.shm_max_memory, width=12, column=0)
+        self._label_entry(
+            shm_frame, 1, "系统剩余虚拟内存下限（MB）", self.shm_min_free_virtual, width=12, column=2)
         self.shm_bridge_check = ttk.Checkbutton(
             shm_frame,
             text="启用独立桥接接回 VK（关闭则仅 Windows 本机 Python 直连）",
             variable=self.shm_bridge,
             command=self._on_adapter_changed)
         self.shm_bridge_check.grid(row=1, column=0, columnspan=6, sticky="w", pady=(2, 0))
+        self.shm_bridge_check.grid(row=2, column=0, columnspan=6, sticky="w", pady=(3, 0))
         self.mode_frames["shm"] = shm_frame
 
         for mode_frame in self.mode_frames.values():
@@ -522,6 +530,10 @@ class SettingsDialog(tk.Toplevel):
                                         str(core.DEFAULT_SHM_MAX_REQUEST_BYTES)))
             shm_max_response = int(value("shm_max_response",
                                          str(core.DEFAULT_SHM_MAX_RESPONSE_BYTES)))
+            shm_max_memory = int(value("shm_max_memory",
+                                       str(core.DEFAULT_SHM_MAX_MEMORY_MB)))
+            shm_min_free_virtual = int(value("shm_min_free_virtual",
+                                             str(core.DEFAULT_SHM_MIN_FREE_VIRTUAL_MB)))
             if adapter == "serial":
                 if not port:
                     raise ValueError("桥接串口不能为空")
@@ -544,6 +556,10 @@ class SettingsDialog(tk.Toplevel):
                 if not core.MIN_SHM_SLOT_BYTES <= size <= core.MAX_SHM_SLOT_BYTES:
                     raise ValueError("%s须在 %s 到 %s 字节之间" % (
                         label, core.MIN_SHM_SLOT_BYTES, core.MAX_SHM_SLOT_BYTES))
+            for label, limit in (("桥接内存上限", shm_max_memory),
+                                 ("系统剩余虚拟内存下限", shm_min_free_virtual)):
+                if not 0 <= limit <= core.MAX_SHM_MEMORY_MB:
+                    raise ValueError("%s须在 0 到 %s MB 之间" % (label, core.MAX_SHM_MEMORY_MB))
             account = self.account.get().strip()
             if not account:
                 raise ValueError("BIGQMT 资金账号不能为空")
@@ -623,6 +639,8 @@ class SettingsDialog(tk.Toplevel):
             "BIGQMT_SHM_NAMESPACE": shm_namespace,
             "BIGQMT_SHM_MAX_REQUEST_BYTES": str(shm_max_request),
             "BIGQMT_SHM_MAX_RESPONSE_BYTES": str(shm_max_response),
+            "BIGQMT_SHM_MAX_MEMORY_MB": str(shm_max_memory),
+            "BIGQMT_SHM_MIN_FREE_VIRTUAL_MB": str(shm_min_free_virtual),
             "BIGQMT_SHM_BRIDGE": "1" if shm_bridge else "0",
             "BIGQMT_RPC_ALLOW_ORDER_METHODS": "1" if rpc_allow_order_methods else "0",
             "BIGQMT_SIM_ENABLED": "1" if sim_enabled else "0",
@@ -671,6 +689,8 @@ class SettingsDialog(tk.Toplevel):
             "shm_namespace": shm_namespace,
             "shm_max_request_bytes": shm_max_request,
             "shm_max_response_bytes": shm_max_response,
+            "shm_max_memory_mb": shm_max_memory,
+            "shm_min_free_virtual_mb": shm_min_free_virtual,
             "shm_bridge": shm_bridge,
             "rpc_allow_order_methods": rpc_allow_order_methods,
             "sim_enabled": sim_enabled,
@@ -1041,6 +1061,14 @@ class SerialControllerApp(object):
             ("sim_init_from_qmt", getattr(config, "sim_init_from_qmt", False)),
         ):
             setattr(config, key, settings.get(key, default))
+        config.shm_max_memory_mb = int(settings.get(
+            "shm_max_memory_mb",
+            getattr(config, "shm_max_memory_mb", core.DEFAULT_SHM_MAX_MEMORY_MB),
+        ))
+        config.shm_min_free_virtual_mb = int(settings.get(
+            "shm_min_free_virtual_mb",
+            getattr(config, "shm_min_free_virtual_mb", core.DEFAULT_SHM_MIN_FREE_VIRTUAL_MB),
+        ))
         config.qmt_serial_port = (
             str(settings.get(
                 "qmt_serial_port",
@@ -1077,6 +1105,8 @@ class SerialControllerApp(object):
             "BIGQMT_SHM_NAMESPACE": config.shm_namespace,
             "BIGQMT_SHM_MAX_REQUEST_BYTES": str(config.shm_max_request_bytes),
             "BIGQMT_SHM_MAX_RESPONSE_BYTES": str(config.shm_max_response_bytes),
+            "BIGQMT_SHM_MAX_MEMORY_MB": str(config.shm_max_memory_mb),
+            "BIGQMT_SHM_MIN_FREE_VIRTUAL_MB": str(config.shm_min_free_virtual_mb),
             "BIGQMT_SHM_BRIDGE": "1" if config.shm_bridge else "0",
             "BIGQMT_RPC_ALLOW_ORDER_METHODS": "1" if config.rpc_allow_order_methods else "0",
             "BIGQMT_SIM_ENABLED": "1" if config.sim_enabled else "0",
@@ -1895,6 +1925,10 @@ def parse_args(argv=None):
     parser.add_argument("--pipe-name", default="", help="命名管道模式的管道名")
     parser.add_argument("--window-name", default="", help="窗口消息模式的窗口名")
     parser.add_argument("--shm-namespace", default="", help="共享内存模式的命名空间")
+    parser.add_argument("--shm-max-memory-mb", type=int, default=None,
+                        help="共享内存桥接进程内存上限（MB，0=不限制）")
+    parser.add_argument("--shm-min-free-virtual-mb", type=int, default=None,
+                        help="共享内存模式系统剩余虚拟内存下限（MB，0=不限制）")
     parser.add_argument("--shm-bridge", dest="shm_bridge", action="store_const",
                         const=True, default=None,
                         help="共享内存模式启用独立桥接接回 VK（默认）")
@@ -1930,6 +1964,8 @@ def build_overrides(args):
         "pipe_name": args.pipe_name or None,
         "window_name": args.window_name or None,
         "shm_namespace": args.shm_namespace or None,
+        "shm_max_memory_mb": args.shm_max_memory_mb,
+        "shm_min_free_virtual_mb": args.shm_min_free_virtual_mb,
         "shm_bridge": args.shm_bridge,
         "max_frame_bytes": args.max_frame_bytes,
         "python": args.python or None,

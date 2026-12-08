@@ -117,7 +117,7 @@ def _build_pipe_strategy(tmp_path, name):
     env = {key: value for key, value in os.environ.items() if not key.startswith("BIGQMT_")}
     env.update(BIGQMT_BUILD_OUT=str(artifact), BIGQMT_ACCOUNT_ID="qmt-simulator",
                BIGQMT_VK_PORT="unused-bad-port", PYTHONIOENCODING="utf-8")
-    subprocess.run([sys.executable, str(ROOT / "tools/build_single_file.py")],
+    subprocess.run([sys.executable, str(ROOT / "scripts/build_single_file.py")],
                    cwd=tmp_path, env=env, check=True, capture_output=True, timeout=20)
     return artifact, env
 
@@ -172,7 +172,7 @@ print('QMT pipe simulation passed')
 
 
 def _sim_args(artifact, mode):
-    return [sys.executable, "-c", _SIMULATOR, str(ROOT / "tools"), str(artifact), mode]
+    return [sys.executable, "-c", _SIMULATOR, str(ROOT / "scripts"), str(artifact), mode]
 
 
 @windows

@@ -13,7 +13,7 @@ sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "src"))
 
 from bigqmt_signal_trader import order_audit
-from tools.simulate_qmt import ACCOUNT, MockOrderRpc
+from scripts.simulate_qmt import ACCOUNT, MockOrderRpc
 
 
 def order_request(request_id="private-id-1", **params):
@@ -143,7 +143,7 @@ def test_stdio_mock_preserves_delayed_order_trade_identity_and_strategy_filterin
         for name in ("grid_demo", "QMT_SIM_BRIDGE", ""):
             inputs.append({"method": method, "params": {"strategy_name": name}})
     completed = subprocess.run(
-        [sys.executable, str(ROOT / "tools/simulate_qmt.py"), "--mock-orders"],
+        [sys.executable, str(ROOT / "scripts/simulate_qmt.py"), "--mock-orders"],
         input="\n".join(map(json.dumps, inputs)), capture_output=True, text=True, check=True,
     )
     initial, dedup, early, order_event, trade_event, *queries = map(json.loads, completed.stdout.splitlines())

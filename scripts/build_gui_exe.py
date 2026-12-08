@@ -1,8 +1,8 @@
 # coding: utf-8
-"""把 tools/bridge_gui.py 打包成单文件 Windows exe。
+"""把 scripts/bridge_gui.py 打包成单文件 Windows exe。
 
     python -m pip install pyinstaller
-    python tools/build_gui_exe.py
+    python scripts/build_gui_exe.py
 
 产物：dist/BigQMTSerialController.exe
 
@@ -17,7 +17,7 @@ import sys
 
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SCRIPT = os.path.join(ROOT, "tools", "bridge_gui.py")
+SCRIPT = os.path.join(ROOT, "scripts", "bridge_gui.py")
 NAME = "BigQMTSerialController"
 DIST_DIR = os.path.join(ROOT, "dist")
 BUILD_DIR = os.path.join(ROOT, "build", "pyinstaller")
@@ -35,7 +35,7 @@ def main():
         "--noconfirm", "--clean",
         "--onefile", "--windowed",
         "--name", NAME,
-        "--paths", os.path.join(ROOT, "tools"),
+        "--paths", os.path.join(ROOT, "scripts"),
         # psutil 让 QMT 进程检测在 wmic 被移除的 Windows 上也能用；
         # 构建环境没装时 PyInstaller 只会告警，回退到 wmic。
         "--hidden-import", "psutil",

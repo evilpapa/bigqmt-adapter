@@ -4,7 +4,7 @@ status_msg and error_msg both came back empty, so a rejection like
 "[COUNTER] 资金可用余额不足，尚需[4789.630]" surfaced as a failure with no cause.
 
 Field names come from the official table in
-docs/BIGQMT_INNER_PYTHON_API_REFERENCE.md: m_strCancelInfo is 废单原因 (the
+docs/QMT_PYTHON_API.md: m_strCancelInfo is 废单原因 (the
 counter's text lands there), m_strErrorMsg is 状态信息.
 """
 

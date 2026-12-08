@@ -1,5 +1,5 @@
 # coding: utf-8
-"""tools/credit_api_report.py —— 两融只读体检报告工具。
+"""scripts/credit_api_report.py —— 两融只读体检报告工具。
 
 这个工具存在的理由是维护者没有两融账户：两融那一整片只能靠别人跑一次回报。
 所以它自己必须是对的，否则收回来的报告会把人带偏。这组用例钉住三件事：
@@ -17,7 +17,7 @@ import unittest
 
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-sys.path.insert(0, os.path.join(ROOT, "tools"))
+sys.path.insert(0, os.path.join(ROOT, "scripts"))
 sys.path.insert(0, os.path.join(ROOT, "src"))
 
 import credit_api_report as rep  # noqa: E402
@@ -49,7 +49,7 @@ class ReadOnlyTest(unittest.TestCase):
                 "非查询方法进了清单: %s" % method)
 
     def test_source_never_calls_an_order_entry_point(self):
-        text = io.open(os.path.join(ROOT, "tools", "credit_api_report.py"),
+        text = io.open(os.path.join(ROOT, "scripts", "credit_api_report.py"),
                        encoding="utf-8").read()
         for bad in ("passorder", "order_stock", "submit_order", "cancel_order"):
             self.assertNotIn('"%s"' % bad, text)

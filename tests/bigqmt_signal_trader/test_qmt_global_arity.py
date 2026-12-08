@@ -18,7 +18,7 @@ ArgumentError 吞掉返回空，从客户端看和「这台终端没这个功能
 把所有调用点扫出来，和下面这张按官方参考手抄的签名表比对。写错参数个数
 从此是「测试红」，不是「线上静默返回空」。
 
-签名表的出处一律是 docs/BIGQMT_INNER_PYTHON_API_REFERENCE.md，条目号写在
+签名表的出处一律是 docs/QMT_PYTHON_API.md，条目号写在
 每一行后面，改之前先去核对文档。
 """
 import ast
@@ -34,7 +34,7 @@ sys.path.insert(0, os.path.join(ROOT, "src"))
 RPC_SOURCE = os.path.join(ROOT, "src", "bigqmt_signal_trader", "vk_rpc.py")
 
 # QMT 全局函数 -> (最少参数, 最多参数)。None 表示不限。
-# 出处：docs/BIGQMT_INNER_PYTHON_API_REFERENCE.md，条目号见注释。
+# 出处：docs/QMT_PYTHON_API.md，条目号见注释。
 OFFICIAL_ARITY = {
     "get_assure_contract": (1, 1),              # 6.12  (accId)
     "get_enable_short_contract": (1, 1),        # 6.12  (accId)
@@ -98,7 +98,7 @@ class QmtGlobalArityTest(unittest.TestCase):
         self.assertEqual(
             missing, [],
             "这些 QMT 全局函数被调用但没登记官方签名，去 "
-            "docs/BIGQMT_INNER_PYTHON_API_REFERENCE.md 查了以后补进 "
+            "docs/QMT_PYTHON_API.md 查了以后补进 "
             "OFFICIAL_ARITY: %s" % missing)
 
     def test_the_probe_calls_them_with_the_right_arity_too(self):

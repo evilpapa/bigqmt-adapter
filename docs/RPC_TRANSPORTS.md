@@ -2,7 +2,7 @@
 
 RPC 支持 `valkey`（默认）、`serial`、`pipe`（Windows 本机命名管道）、`copydata`（Windows 窗口消息 `WM_COPYDATA`）和 `shm`（Windows 本机共享内存）。四种本机 IPC 适配器均可通过 Windows 独立桥接接回 VK；其中 `shm` 同时保留 **Windows 本机 Python 环境直连**（无需桥接和 VK），两种调用方式可独立使用，也可共享同一 QMT 共享内存端点共存。客户端、QMT 策略及独立桥接均需 **Python 3.12+**。
 
-Windows 图形控制台（`tools/bridge_gui.py`）可在 `serial` / `pipe` / `copydata` / `shm` 四种本机适配器之间切换：默认均启动对应独立桥接进程，`shm` 模式还提供「启用独立桥接接回 VK」开关（关闭后仅负责 QMT 启停和日志，供本机 Python 直连）。适配器、端点和 VK 配置由控制台写入 `.env`（`BIGQMT_ADAPTER`、`BIGQMT_PIPE_NAME`、`BIGQMT_COPYDATA_WINDOW`、`BIGQMT_SHM_*`、`BIGQMT_SHM_BRIDGE`、`BIGQMT_SHM_VK_URL` 等），QMT 侧 `BIGQMT_CONFIG` 须使用相同 `transport` 和端点参数。
+Windows 图形控制台（`scripts/bridge_gui.py`）可在 `serial` / `pipe` / `copydata` / `shm` 四种本机适配器之间切换：默认均启动对应独立桥接进程，`shm` 模式还提供「启用独立桥接接回 VK」开关（关闭后仅负责 QMT 启停和日志，供本机 Python 直连）。适配器、端点和 VK 配置由控制台写入 `.env`（`BIGQMT_ADAPTER`、`BIGQMT_PIPE_NAME`、`BIGQMT_COPYDATA_WINDOW`、`BIGQMT_SHM_*`、`BIGQMT_SHM_BRIDGE`、`BIGQMT_SHM_VK_URL` 等），QMT 侧 `BIGQMT_CONFIG` 须使用相同 `transport` 和端点参数。
 
 - **配置位置**：服务端在 `bigqmt_signal_trader_qmt_config.py`、客户端在 `bigqmt_signal_trader_client_config.py` 配置 `BIGQMT_CONFIG`（`bigqmt-init` 可生成 VK 配置）。
 - **VK 依赖与连接**：外部客户端装 `bigqmt-adapter[valkey]`，直连 VK 的 QMT 策略装 `valkey>=6.1,<7`。连接支持 `host`/`port`/`db` 分项或 `url`（`valkey://`、`redis://` 均由 `valkey` 处理）：
@@ -118,7 +118,7 @@ QMT 模型交易（SHM 服务端） ←→ Windows 共享内存 ←→ Windows �
    # 源码环境：python -m bigqmt_signal_trader.shm_vk_bridge --shm-namespace qmt_shm
    ```
 
-   也可在图形控制台（`tools/bridge_gui.py`）中选择「共享内存」并保持勾选「启用独立桥接接回 VK」一键启动。桥接可早于 QMT 启动，待 QMT 策略建立共享内存服务端后自动输出 `QMT 共享内存会话已就绪`；外部客户端继续使用 `transport="valkey"` 调用，并支持桥接侧 VK 快照缓存与异步下载。
+   也可在图形控制台（`scripts/bridge_gui.py`）中选择「共享内存」并保持勾选「启用独立桥接接回 VK」一键启动。桥接可早于 QMT 启动，待 QMT 策略建立共享内存服务端后自动输出 `QMT 共享内存会话已就绪`；外部客户端继续使用 `transport="valkey"` 调用，并支持桥接侧 VK 快照缓存与异步下载。
 
 3. **方式 2：Windows 本机 Python 环境直连**（也可写入客户端 `BIGQMT_CONFIG`，无需启动桥接和 VK）：
 

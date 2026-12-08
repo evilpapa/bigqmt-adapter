@@ -2,17 +2,15 @@
 
 ## 1. 保存密码和自动登录
 
-找到了，两处配置都在同一个文件里：D:\gjzq_qmt_ceshi_new\userdata\users\<资金账号>\Config.xml（每个登录过的账号一份）。
-
-1) 自动登录
-第 1145 行：
+配置文件 `<QMT安装目录>\userdata\users\<资金账号>\Config.xml`。
 
 ```xml
-  <autoLoginSetting auto_login="1" key_password=""/>
-```
+<!-- #L1145 自动登录 -->
+<!-- auto_login="1" 开 / "0" 关 -->
+<autoLoginSetting auto_login="1" key_password=""/> 
 
-- auto_login="1" 开 / "0" 关
-- key_password 是自动登录的附加校验密码，当前两个账号都为空（即启动直接登录、不再输密码）
+
+```
 
 2) 保存密码（记住密码）
 <Accounts> 段里的账号节点自带 password 属性：

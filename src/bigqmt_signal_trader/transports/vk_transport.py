@@ -294,11 +294,10 @@ class VkTransport(RpcTransport):
         request = _loads(raw_payload)
         self.deliver(request)
 
-    def send_response(self, request, response):
-        """将响应分发到 reply_key、reply_list 和 reply_channel。"""
-        request_id = response.get("request_id") or request.get("request_id") or ""
-        account_id = response.get("account_id") or request.get("account_id") or self.account_id
-        payload = json.dumps(response, ensure_ascii=False)
+    def send_raw_response(self, request, payload, request_id="", account_id=""):
+        """直接将已编码的 UTF-8 JSON 响应（str 或 bytes）分发到 reply_key/list/channel。"""
+        request_id = request_id or request.get("request_id") or ""
+        account_id = account_id or request.get("account_id") or self.account_id
         ttl_seconds = int(request.get("ttl_seconds") or self.response_ttl_seconds)
         response_key = request.get("reply_key") or _format(
             self.response_key_template, account_id, request_id
@@ -316,6 +315,14 @@ class VkTransport(RpcTransport):
             self._push_response_list(response_list, ttl_seconds, payload)
         if response_channel:
             self._publish_response_channel(response_channel, payload)
+
+    def send_response(self, request, response):
+        """将响应分发到 reply_key、reply_list 和 reply_channel。"""
+        request_id = response.get("request_id") or request.get("request_id") or ""
+        account_id = response.get("account_id") or request.get("account_id") or self.account_id
+        payload = json.dumps(response, ensure_ascii=False)
+        self.send_raw_response(
+            request, payload, request_id=request_id, account_id=account_id)
 
     def _send_response_pipelined(self, response_key, response_list, response_channel,
                                  ttl_seconds, payload):
@@ -573,13 +580,18 @@ def _call_rpc(
             raw_response = (
                 item[1] if isinstance(item, (list, tuple)) and len(item) >= 2 else item
             )
-            try:
-                vk_client.delete(response_list)
-            except Exception:
-                pass
+            for key in (response_list, response_key):
+                try:
+                    vk_client.delete(key)
+                except Exception:
+                    pass
             return json.loads(decode_text(raw_response))
         raw_response = vk_client.get(response_key)
         if raw_response:
+            try:
+                vk_client.delete(response_key)
+            except Exception:
+                pass
             return json.loads(decode_text(raw_response))
         raise TransportTimeout("VK rpc timeout: %s" % request.get("method"))
 

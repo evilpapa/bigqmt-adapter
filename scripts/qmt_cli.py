@@ -26,7 +26,17 @@ import os
 import sys
 import time
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+_SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, _SCRIPT_DIR)
+
+# 仓库 src/ 优先：开发模式下从源码 checkout 直接运行时，让
+# bigqmt_signal_trader 与 xtquant shim 从 src/ 解析，而不是依赖
+# 已安装的 site-packages 包（真 xtquant 会打印升级广告污染输出）。
+_REPO_SRC = os.path.join(os.path.dirname(_SCRIPT_DIR), "src")
+if os.path.isdir(os.path.join(_REPO_SRC, "bigqmt_signal_trader")):
+    if _REPO_SRC in sys.path:
+        sys.path.remove(_REPO_SRC)
+    sys.path.insert(0, _REPO_SRC)
 
 try:
     import bigqmt_signal_trader_client_config as cfg  # noqa: E402

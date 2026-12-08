@@ -50,10 +50,10 @@ flowchart TD
 1. **Zero active file or socket I/O inside QMT local-IPC modes (`serial`, `pipe`, `shm`, `copydata`)**:
    - QMT-side logging writes to stdout / the strategy panel only (`logging_setup.use_qmt_stdout()`).
    - File logging, `.env` loading, VK connections, and bridge persistence live strictly outside the QMT process.
-2. **Single-file strategy loader compatibility (`tools/build_single_file.py`)**:
+2. **Single-file strategy loader compatibility (`scripts/build_single_file.py`)**:
    - Single-file builds intentionally skip executing `bigqmt_signal_trader/__init__.py` and exec each submodule inside a function body.
    - Bundled modules under `src/bigqmt_signal_trader/` must **never** use `from ... import *` or import the root `bigqmt_signal_trader` package directly — always use submodule imports.
-   - `tools/build_single_file.py` and `src/bigqmt_signal_trader/_singlefile/build_single_file.py.txt` must remain byte-for-byte identical.
+   - `scripts/build_single_file.py` and `src/bigqmt_signal_trader/_singlefile/build_single_file.py.txt` must remain byte-for-byte identical.
 3. **Hot-reload boundary (`reload_deployment`)**:
    - Everything inside `bigqmt_signal_trader/` is purged from `sys.modules` and rebound on the next `adjust()` tick.
    - Top-level strategy entry files (`bigqmt_signal_trader_strategy.py`, `BIGQMT_VK_DRYRUN.py`) are exec'd directly by QMT and require a strategy restart to refresh; keep pure/evolving logic inside `bigqmt_signal_trader/` so it stays hot-reloadable.
@@ -71,5 +71,5 @@ It verifies:
 - Zero root-package imports inside QMT-bundled submodules.
 - Strict Layer 0, transport, and server/client isolation boundaries.
 - Zero shadowed top-level function or class definitions in `src/`.
-- Byte-for-byte parity between `tools/build_single_file.py` and `_singlefile/build_single_file.py.txt`.
+- Byte-for-byte parity between `scripts/build_single_file.py` and `_singlefile/build_single_file.py.txt`.
 - Module size ratchets on previously decomposed god-modules.

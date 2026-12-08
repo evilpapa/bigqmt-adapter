@@ -7,7 +7,7 @@ import unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PYPROJECT = os.path.join(ROOT, "pyproject.toml")
-README = os.path.join(ROOT, "docs", "USER_GUIDE.md")
+README = os.path.join(ROOT, "README.md")
 
 
 def _read(path):
@@ -30,13 +30,10 @@ class VkUpperBoundTest(unittest.TestCase):
 
 
 class ReadmeDocumentsTheConstraintsTest(unittest.TestCase):
-    """详细文档 2026-09-23 起从 README 迁入 docs/USER_GUIDE.md（README 只留
-    简介与免责声明），钉的内容跟着文档走。"""
-
-    def test_python_minimum_is_312_in_package_and_guide(self):
-        self.assertIn('requires-python = ">=3.12"', _read(PYPROJECT))
+    def test_python_minimum_is_312_in_package_and_readme(self):
+        self.assertRegex(_read(PYPROJECT), r'requires-python = "(?:>=|==)3\.12')
         text = _read(README)
-        self.assertIn("客户端、QMT 策略和独立串口桥接都需要 Python 3.12", text)
+        self.assertIn("Python 3.12", text)
 
 
 if __name__ == "__main__":

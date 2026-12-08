@@ -8,7 +8,7 @@ import os
 import runpy
 from datetime import datetime
 
-# 源码仓库在 tools/ 提供构建器，安装包在 bigqmt_signal_trader/_singlefile/
+# 源码仓库在 scripts/ 提供构建器，安装包在 bigqmt_signal_trader/_singlefile/
 # 附带发行版构建器，供 bigqmt-init 生成单文件策略。
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT_PATH = os.environ.get(
@@ -119,6 +119,19 @@ def _parse_positive_int(values, key, default=None):
     return parsed
 
 
+def _parse_non_negative_int(values, key, default=None):
+    raw = (values.get(key) or "").strip()
+    if not raw:
+        return default
+    try:
+        parsed = int(raw)
+    except ValueError as exc:
+        raise SystemExit("%s 需要整数，当前为 %r" % (key, raw)) from exc
+    if parsed < 0:
+        raise SystemExit("%s 不能为负数，当前为 %r" % (key, raw))
+    return parsed
+
+
 def _format_inline_dict(mapping):
     items = ['"%s": %s' % (key, ascii(value)) for key, value in mapping.items()]
     return "{%s}" % ", ".join(items)
@@ -168,10 +181,16 @@ def resolve_transport_config(values):
         )
         max_req = _parse_positive_int(values, "BIGQMT_SHM_MAX_REQUEST_BYTES")
         max_resp = _parse_positive_int(values, "BIGQMT_SHM_MAX_RESPONSE_BYTES")
+        min_free_virtual = _parse_non_negative_int(values, "BIGQMT_SHM_MIN_FREE_VIRTUAL_MB")
+        qmt_max_mem = _parse_non_negative_int(values, "BIGQMT_SHM_QMT_MAX_MEMORY_MB")
         if max_req is not None:
             endpoints["shm"]["max_request_bytes"] = max_req
         if max_resp is not None:
             endpoints["shm"]["max_response_bytes"] = max_resp
+        if min_free_virtual is not None:
+            endpoints["shm"]["min_free_virtual_mb"] = min_free_virtual
+        if qmt_max_mem is not None:
+            endpoints["shm"]["max_memory_mb"] = qmt_max_mem
 
     return transport, endpoints
 

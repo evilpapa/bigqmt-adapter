@@ -50,12 +50,12 @@ QMT 配好自动登录与自动运行策略后，脚本可在串口就绪后调�
 
 ### 图形控制台 exe
 
-`../tools/bridge_gui.py` 可打包为单文件 `dist/BigQMTSerialController.exe`，提供「启动 / 停止 / 重启」及两个日志页签：`桥接日志`（实时 tail）和 `QMT 策略日志（FormulaOutput）`（自动跨天切换 `<QMT>\userdata\log\XtClient_FormulaOutput_YYYYMMDD.log`，按行兼容 UTF-8/GBK 混排与截断多字节字符）。控制台可选择四种适配器模式并只显示当前模式的端点参数。
+`../scripts/bridge_gui.py` 可打包为单文件 `dist/BigQMTSerialController.exe`，提供「启动 / 停止 / 重启」及两个日志页签：`桥接日志`（实时 tail）和 `QMT 策略日志（FormulaOutput）`（自动跨天切换 `<QMT>\userdata\log\XtClient_FormulaOutput_YYYYMMDD.log`，按行兼容 UTF-8/GBK 混排与截断多字节字符）。控制台可选择四种适配器模式并只显示当前模式的端点参数。
 
 ```powershell
-python tools/bridge_gui.py            # 源码运行
+python scripts/bridge_gui.py            # 源码运行
 python -m pip install pyinstaller
-python tools/build_gui_exe.py         # 构建 dist\BigQMTSerialController.exe
+python scripts/build_gui_exe.py         # 构建 dist\BigQMTSerialController.exe
 ```
 
 - **运行环境**：exe 仅为前端，实际由外部 Python（优先级：`--python` / `BIGQMT_PYTHON` / `PATH` 中的 `python`，须安装 `bigqmt-adapter[valkey,serial]`）执行桥接与 `qmt_launcher`；`.env` 按 `--env-file`、`BIGQMT_ENV_FILE`、exe 同级、上一级目录、当前目录顺序查找。
@@ -77,4 +77,4 @@ python tools/build_gui_exe.py         # 构建 dist\BigQMTSerialController.exe
 
 - **自动退避恢复**：VK 命令超时或闪断时，桥接不会退出，而是暂停拉取新请求、保持串口收发，并按 1s→2s→4s…（上限 10s）退避重试（日志打印 `VK … 暂时不可用` / `已恢复`）。故障期间无法发布的串口应答会被丢弃并记日志。
 - **单条命令超时**：默认 5 秒（范围 `(0, 60]`，支持小数），可通过 GUI「设置… → VK → 桥接命令超时（秒）」（`.env` 中 `BIGQMT_SERIAL_VK_TIMEOUT`）、`--vk-timeout` 或 `-VkTimeout` 配置，优先级高于 VK URL 中的 `socket_timeout`。
-- **网络建议与 exe 同步**：WiFi 偶发 >2s 抖动易引发超时，建议改用有线或关闭无线节能。使用 `dist/BigQMTSerialController.exe` 时须随源码重新执行 `python tools/build_gui_exe.py`，避免旧版 exe 缺少桥接自动拉起能力。
+- **网络建议与 exe 同步**：WiFi 偶发 >2s 抖动易引发超时，建议改用有线或关闭无线节能。使用 `dist/BigQMTSerialController.exe` 时须随源码重新执行 `python scripts/build_gui_exe.py`，避免旧版 exe 缺少桥接自动拉起能力。

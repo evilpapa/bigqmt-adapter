@@ -28,7 +28,7 @@ usage() {
 用法: scripts/build_encrypt_bigqmt.sh [选项]
 
 流程:
-  1. 在仓库根目录执行 tools/build_single_file.py 生成单文件策略（支持仿真模式覆写）
+  1. 在仓库根目录执行 scripts/build_single_file.py 生成单文件策略（支持仿真模式覆写）
   2. 默认调用 scripts/qmt_crypto.py 加密生成 BIGQMT.py（传 --plain 可直接部署明文单文件）
   3. 拷贝到目标 QMT python 目录（默认 /mnt/gjzq_qmt_ceshi_new/python，未挂载时可走 --transport scp）
   4. 可选通过 --restart-qmt 经 SSH 远程重启 Windows QMT，完成策略重新加载
@@ -45,8 +45,13 @@ usage() {
   --sim / --no-sim         覆写开启/关闭仿真环境（BIGQMT_SIM_ENABLED）
   --sim-cash <金额>        覆写仿真初始资金
   --sim-match-mode <模式>  覆写仿真撮合模式（limit_or_market / instant / pending）
+  --sim-t-plus-one         覆写开启仿真 A 股 T+1 限制
+  --no-sim-t-plus-one      覆写关闭仿真 A 股 T+1 限制
+  --sim-init-from-qmt      启动时从 QMT 账户一次性拷贝初始资金与持仓
+  --no-sim-init-from-qmt   使用纯虚拟初始资金与持仓
   --allow-orders           覆写开启远程下单/撤单（BIGQMT_RPC_ALLOW_ORDER_METHODS=1）
   --no-allow-orders        覆写关闭远程下单/撤单
+  --adapter <模式>         覆写单文件策略传输模式（pipe / serial / copydata / shm / valkey）
   --restart-qmt            拷贝完成后远程重启 Windows QMT 软件
   --no-wait                配合 --restart-qmt，不等待 FormulaServer 端口就绪
   --ssh-host <主机>        远程 Windows SSH 主机别名/地址（默认: win）

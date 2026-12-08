@@ -14,7 +14,7 @@ import sys
 import time
 
 # 从仓库运行时，将 src 加入模块搜索路径。
-sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "src"))
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "../src"))
 
 from bigqmt_signal_trader.vk_rpc import call_rpc
 from bigqmt_signal_trader.adapters.vk_common import build_vk_client, local_vk_config

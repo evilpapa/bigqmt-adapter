@@ -26,7 +26,7 @@ python -c "import sys, valkey; print(sys.version, valkey.__file__)"
 
 - **版本与重试约束**：`[valkey]` 安装 `valkey>=6.1,<7`。RPC 连接默认使用 RESP2 并关闭自动重试（`RPUSH` 失败时服务端可能已收到请求，重发会导致重复投递；服务端亦按 `request_id` 去重）。
 - **串口传输**：QMT 策略环境与独立桥接环境同样需要 Python 3.12+，详见 [docs/RPC_TRANSPORTS.md](RPC_TRANSPORTS.md#通过-com0com-接回-vk)。
-- **Valkey 服务**：客户端与服务端连接同一个 VK 实例即可。`BIGQMT_CONFIG["url"]` 与 `BIGQMT_VK_URL` 均接受 `valkey://` 和 `redis://`；Lua 脚本依赖 Valkey 7.2.5+ 的 `server` API。Windows 可用 [WSL 方式](https://valkey.io/topics/installation/) 或仓库 [部署脚本](../deploy/README.md) 安装 `valkey-windows`，最小 `valkey.conf`：
+- **Valkey 服务**：客户端与服务端连接同一个 VK 实例即可。`BIGQMT_CONFIG["url"]` 与 `BIGQMT_VK_URL` 均接受 `valkey://` 和 `redis://`；Lua 脚本依赖 Valkey 7.2.5+ 的 `server` API。Windows 可用 [WSL 方式](https://valkey.io/topics/installation/) 或仓库 [部署脚本](../scripts/README.md) 安装 `valkey-windows`，最小 `valkey.conf`：
 
 ```conf
 bind 127.0.0.1
@@ -529,7 +529,7 @@ restart_qmt(r"D:\QMT交易端", mode="login", credentials={"user": "...", "passw
 部分券商 QMT 禁止加载外部文件/模块时，可将整包打成单个自包含策略文件（未配置 `BIGQMT_ADAPTER` 时默认 `pipe` 模式，base64 内嵌，产物约 700–900KB，已 `.gitignore` 勿提交，改源码后重生成）：
 
 ```bash
-python tools/build_single_file.py
+python scripts/build_single_file.py
 ```
 
 构建器读取启动目录 `.env`：
@@ -542,12 +542,12 @@ python tools/build_single_file.py
 **本地模拟验证**（Python 3.12+，内存串口分帧，无需 Windows QMT / VK / 真实 COM）：
 
 ```bash
-python tools/simulate_qmt.py                                     # 用当前源码临时构建并检查全链路
-python tools/simulate_qmt.py src/BIGQMT_VK_DRYRUN_ALL_IN_ONE.py  # 复查指定产物
-python tools/simulate_qmt.py --rpc get_full_tick --params '{"codes":["000001.SZ"]}'
+python scripts/simulate_qmt.py                                     # 用当前源码临时构建并检查全链路
+python scripts/simulate_qmt.py src/BIGQMT_VK_DRYRUN_ALL_IN_ONE.py  # 复查指定产物
+python scripts/simulate_qmt.py --rpc get_full_tick --params '{"codes":["000001.SZ"]}'
 ```
 
-支持在 IDE 或 `python -m pdb tools/simulate_qmt.py --timeout 60` 中于 `namespace["init"](context)` 下断点；若策略尝试文件或 Socket I/O（即使被捕获）或任一检查失败，退出码为 `1`。真实原生接口与券商限制仍须在目标终端验证。
+支持在 IDE 或 `python -m pdb scripts/simulate_qmt.py --timeout 60` 中于 `namespace["init"](context)` 下断点；若策略尝试文件或 Socket I/O（即使被捕获）或任一检查失败，退出码为 `1`。真实原生接口与券商限制仍须在目标终端验证。
 
 ---
 

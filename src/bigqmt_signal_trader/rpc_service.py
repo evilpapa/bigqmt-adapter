@@ -844,6 +844,8 @@ class VkPubSubRpcService:
                 _t1 = time.perf_counter()
                 self._note_slow_request(method, _t1 - _t0)
             response["data"] = to_jsonable(result)
+            # 转换完成后立即释放原始返回对象，避免全量快照等大响应在序列化与传输期间双倍占内存。
+            result = None
             # to_jsonable 是大答案烧时间的地方（#386：12.7MB 的 5m K 线在服务侧
             # 这里花了约 11s，而处理器本身很快，且没有任何东西记录——慢请求记录只
             # 覆盖处理器那一段）。
@@ -1112,13 +1114,18 @@ def call_rpc(
                 raise
             if item:
                 raw_response = item[1] if isinstance(item, (list, tuple)) and len(item) >= 2 else item
-                try:
-                    vk_client.delete(response_list)
-                except Exception:
-                    pass
+                for key in (response_list, response_key):
+                    try:
+                        vk_client.delete(key)
+                    except Exception:
+                        pass
                 return loads_rpc_response(raw_response)
         raw_response = vk_client.get(response_key)
         if raw_response:
+            try:
+                vk_client.delete(response_key)
+            except Exception:
+                pass
             return loads_rpc_response(raw_response)
         raise TimeoutError(
             "VK rpc 超时: %s account_id=%s request_queue=%s" % (method, account_id, request_queue)

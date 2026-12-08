@@ -452,7 +452,7 @@ class CreditCallbackWiringTest(unittest.TestCase):
     # 构建脚本里的纯文本模板（只有被嵌入的模块源码是 base64），而构建
     # 脚本是跟踪着的——所以事实来源是它们，不是产物。
     GENERATED_ENTRIES = (
-        ("tools/build_single_file.py",
+        ("scripts/build_single_file.py",
          "src/BIGQMT_VK_DRYRUN_ALL_IN_ONE.py"),
     )
 

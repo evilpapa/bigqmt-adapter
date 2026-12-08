@@ -172,7 +172,7 @@ def _build_shm_strategy(tmp_path, namespace, max_response_bytes=512 * 1024):
     env = {key: value for key, value in os.environ.items() if not key.startswith("BIGQMT_")}
     env.update(BIGQMT_BUILD_OUT=str(artifact), BIGQMT_ACCOUNT_ID="qmt-simulator",
                BIGQMT_VK_PORT="unused-bad-port", PYTHONIOENCODING="utf-8")
-    subprocess.run([sys.executable, str(ROOT / "tools/build_single_file.py")],
+    subprocess.run([sys.executable, str(ROOT / "scripts/build_single_file.py")],
                    cwd=tmp_path, env=env, check=True, capture_output=True, timeout=20)
     return artifact, env, shm_cfg
 
@@ -231,7 +231,7 @@ def test_real_cross_process_shm_bridge_and_local_direct_under_qmt_io_guard(tmp_p
     response_prefix = "bigqmt:rpc:resp:" + account + ":"
 
     with subprocess.Popen(
-        [sys.executable, "-c", _SHM_SIMULATOR, str(ROOT / "tools"), str(artifact)],
+        [sys.executable, "-c", _SHM_SIMULATOR, str(ROOT / "scripts"), str(artifact)],
         cwd=tmp_path, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
         encoding="utf-8",
     ) as process:
@@ -263,3 +263,56 @@ def test_real_cross_process_shm_bridge_and_local_direct_under_qmt_io_guard(tmp_p
         finally:
             if process.poll() is None:
                 process.kill()
+
+
+def test_shm_bridge_uses_zero_parse_raw_passthrough_and_pauses_snapshots_under_pressure():
+    memory = MemoryVk()
+    raw_calls = []
+    pressure = [""]
+
+    class RawShm:
+        max_request_bytes = 65536
+        max_response_bytes = 32 * 1024 * 1024
+
+        def probe_server(self):
+            return True
+
+        def check_memory_pressure(self):
+            return pressure[0]
+
+        def send_request_raw(self, req, timeout):
+            raw_calls.append(req["method"])
+            if req["request_id"] == "oom-order":
+                raise TransportError("SHM memory limit exceeded (not dispatched): 进程虚拟内存已达 600 MB")
+            return json.dumps(_reply(req, {"rows": 50000}), separators=(",", ":")).encode("utf-8")
+
+        def send_request(self, req, timeout):
+            raise AssertionError("ShmVkBridge should forward raw bytes without full JSON decode/encode")
+
+    bridge = ShmVkBridge(memory, RawShm(), ACCOUNT, probe_interval=0.01)
+    bg_steps = []
+    bridge.features.step = lambda now, send: bg_steps.append(now) or False
+
+    # 1. Normal request forwards raw UTF-8 bytes directly to VK without send_request().
+    memory.rpush(REQUEST_QUEUE, request("snap-1", "get_full_tick", params={"codes": ["SH"]}))
+    assert bridge.step() is True
+    assert raw_calls == ["get_full_tick"]
+    stored = memory.get(REPLY_PREFIX + "snap-1")
+    assert isinstance(stored, bytes)
+    assert json.loads(stored)["data"] == {"rows": 50000}
+
+    # 2. Idle step under healthy memory polls background snapshot features.
+    bridge.step()
+    assert len(bg_steps) == 1
+
+    # 3. Under memory pressure, background snapshot refresh is paused.
+    pressure[0] = "系统剩余虚拟内存仅 400 MB"
+    bridge.step()
+    assert len(bg_steps) == 1
+
+    # 4. Memory limit error before dispatch does NOT poison order as uncertain write.
+    memory.rpush(REQUEST_QUEUE, request("oom-order", "order_stock"))
+    assert bridge.step() is True
+    assert "oom-order" not in bridge._uncertain_writes
+    err_resp = json.loads(memory.get(REPLY_PREFIX + "oom-order"))
+    assert err_resp["ok"] is False and "memory limit exceeded" in err_resp["error"]

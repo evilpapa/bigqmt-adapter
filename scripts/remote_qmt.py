@@ -32,9 +32,8 @@ from pathlib import Path
 
 
 ROOT_DIR = Path(__file__).resolve().parents[1]
-TOOLS_DIR = ROOT_DIR / "tools"
 SCRIPTS_DIR = ROOT_DIR / "scripts"
-BUILD_SCRIPT = TOOLS_DIR / "build_single_file.py"
+BUILD_SCRIPT = SCRIPTS_DIR / "build_single_file.py"
 CRYPTO_SCRIPT = SCRIPTS_DIR / "qmt_crypto.py"
 
 DEFAULT_SSH_HOST = "win"

@@ -139,7 +139,7 @@
 
 ### 本地下单联调
 
-`tools/simulate_qmt.py --mock-orders` 在当前进程用模拟网关执行正式 RPC 方法，按 JSON Lines 从标准输入读请求，向标准输出写正式 RPC 响应和 `{"type":"event","data":…}` 执行事件。固定模拟账号为 `qmt-simulator`，可省略信封的 `account_id`。每次进程启动时账本为空。支持 `order_stock`、`order_stock_async`、`order_stock_batch`、`passorder`、`query_stock_orders`、`query_stock_trades` 及其规范方法名，也可调用 `get_request_outcome`。同一进程中同账号、同 `request_id` 的写请求走正式去重缓存。模拟网关支持股票单账号按股数买卖。
+`scripts/simulate_qmt.py --mock-orders` 在当前进程用模拟网关执行正式 RPC 方法，按 JSON Lines 从标准输入读请求，向标准输出写正式 RPC 响应和 `{"type":"event","data":…}` 执行事件。固定模拟账号为 `qmt-simulator`，可省略信封的 `account_id`。每次进程启动时账本为空。支持 `order_stock`、`order_stock_async`、`order_stock_batch`、`passorder`、`query_stock_orders`、`query_stock_trades` 及其规范方法名，也可调用 `get_request_outcome`。同一进程中同账号、同 `request_id` 的写请求走正式去重缓存。模拟网关支持股票单账号按股数买卖。
 
 ```bash
 printf '%s\n' \
@@ -148,10 +148,10 @@ printf '%s\n' \
   '{"advance":true}' \
   '{"method":"query_stock_orders","params":{"strategy_name":"grid_demo"}}' \
   '{"method":"query_stock_trades","params":{"strategy_name":"grid_demo"}}' \
-  | uv run --frozen --python 3.12 python tools/simulate_qmt.py --mock-orders
+  | uv run --frozen --python 3.12 python scripts/simulate_qmt.py --mock-orders
 ```
 
-在信封上可显式选 `scenario`。`success`（默认）模拟原生返回 `0`，且立即产生已成委托和成交；`reject` 返回 `false` 并报告原生废单状态 `57`；`unknown` 返回 `None` 且无后续行；`timeout` 模拟原生调用抛出 `TimeoutError`；`delayed` 返回 `None`，收到单独一行 `{"advance":true}` 后才产生委托、成交和回报。对于原生 `false` 或 `None`，RPC 仍保持正式桥接契约，`SUBMITTED` 只说明调用返回。使用程序化入口时可导入 `tools.simulate_qmt.MockOrderRpc`。模拟模式没有网络监听，进程退出后状态随之清除。
+在信封上可显式选 `scenario`。`success`（默认）模拟原生返回 `0`，且立即产生已成委托和成交；`reject` 返回 `false` 并报告原生废单状态 `57`；`unknown` 返回 `None` 且无后续行；`timeout` 模拟原生调用抛出 `TimeoutError`；`delayed` 返回 `None`，收到单独一行 `{"advance":true}` 后才产生委托、成交和回报。对于原生 `false` 或 `None`，RPC 仍保持正式桥接契约，`SUBMITTED` 只说明调用返回。使用程序化入口时可导入 `scripts.simulate_qmt.MockOrderRpc`。模拟模式没有网络监听，进程退出后状态随之清除。
 
 下单面板日志以 `[bigqmt_order_audit]` 开头，模拟命令将这些行写到标准错误。`request_ref` 关联 RPC 请求、原生调用和 RPC 响应。`order_ref` 在有备注时关联原生委托和后续观察，`order_sys_ref` 关联已看到的合同号。关联值为进程内加钥摘要，进程重启后会改变。普通策略名和证券代码通过格式检查后保留，原生返回仅公开布尔值和小范围非正整数。字符串、较大数值和对象仅记录类型与脱敏标记。下列为脱敏后的字段节选：
 
@@ -180,7 +180,7 @@ printf '%s\n' \
 | 查柜台（备用） | `query_credit_account(wait_seconds=1.5)` | `query_credit_account` + `credit_account_callback` → `CCreditDetail` | 异步、30s 限流（超频返旧值标 `stale=true`）；总负债字段为 `m_dTotalDebt`；需真重启策略使入口回调生效 |
 
 - `query_credit_account` 返回 `{"rows", "count", "query_issued", "not_issued_reason", "fresh", "stale", "age_seconds", "seq", "error", "callback_bound"}`；`callback_bound=false` 可能是入口未捕获函数/未重启，也可能是终端确实无此函数（`probe_capabilities` 的 `global_namespace["query_credit_account"]` 可区分）。
-- 体检脚本：`python tools/credit_api_report.py`（脱敏只读探测所有两融接口）。
+- 体检脚本：`python scripts/credit_api_report.py`（脱敏只读探测所有两融接口）。
 
 ---
 

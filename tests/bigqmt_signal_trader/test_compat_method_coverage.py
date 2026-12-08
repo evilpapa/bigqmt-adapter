@@ -336,7 +336,7 @@ class ContractInfoRefusalTest(unittest.TestCase):
 
     def test_the_turn_over_rate_message_names_the_data_precondition(self):
         # 区间版 get_turnover_rate 要求先下载财务数据（股本）+ 日线
-        # （docs/BIGQMT_INNER_PYTHON_API_REFERENCE.md）。本终端没下过，所以
+        # （docs/QMT_PYTHON_API.md）。本终端没下过，所以
         # 「stub 坏了」并不是结论；有数据的终端应当被指到那条路上去，而不是
         # 读成「这个功能坏了」。
         data = _Recorder()

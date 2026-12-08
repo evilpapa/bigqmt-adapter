@@ -105,7 +105,7 @@ class NoHandCopiedListTest(unittest.TestCase):
 
 # 单文件外壳也是被 QMT 挂载的入口 —— 模板是构建器里的字符串，同样不许手抄。
 SINGLE_FILE_TEMPLATES = (
-    os.path.join('tools', 'build_single_file.py'),
+    os.path.join('scripts', 'build_single_file.py'),
     os.path.join('src', 'bigqmt_signal_trader', '_singlefile',
                  'build_single_file.py.txt'),
 )

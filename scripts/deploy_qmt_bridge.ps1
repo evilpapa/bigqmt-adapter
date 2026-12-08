@@ -186,7 +186,7 @@ Step "2/7 复制桥接服务端文件到 QMT 的 python 目录"
 $src = (& $vpy -c "import bigqmt_signal_trader_strategy as m, os; print(os.path.dirname(m.__file__))").Trim()
 $dst = "$QmtDir\python"
 if ($src -eq $dst) {
-    throw ("导入到已部署的文件，源目录与 QMT 的 python 目录相同（" + $src + "）。请切换到其他目录运行此脚本，例如 deploy 目录。")
+    throw ("导入到已部署的文件，源目录与 QMT 的 python 目录相同（" + $src + "）。请切换到其他目录运行此脚本，例如 scripts 目录。")
 }
 foreach ($item in @("bigqmt_signal_trader","bigqmt_signal_trader_strategy.py",
                     "bigqmt_signal_trader_vk_rpc_runtime.py","BIGQMT_VK_DRYRUN.py")) {

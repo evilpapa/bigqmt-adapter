@@ -9,7 +9,7 @@ import pytest
 
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-sys.path.insert(0, os.path.join(ROOT, "tools"))
+sys.path.insert(0, os.path.join(ROOT, "scripts"))
 
 import serial_controller_core as core
 
@@ -219,9 +219,9 @@ def test_child_env_passes_login_credentials_from_dotenv(tmp_path, monkeypatch):
 def test_wrap_executable_runs_bat_through_comspec(monkeypatch):
     monkeypatch.setenv("ComSpec", "cmd.exe")
 
-    assert core.wrap_executable("C:/tools/python.bat") == [
-        "cmd.exe", "/c", "C:/tools/python.bat"]
-    assert core.wrap_executable("C:/tools/python.exe") == ["C:/tools/python.exe"]
+    assert core.wrap_executable("C:/scripts/python.bat") == [
+        "cmd.exe", "/c", "C:/scripts/python.bat"]
+    assert core.wrap_executable("C:/scripts/python.exe") == ["C:/scripts/python.exe"]
 
 
 def test_log_tailer_reads_initial_tail_and_follows(tmp_path):
@@ -590,10 +590,36 @@ def test_load_config_reads_qmt_serial_port_and_generates_serial_single_file(tmp_
     assert "'COM15'" not in source
 
 
+def test_shm_memory_limits_flow_to_bridge_command_and_single_file(tmp_path, monkeypatch):
+    for key in ("BIGQMT_ADAPTER", "BIGQMT_SHM_MAX_MEMORY_MB", "BIGQMT_SHM_MIN_FREE_VIRTUAL_MB"):
+        monkeypatch.delenv(key, raising=False)
+    qmt_dir = tmp_path / "qmt"
+    qmt_dir.mkdir()
+    env_file = tmp_path / ".env"
+    env_file.write_text(
+        "BIGQMT_ACCOUNT_ID=123456\n"
+        f"BIGQMT_QMT_DIR={qmt_dir}\n"
+        "BIGQMT_ADAPTER=shm\n"
+        "BIGQMT_SHM_MAX_MEMORY_MB=384\n"
+        "BIGQMT_SHM_MIN_FREE_VIRTUAL_MB=1536\n",
+        encoding="utf-8")
+
+    config = core.load_config(env_file=str(env_file))
+    assert config.shm_max_memory_mb == 384
+    assert config.shm_min_free_virtual_mb == 1536
+    command = core.bridge_command(["python.exe"], config)
+    assert command[command.index("--shm-max-memory-mb") + 1] == "384"
+    assert command[command.index("--shm-min-free-virtual-mb") + 1] == "1536"
+
+    target_path, _output = core.generate_single_file([sys.executable], config)
+    source = open(target_path, encoding="ascii").read()
+    assert '"min_free_virtual_mb": 1536' in source
+
+
 def test_load_config_reads_sim_settings_and_bakes_into_single_file(tmp_path, monkeypatch):
     for key in (
-        "BIGQMT_SIM_ENABLED", "BIGQMT_SIM_INITIAL_CASH", "BIGQMT_SIM_MATCH_MODE",
-        "BIGQMT_SIM_T_PLUS_ONE", "BIGQMT_SIM_INIT_FROM_QMT", "BIGQMT_RPC_ALLOW_ORDER_METHODS",
+            "BIGQMT_SIM_ENABLED", "BIGQMT_SIM_INITIAL_CASH", "BIGQMT_SIM_MATCH_MODE",
+            "BIGQMT_SIM_T_PLUS_ONE", "BIGQMT_SIM_INIT_FROM_QMT", "BIGQMT_RPC_ALLOW_ORDER_METHODS",
     ):
         monkeypatch.delenv(key, raising=False)
     qmt_dir = tmp_path / "qmt"

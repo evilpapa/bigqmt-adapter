@@ -409,7 +409,7 @@ def _report_missing_order_time(row):
     )
 
 
-# 委托状态描述。官方字段表 (docs/BIGQMT_INNER_PYTHON_API_REFERENCE.md):
+# 委托状态描述。官方字段表 (docs/QMT_PYTHON_API.md):
 #   m_strCancelInfo  废单原因      <- 状态 57 时柜台的拒单理由在这里
 #   m_strErrorMsg    状态信息
 # 柜台消息形如 "[COUNTER] 资金可用余额不足，尚需[4789.630]"; 两个字段都空过,

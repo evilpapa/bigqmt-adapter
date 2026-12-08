@@ -31,8 +31,10 @@ from .serial_vk_bridge import (
 )
 from .transports.base import TransportError, TransportTimeout
 from .transports.shm_transport import (
+    DEFAULT_SHM_MAX_MEMORY_MB,
     DEFAULT_SHM_MAX_REQUEST_BYTES,
     DEFAULT_SHM_MAX_RESPONSE_BYTES,
+    DEFAULT_SHM_MIN_FREE_VIRTUAL_MB,
     DEFAULT_SHM_NAMESPACE,
     SharedMemoryTransport,
 )
@@ -94,6 +96,7 @@ class ShmVkBridge:
         self._next_probe = 0.0
         self._last_shm_error = ""
         self._last_shm_error_log = 0.0
+        self._last_mem_pressure_log = 0.0
         self._vk_cooldown_until = 0.0
         self._vk_retry_delay = 0.0
         self._vk_down_since = None
@@ -305,7 +308,19 @@ class ShmVkBridge:
             "method": method, "params": params, "timeout_seconds": remaining,
             "_received_at": submitted_at,
         }
+        send_raw = getattr(self.shm, "send_request_raw", None)
+        publish_raw = getattr(self.replies, "send_raw_response", None)
         try:
+            if callable(send_raw) and callable(publish_raw):
+                # 零反序列化直通：SHM 内已是完整 UTF-8 JSON 字节，避免桥接进程为全量快照
+                # 分配数百 MB Python 对象后再重新 json.dumps。
+                raw_response = send_raw(shm_request, remaining)
+                self._dispatch(
+                    lambda: publish_raw(
+                        route, raw_response, request_id=request_id, account_id=self.account_id),
+                    time.monotonic(), "共享内存应答",
+                )
+                return
             response = self.shm.send_request(shm_request, remaining)
         except (TransportTimeout, TransportError) as exc:
             mono = time.monotonic()
@@ -317,6 +332,16 @@ class ShmVkBridge:
             return
         self._dispatch(lambda: self.replies.send_response(route, response),
                        time.monotonic(), "共享内存应答")
+
+    def _memory_pressure(self, now):
+        checker = getattr(self.shm, "check_memory_pressure", None)
+        if not callable(checker):
+            return ""
+        reason = checker()
+        if reason and now - self._last_mem_pressure_log >= _SHM_ERROR_LOG_INTERVAL:
+            self._last_mem_pressure_log = now
+            _log.warning("共享内存桥接触发内存保护，暂停后台全量快照刷新：%s", reason)
+        return reason
 
     def step(self, pubsub=None):
         now = time.monotonic()
@@ -335,7 +360,7 @@ class ShmVkBridge:
                         raw = self.vk.lpop(self.replies.request_queue)
                     if raw is not None:
                         self._forward_request(raw)
-                    else:
+                    elif not self._memory_pressure(now):
                         background = self.features.step(now, self._send_background)
                 self._vk_recovered()
             except Exception as exc:
@@ -386,6 +411,11 @@ def main(argv=None):
                         help="请求槽大小（字节），默认 %s" % DEFAULT_SHM_MAX_REQUEST_BYTES)
     parser.add_argument("--shm-max-response-bytes", type=int, default=None,
                         help="应答槽大小（字节），默认 %s" % DEFAULT_SHM_MAX_RESPONSE_BYTES)
+    parser.add_argument("--shm-max-memory-mb", type=int, default=None,
+                        help="桥接进程虚拟内存上限（MB，0=不限制），默认 %s" % DEFAULT_SHM_MAX_MEMORY_MB)
+    parser.add_argument("--shm-min-free-virtual-mb", type=int, default=None,
+                        help="系统剩余虚拟内存安全下限（MB，0=不限制），默认 %s"
+                        % DEFAULT_SHM_MIN_FREE_VIRTUAL_MB)
     parser.add_argument("--vk-url", help="VK 连接串，默认读取 BIGQMT_SHM_VK_URL 或 BIGQMT_VK_URL")
     parser.add_argument("--vk-timeout", type=float,
                         help="VK 单条命令的 socket 超时（秒），默认 %s" % DEFAULT_VK_TIMEOUT)
@@ -418,6 +448,12 @@ def main(argv=None):
     max_response_bytes = _parse_int_setting(
         args.shm_max_response_bytes, local_env, "BIGQMT_SHM_MAX_RESPONSE_BYTES",
         DEFAULT_SHM_MAX_RESPONSE_BYTES, parser)
+    max_memory_mb = _parse_int_setting(
+        args.shm_max_memory_mb, local_env, "BIGQMT_SHM_MAX_MEMORY_MB",
+        DEFAULT_SHM_MAX_MEMORY_MB, parser)
+    min_free_virtual_mb = _parse_int_setting(
+        args.shm_min_free_virtual_mb, local_env, "BIGQMT_SHM_MIN_FREE_VIRTUAL_MB",
+        DEFAULT_SHM_MIN_FREE_VIRTUAL_MB, parser)
 
     vk_url = (args.vk_url
               or local_env.get(ShmVkBridge.vk_env_var)
@@ -432,6 +468,8 @@ def main(argv=None):
             namespace=namespace,
             max_request_bytes=max_request_bytes,
             max_response_bytes=max_response_bytes,
+            max_memory_mb=max_memory_mb,
+            min_free_virtual_mb=min_free_virtual_mb,
         )
     except ValueError as exc:
         parser.error(str(exc))
@@ -473,8 +511,10 @@ def main(argv=None):
             return 1
         bridge = ShmVkBridge(client, shm, account_id, vk_endpoint=endpoint)
         _log.info(
-            "VK 共享内存桥接已启动，命名空间 %s（请求 %s / 应答 %s 字节），VK %s，账号 %s，VK 超时 %s 秒",
-            namespace, max_request_bytes, max_response_bytes, endpoint, account_id, vk_timeout)
+            "VK 共享内存桥接已启动，命名空间 %s（请求 %s / 应答 %s 字节，内存上限 %s MB / 系统剩余虚拟内存下限 %s MB），"
+            "VK %s，账号 %s，VK 超时 %s 秒",
+            namespace, max_request_bytes, max_response_bytes,
+            max_memory_mb, min_free_virtual_mb, endpoint, account_id, vk_timeout)
         bridge.run(vk_pubsub=args.vk_pubsub)
     except KeyboardInterrupt:
         return 0
