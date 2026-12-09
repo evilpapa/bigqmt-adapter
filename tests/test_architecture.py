@@ -198,6 +198,53 @@ class ArchitectureBoundaryTest(unittest.TestCase):
                     )
         self.assertEqual(violations, [], "Root package imports break single-file QMT loader: %r" % (violations,))
 
+    def test_no_star_imports_in_qmt_bundled_modules(self):
+        """Single-file builds exec every module inside a function body, where star imports are SyntaxError."""
+        exempt = {"bigqmt_signal_trader.init_config"}
+        violations = []
+        for mod, (_path, _source, tree) in sorted(self.modules.items()):
+            if not (
+                mod.startswith("bigqmt_signal_trader.")
+                or mod in ("bigqmt_signal_trader_strategy", "bigqmt_signal_trader_vk_rpc_runtime", "BIGQMT_VK_DRYRUN")
+            ):
+                continue
+            if mod in exempt:
+                continue
+            for node in ast.walk(tree):
+                if isinstance(node, ast.ImportFrom) and any(alias.name == "*" for alias in node.names):
+                    violations.append("%s:%d from %s import *" % (mod, node.lineno, node.module or "."))
+        self.assertEqual(violations, [], "Star imports break single-file QMT function-body compilation: %r" % (violations,))
+
+    def test_qmt_entries_never_export_legacy_duplicate_callbacks(self):
+        """QMT entry scripts must only expose order_callback/deal_callback, never on_order/on_trade aliases."""
+        entries = (
+            "bigqmt_signal_trader_strategy",
+            "bigqmt_signal_trader_vk_rpc_runtime",
+            "BIGQMT_VK_DRYRUN",
+        )
+        forbidden = {"on_order", "on_trade"}
+        violations = []
+        for mod in entries:
+            self.assertIn(mod, self.modules)
+            tree = self.modules[mod][2]
+            for stmt in tree.body:
+                if isinstance(stmt, (ast.FunctionDef, ast.AsyncFunctionDef)) and stmt.name in forbidden:
+                    violations.append("%s:%d def %s" % (mod, stmt.lineno, stmt.name))
+                elif isinstance(stmt, ast.Assign):
+                    for target in stmt.targets:
+                        if isinstance(target, ast.Name) and target.id in forbidden:
+                            violations.append("%s:%d %s = ..." % (mod, stmt.lineno, target.id))
+                elif isinstance(stmt, ast.ImportFrom):
+                    for alias in stmt.names:
+                        bound = alias.asname or alias.name
+                        if bound in forbidden:
+                            violations.append("%s:%d imports %s" % (mod, stmt.lineno, bound))
+        self.assertEqual(
+            violations,
+            [],
+            "Legacy on_order/on_trade aliases cause duplicate execution callbacks in QMT: %r" % (violations,),
+        )
+
     def test_layer0_foundation_modules_do_not_depend_on_upper_layers(self):
         """Layer 0 modules must stay pure and free of service/adapter/compat/transport-impl imports."""
         layer0 = (
@@ -322,18 +369,68 @@ class ArchitectureBoundaryTest(unittest.TestCase):
         self.assertEqual(violations, [], "Disallowed QMT-side top-level import: %r" % (violations,))
 
     def test_no_shadowed_top_level_definitions(self):
-        """No module in src/ may silently shadow an earlier top-level def or class."""
+        """No tracked module in src/, scripts/, or tests/ may silently shadow an earlier top-level def or class.
+
+        Recurring ablation failure guard: 4/9 Task-2 runs introduced duplicate top-level
+        helpers (F811) in scripts/build_single_file.py that slipped past src/-only checks.
+        """
         shadows = []
-        for mod, (_path, _source, tree) in sorted(self.modules.items()):
-            seen = {}
-            for stmt in tree.body:
-                if isinstance(stmt, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
-                    if stmt.name in seen:
-                        shadows.append(
-                            "%s.%s (lines %d and %d)" % (mod, stmt.name, seen[stmt.name], stmt.lineno)
-                        )
-                    seen[stmt.name] = stmt.lineno
+        for base in ("src", "scripts", "tests"):
+            base_dir = os.path.join(ROOT, base)
+            if not os.path.isdir(base_dir):
+                continue
+            for directory, dirs, files in os.walk(base_dir):
+                dirs[:] = sorted(d for d in dirs if d != "__pycache__")
+                for filename in sorted(files):
+                    if not filename.endswith(".py") or filename.endswith("_ALL_IN_ONE.py"):
+                        continue
+                    path = os.path.join(directory, filename)
+                    rel = os.path.relpath(path, ROOT).replace(os.sep, "/")
+                    _source, tree = _parse_module(path)
+                    seen = {}
+                    for stmt in tree.body:
+                        if isinstance(stmt, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+                            if stmt.name in seen:
+                                shadows.append(
+                                    "%s:%s (lines %d and %d)" % (rel, stmt.name, seen[stmt.name], stmt.lineno)
+                                )
+                            seen[stmt.name] = stmt.lineno
         self.assertEqual(shadows, [], "Shadowed top-level definitions found: %r" % (shadows,))
+
+    def test_no_shadowed_class_methods(self):
+        """No class in src/ or scripts/ may silently redefine an earlier method (excluding property setters)."""
+        shadows = []
+        for base in ("src", "scripts"):
+            base_dir = os.path.join(ROOT, base)
+            if not os.path.isdir(base_dir):
+                continue
+            for directory, dirs, files in os.walk(base_dir):
+                dirs[:] = sorted(d for d in dirs if d != "__pycache__")
+                for filename in sorted(files):
+                    if not filename.endswith(".py") or filename.endswith("_ALL_IN_ONE.py"):
+                        continue
+                    path = os.path.join(directory, filename)
+                    rel = os.path.relpath(path, ROOT).replace(os.sep, "/")
+                    _source, tree = _parse_module(path)
+                    for node in ast.walk(tree):
+                        if not isinstance(node, ast.ClassDef):
+                            continue
+                        seen = {}
+                        for stmt in node.body:
+                            if not isinstance(stmt, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                                continue
+                            is_setter = any(
+                                isinstance(dec, ast.Attribute) and dec.attr in ("setter", "deleter")
+                                for dec in stmt.decorator_list
+                            )
+                            if is_setter:
+                                continue
+                            if stmt.name in seen:
+                                shadows.append(
+                                    "%s:%s.%s (lines %d and %d)" % (rel, node.name, stmt.name, seen[stmt.name], stmt.lineno)
+                                )
+                            seen[stmt.name] = stmt.lineno
+        self.assertEqual(shadows, [], "Shadowed class methods found: %r" % (shadows,))
 
     def test_single_file_builder_and_packaged_template_are_identical(self):
         """scripts/build_single_file.py and its packaged .txt template must stay byte-identical."""

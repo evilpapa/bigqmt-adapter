@@ -54,9 +54,39 @@ def _matches(mod, prefixes):
     return any(mod == p or mod.startswith(p + ".") for p in prefixes)
 
 
-# QMT-side modules that must never import networking, VK/Redis, or .env/CLI modules
-# (neither at top-level nor lazily inside functions).
-QMT_NO_NETWORK_OR_ENV_MODULES = (
+# Modules under adapters/ and transports/ explicitly allowed to touch VK/network
+# or dispatch to VK. Every other module in those packages is auto-discovered and
+# strictly checked for zero network, VK, dotenv, and file I/O.
+ADAPTER_NETWORK_ALLOWLIST = frozenset({
+    "bigqmt_signal_trader/adapters/vk_common.py",
+    "bigqmt_signal_trader/adapters/signal_vk.py",
+    "bigqmt_signal_trader/adapters/state_vk.py",
+    "bigqmt_signal_trader/adapters/position_sync_vk.py",
+})
+
+TRANSPORT_NETWORK_ALLOWLIST = frozenset({
+    "bigqmt_signal_trader/transports/vk_transport.py",
+    "bigqmt_signal_trader/transports/factory.py",
+})
+
+
+def _discover_qmt_adapter_and_transport_modules(allowlist=frozenset()):
+    discovered = []
+    for subpkg in ("adapters", "transports"):
+        base = os.path.join(SRC, "bigqmt_signal_trader", subpkg)
+        for name in sorted(os.listdir(base)):
+            if not name.endswith(".py") or name == "__init__.py":
+                continue
+            rel = "bigqmt_signal_trader/%s/%s" % (subpkg, name)
+            if rel not in allowlist:
+                discovered.append(rel)
+    return tuple(discovered)
+
+
+# Core QMT-side modules that must never import networking, VK/Redis, or .env/CLI modules
+# (neither at top-level nor lazily inside functions). Adapters and local-IPC transports
+# (including sim_broker.py and any future modules) are auto-discovered below.
+QMT_CORE_NO_NETWORK_OR_ENV_MODULES = (
     "BIGQMT_VK_DRYRUN.py",
     "bigqmt_signal_trader/runner.py",
     "bigqmt_signal_trader/rpc_methods.py",
@@ -68,21 +98,20 @@ QMT_NO_NETWORK_OR_ENV_MODULES = (
     "bigqmt_signal_trader/models.py",
     "bigqmt_signal_trader/contracts.py",
     "bigqmt_signal_trader/code_utils.py",
-    "bigqmt_signal_trader/adapters/market_bigqmt.py",
-    "bigqmt_signal_trader/adapters/_market_frames.py",
-    "bigqmt_signal_trader/adapters/_financial_fields.py",
-    "bigqmt_signal_trader/adapters/order_bigqmt.py",
-    "bigqmt_signal_trader/adapters/order_dryrun.py",
-    "bigqmt_signal_trader/adapters/position_bigqmt.py",
-    "bigqmt_signal_trader/transports/base.py",
-    "bigqmt_signal_trader/transports/_ipc_common.py",
-    "bigqmt_signal_trader/transports/serial_transport.py",
-    "bigqmt_signal_trader/transports/pipe_transport.py",
-    "bigqmt_signal_trader/transports/shm_transport.py",
-    "bigqmt_signal_trader/transports/copydata_transport.py",
-    "bigqmt_signal_trader/transports/_win_pipe.py",
-    "bigqmt_signal_trader/transports/_win_shm.py",
-    "bigqmt_signal_trader/transports/_win_copydata.py",
+    "bigqmt_signal_trader/_coerce.py",
+    "bigqmt_signal_trader/account_type_map.py",
+    "bigqmt_signal_trader/option_order_type.py",
+    "bigqmt_signal_trader/order_audit.py",
+    "bigqmt_signal_trader/order_id.py",
+    "bigqmt_signal_trader/quote_subscription_manager.py",
+    "bigqmt_signal_trader/quote_utils.py",
+    "bigqmt_signal_trader/multi_account.py",
+    "bigqmt_signal_trader/secondary_exec_poll.py",
+    "bigqmt_signal_trader/version.py",
+)
+
+QMT_NO_NETWORK_OR_ENV_MODULES = QMT_CORE_NO_NETWORK_OR_ENV_MODULES + _discover_qmt_adapter_and_transport_modules(
+    ADAPTER_NETWORK_ALLOWLIST | TRANSPORT_NETWORK_ALLOWLIST
 )
 
 FORBIDDEN_NET_AND_ENV_IMPORTS = (
@@ -99,8 +128,13 @@ FORBIDDEN_NET_AND_ENV_IMPORTS = (
     "bigqmt_signal_trader.client_config",
 )
 
-# QMT local-IPC and core modules that must never issue direct file open/read/write calls.
-QMT_NO_FILE_IO_MODULES = (
+FORBIDDEN_FILE_IO_MODULES = (
+    "shutil",
+    "tempfile",
+)
+
+# QMT local-IPC, adapters, and core modules that must never perform direct file I/O.
+QMT_CORE_NO_FILE_IO_MODULES = (
     "bigqmt_signal_trader/runner.py",
     "bigqmt_signal_trader/rpc_methods.py",
     "bigqmt_signal_trader/rpc_codec.py",
@@ -108,14 +142,23 @@ QMT_NO_FILE_IO_MODULES = (
     "bigqmt_signal_trader/app.py",
     "bigqmt_signal_trader/price_engine.py",
     "bigqmt_signal_trader/risk_guard.py",
-    "bigqmt_signal_trader/adapters/order_bigqmt.py",
-    "bigqmt_signal_trader/adapters/position_bigqmt.py",
-    "bigqmt_signal_trader/transports/base.py",
-    "bigqmt_signal_trader/transports/_ipc_common.py",
-    "bigqmt_signal_trader/transports/serial_transport.py",
-    "bigqmt_signal_trader/transports/pipe_transport.py",
-    "bigqmt_signal_trader/transports/shm_transport.py",
-    "bigqmt_signal_trader/transports/copydata_transport.py",
+    "bigqmt_signal_trader/models.py",
+    "bigqmt_signal_trader/contracts.py",
+    "bigqmt_signal_trader/code_utils.py",
+    "bigqmt_signal_trader/_coerce.py",
+    "bigqmt_signal_trader/account_type_map.py",
+    "bigqmt_signal_trader/option_order_type.py",
+    "bigqmt_signal_trader/order_audit.py",
+    "bigqmt_signal_trader/order_id.py",
+    "bigqmt_signal_trader/quote_subscription_manager.py",
+    "bigqmt_signal_trader/quote_utils.py",
+    "bigqmt_signal_trader/multi_account.py",
+    "bigqmt_signal_trader/secondary_exec_poll.py",
+    "bigqmt_signal_trader/version.py",
+)
+
+QMT_NO_FILE_IO_MODULES = QMT_CORE_NO_FILE_IO_MODULES + _discover_qmt_adapter_and_transport_modules(
+    ADAPTER_NETWORK_ALLOWLIST | TRANSPORT_NETWORK_ALLOWLIST
 )
 
 
@@ -135,10 +178,15 @@ class QmtStaticSandboxTest(unittest.TestCase):
         )
 
     def test_qmt_local_ipc_and_core_modules_have_no_direct_file_io(self):
-        path_io_methods = {"read_text", "read_bytes", "write_text", "write_bytes", "open"}
+        path_io_methods = {"read_text", "read_bytes", "write_text", "write_bytes"}
+        os_io_funcs = {"open", "mkdir", "makedirs", "remove", "unlink", "replace", "rename", "rmdir"}
         violations = []
+        self.assertIn("bigqmt_signal_trader/adapters/sim_broker.py", QMT_NO_FILE_IO_MODULES)
         for rel in QMT_NO_FILE_IO_MODULES:
             _src, tree = _parse(rel)
+            for lineno, mod in _all_imports(tree):
+                if _matches(mod, FORBIDDEN_FILE_IO_MODULES):
+                    violations.append("%s:%d imports %s" % (rel, lineno, mod))
             for node in ast.walk(tree):
                 if not isinstance(node, ast.Call):
                     continue
@@ -148,9 +196,13 @@ class QmtStaticSandboxTest(unittest.TestCase):
                 elif isinstance(func, ast.Attribute):
                     if isinstance(func.value, ast.Name) and func.value.id == "io" and func.attr == "open":
                         violations.append("%s:%d io.open()" % (rel, node.lineno))
-                    elif func.attr in path_io_methods and isinstance(func.value, ast.Call):
+                    elif isinstance(func.value, ast.Name) and func.value.id == "os" and func.attr in os_io_funcs:
+                        violations.append("%s:%d os.%s()" % (rel, node.lineno, func.attr))
+                    elif func.attr in path_io_methods:
+                        violations.append("%s:%d .%s()" % (rel, node.lineno, func.attr))
+                    elif func.attr == "open" and isinstance(func.value, ast.Call):
                         if isinstance(func.value.func, ast.Name) and func.value.func.id == "Path":
-                            violations.append("%s:%d Path.%s()" % (rel, node.lineno, func.attr))
+                            violations.append("%s:%d Path.open()" % (rel, node.lineno))
         self.assertEqual(
             violations,
             [],
