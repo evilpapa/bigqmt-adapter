@@ -226,6 +226,35 @@ class SecurityAndConfigDefaultsTest(unittest.TestCase):
         sig = inspect.signature(BigQmtRpcHandlers.__init__)
         self.assertIs(sig.parameters["allow_order_methods"].default, False)
 
+    def test_rpc_background_threads_defaults_false_across_config_surfaces(self):
+        """Drain mode (rpc_background_threads=False) must remain default across all QMT config generators."""
+        with io.open(os.path.join(SRC, "bigqmt_signal_trader_qmt_config.example.py"), encoding="utf-8") as handle:
+            qmt_example = handle.read()
+        self.assertRegex(qmt_example, r'"rpc_background_threads":\s*False')
+        self.assertNotRegex(qmt_example, r'"rpc_background_threads":\s*True')
+
+        from bigqmt_signal_trader import init_config
+        for transport in ("valkey", "serial", "pipe", "shm", "copydata"):
+            self.assertIs(init_config._background_threads_for(transport), False, transport)
+
+        with io.open(os.path.join(SCRIPTS, "build_single_file.py"), encoding="utf-8") as handle:
+            builder = handle.read()
+        self.assertIn('"rpc_background_threads": False,', builder)
+
+    def test_sim_enabled_defaults_false_across_config_surfaces(self):
+        """In-memory simulation mode must default off everywhere."""
+        with io.open(os.path.join(ROOT, ".env.example"), encoding="utf-8") as handle:
+            env_example = handle.read()
+        self.assertIn("BIGQMT_SIM_ENABLED=0", env_example)
+
+        from bigqmt_signal_trader.adapters.sim_broker import normalize_sim_config
+        self.assertIs(normalize_sim_config({})["enabled"], False)
+
+        sys.path.insert(0, SCRIPTS)
+        import build_single_file
+        sim_enabled, _sim_cfg = build_single_file.resolve_sim_config({})
+        self.assertIs(sim_enabled, False)
+
     def test_no_leaked_real_account_ids_or_passwords_in_tracked_examples_and_docs(self):
         patterns = [
             (re.compile(r'BIGQMT_ACCOUNT_ID\s*=\s*["\']?\d{5,}["\']?'), "bare numeric BIGQMT_ACCOUNT_ID"),
@@ -308,6 +337,37 @@ class MarkdownLinkIntegrityTest(unittest.TestCase):
                 if not os.path.exists(resolved):
                     broken.append("%s -> %s" % (rel, target))
         self.assertEqual(broken, [], "Broken relative markdown links: %r" % (broken,))
+
+    def test_no_stale_moved_script_paths_in_tracked_markdown(self):
+        """Prevent stale script paths from drifting after scripts/ consolidation."""
+        stale_tokens = (
+            "tools/build_single_file.py",
+            "start_serial_bridge.ps1",
+        )
+        offenders = []
+        for rel in _git_tracked_files():
+            if not rel.endswith(".md"):
+                continue
+            full = os.path.join(ROOT, rel)
+            if not os.path.isfile(full):
+                continue
+            with io.open(full, encoding="utf-8", errors="replace") as handle:
+                text = handle.read()
+            for token in stale_tokens:
+                if token in text:
+                    offenders.append("%s references moved path %s" % (rel, token))
+        self.assertEqual(offenders, [], "Stale script paths in markdown: %r" % (offenders,))
+
+    def test_agents_md_size_ratchet(self):
+        """Prevent AGENTS.md from bloating back with rules that belong in executable tests/linters."""
+        agents_path = os.path.join(ROOT, "AGENTS.md")
+        self.assertTrue(os.path.isfile(agents_path), "AGENTS.md missing")
+        size = os.path.getsize(agents_path)
+        self.assertLessEqual(
+            size,
+            600,
+            "AGENTS.md grew to %d bytes (>600); encode constraints as tests/linters instead of prose" % size,
+        )
 
 
 class TestStructureHygieneTest(unittest.TestCase):
