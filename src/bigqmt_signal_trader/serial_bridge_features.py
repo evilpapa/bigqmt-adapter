@@ -25,7 +25,6 @@ _TERMINAL_STATES = {DONE, FAILED}
 _DOWNLOAD_TIMEOUT = 180
 _VERIFY_WINDOW = 15
 _VERIFY_INTERVAL = 0.5
-_SHANGHAI = datetime.timezone(datetime.timedelta(hours=8))
 _JOB_ID = re.compile(r"[0-9a-f]{16}\Z")
 
 
@@ -35,13 +34,13 @@ def _history_time(value, end=False):
     text = str(value or "").strip()
     if text.isdecimal() and len(text) in (10, 13):
         seconds = int(text) / (1000 if len(text) == 13 else 1)
-        return datetime.datetime.fromtimestamp(seconds, _SHANGHAI).replace(tzinfo=None)
+        return datetime.datetime.fromtimestamp(seconds)
     if text.isdecimal() and len(text) in (8, 14):
         result = datetime.datetime.strptime(text, "%Y%m%d" if len(text) == 8 else "%Y%m%d%H%M%S")
     else:
         result = datetime.datetime.fromisoformat(text)
         if result.tzinfo is not None:
-            result = result.astimezone(_SHANGHAI).replace(tzinfo=None)
+            result = result.astimezone().replace(tzinfo=None)
     if end and len(text) in (8, 10) and (len(text) == 8 or not text.isdecimal()):
         result = datetime.datetime.combine(result.date(), datetime.time.max)
     return result

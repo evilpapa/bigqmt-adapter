@@ -72,7 +72,6 @@ from .compat.market_data import (
     _PRE_CLOSE_PERIOD_STARTS,
     _PRIME_TYPES_BY_PREFIX,
     _RESYNTH_NOTICE,
-    _SHANGHAI_OFFSET_S,
     _TIME_COL_NAMES,
     _attach_partial_marker,
     _bar_float,

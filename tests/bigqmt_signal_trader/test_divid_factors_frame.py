@@ -23,9 +23,8 @@ The wire stays as it is (JSON cannot carry a frame, and the raw-RPC alias
 the ``time`` column, the names and the dtype, the way ``get_market_data_ex``
 already turns wire records into frames.
 
-The ms keys are Shanghai midnight (all three fixtures satisfy
-``(ms/1000 + 8h) % 86400 == 0``), so YYYYMMDD is ``ms + 8h`` by day, with a
-fixed offset rather than the client machine's zone.
+The recorded timestamps mark midnight in the terminal's time zone. The
+client formats the timestamps as local dates for the index.
 
 The fixtures are real answers from a Guojin 2.1.19.0 terminal on 2026-09-12:
 600519.SH's last two ex-dividend days (cash dividends) and 000001.SZ's 2000
@@ -35,6 +34,7 @@ order -- the non-zero values land in allotNum and allotPrice, not in interest.
 
 import os
 import sys
+import time
 import unittest
 
 
@@ -59,6 +59,10 @@ MOUTAI = {
 PINGAN_RIGHTS_ISSUE = {"973440000000": [0.0, 0.0, 0.0, 0.3, 8.0, 0, 1.14489]}
 
 
+def _local_day(milliseconds):
+    return time.strftime("%Y%m%d", time.localtime(int(milliseconds) / 1000))
+
+
 class _Client(object):
     def __init__(self, answer):
         self.account_id = "acct"
@@ -80,15 +84,9 @@ class ColumnContractTest(unittest.TestCase):
 
 
 class DayKeyTest(unittest.TestCase):
-    def test_a_shanghai_midnight_ms_key_becomes_that_day(self):
-        self.assertEqual("20001106", _divid_day_key("973440000000"))
-        self.assertEqual("20250626", _divid_day_key(1750867200000))
-        self.assertEqual("20260626", _divid_day_key("1782403200000"))
-
-    def test_the_offset_is_fixed_not_the_machines_zone(self):
-        """16:00 UTC is already the next day in Shanghai; a UTC- or US-zoned
-        client must still label the row with the Shanghai date."""
-        self.assertEqual("20260626", _divid_day_key(1782403200000))
+    def test_a_timestamp_key_becomes_the_local_date(self):
+        for key in ("973440000000", 1750867200000, "1782403200000"):
+            self.assertEqual(_local_day(key), _divid_day_key(key))
 
     def test_an_already_yyyymmdd_key_passes_through(self):
         self.assertEqual("20260626", _divid_day_key("20260626"))
@@ -106,7 +104,7 @@ class FrameShapeTest(unittest.TestCase):
 
         self.assertIsInstance(df, pd.DataFrame)
         self.assertEqual((2, 8), df.shape)
-        self.assertEqual(["20250626", "20260626"], list(df.index))
+        self.assertEqual([_local_day(key) for key in MOUTAI], list(df.index))
         self.assertEqual(COLUMNS, list(df.columns))
         self.assertEqual({"float64"}, set(str(t) for t in df.dtypes))
 
@@ -117,12 +115,12 @@ class FrameShapeTest(unittest.TestCase):
         df = _divid_factors_frame(MOUTAI)
 
         self.assertIs(str, type(df.index[0]))
-        self.assertAlmostEqual(1.023663, df.loc["20260626", "dr"])
+        self.assertAlmostEqual(1.023663, df.loc[_local_day("1782403200000"), "dr"])
 
     def test_time_carries_the_ms_timestamp(self):
         df = _divid_factors_frame(MOUTAI)
 
-        self.assertEqual(1782403200000.0, df.loc["20260626", "time"])
+        self.assertEqual(1782403200000.0, df.loc[_local_day("1782403200000"), "time"])
 
     def test_gugai_is_float_like_the_official_frame(self):
         """The wire sends 0 as an int; the official frame is float64(8)."""
@@ -154,7 +152,7 @@ class FrameShapeTest(unittest.TestCase):
         data.update(MOUTAI)
         df = _divid_factors_frame(data)
 
-        self.assertEqual(["20001106", "20250626", "20260626"], list(df.index))
+        self.assertEqual([_local_day(key) for key in data], list(df.index))
 
     def test_an_empty_answer_is_an_empty_frame_with_the_columns(self):
         df = _divid_factors_frame({})

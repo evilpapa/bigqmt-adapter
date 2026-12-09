@@ -33,7 +33,7 @@ from bigqmt_signal_trader.order_remarks import bounded_identity_client, recover_
 from bigqmt_signal_trader.vk_rpc import BigQmtRpcHandlers
 
 
-STAMP = datetime.datetime(2026, 10, 14, 2, 0, tzinfo=datetime.timezone.utc).timestamp()
+STAMP = datetime.datetime(2026, 10, 14, 10).timestamp()
 TTL = exec_events.ORDER_IDENTITY_TTL_SECONDS
 
 
@@ -113,7 +113,7 @@ def test_recreated_handler_recovers_exact_association_without_changing_facts(cli
     assert {k: v for k, v in vars(result).items() if k not in ("remark", "user_order_id")} == {
         k: v for k, v in vars(missing).items() if k not in ("remark", "user_order_id")}
     assert missing.user_order_id == ""  # no recycled native evidence
-    assert 0 < client.ttl(client.keys("bigqmt:order_remark:*")[0]) <= TTL
+    assert 0 < client.ttl("bigqmt:order_remark:account-a:STOCK:20261014:SH:000123") <= TTL
     fresh.close()
 
 

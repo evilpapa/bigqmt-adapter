@@ -1,3 +1,4 @@
+import datetime
 import os
 import sys
 import unittest
@@ -575,7 +576,8 @@ class BigQmtAdaptersTest(unittest.TestCase):
         trades = gateway.query_trades_strict("acct", "strat-a")
 
         self.assertEqual(trades[0].amount, 1055.55)
-        self.assertEqual(trades[0].traded_time, 1787191201)  # 2026-08-20 10:00:01 UTC+8
+        expected = int(datetime.datetime(2026, 8, 20, 10, 0, 1).timestamp())
+        self.assertEqual(trades[0].traded_time, expected)
         # 按策略名过滤时返回集必属该策略 (官方: strategyName 仅对委托/成交查询有效)
         self.assertEqual(trades[0].strategy_name, "strat-a")
 

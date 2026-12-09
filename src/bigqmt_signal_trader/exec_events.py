@@ -10,7 +10,6 @@ Big QMT 在策略进程中触发 ``order_callback(ContextInfo, orderInfo)`` 和 
 标准化后的字段名与 ``BigQmtXtTrader._order_from_dict`` / ``_trade_from_dict`` 匹配，因此客户端可以直接将其构造为 MiniQMT 对象。
 """
 
-import calendar
 import json
 import time
 
@@ -170,9 +169,8 @@ def date_time_seconds(raw_date, raw_time):
     m_strTradeDate/m_strTradeTime/m_strInsertDate/m_strInsertTime unspecified,
     so tolerate the shapes seen in practice: date '20260819' or '2026-08-19',
     time '93015' / '093015', '09:30:15(.123)', or a full 'YYYY-MM-DD HH:MM:SS' carried
-    in the time field alone. Interpret QMT exchange wall time as UTC+8,
-    matching the account's remark-recovery date. Numeric timestamps pass
-    through (ms normalized).
+    in the time field alone. Interpret QMT clock values as local time.
+    Numeric timestamps pass through (ms normalized).
     """
     if isinstance(raw_time, (int, float)) and not isinstance(raw_time, bool):
         value = float(raw_time)
@@ -193,8 +191,8 @@ def date_time_seconds(raw_date, raw_time):
     time_digits = (time_digits + "000000")[:6]  # pad to HHMMSS, drop ms
     try:
         parsed = time.strptime(date_digits[:8] + time_digits, "%Y%m%d%H%M%S")
-        return calendar.timegm(parsed) - 8 * 3600
-    except ValueError:
+        return int(time.mktime(parsed))
+    except (ValueError, OverflowError, OSError):
         return 0
 
 

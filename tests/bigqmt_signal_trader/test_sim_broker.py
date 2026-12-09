@@ -11,6 +11,7 @@ from bigqmt_signal_trader.adapters.sim_broker import (
     normalize_sim_config,
 )
 from bigqmt_signal_trader.models import AssetSnapshot, OrderRequest, PositionSnapshot
+from bigqmt_signal_trader.runtime_bigqmt import BigQmtRuntimeAdapter
 from bigqmt_signal_trader.vk_rpc import BigQmtRpcHandlers
 
 
@@ -341,7 +342,7 @@ def test_adapter_factory_sim_mode_never_calls_real_passorder_or_cancel():
             return {c: {"lastPrice": 10.0} for c in codes}
 
     app = build_app(
-        context_info=_DummyCtx(),
+        context_info=BigQmtRuntimeAdapter(_DummyCtx()),
         config={
             "mode": "bigqmt",
             "account_id": "sim-test",
@@ -356,9 +357,10 @@ def test_adapter_factory_sim_mode_never_calls_real_passorder_or_cancel():
     assert getattr(app.order_gateway, "is_simulated", False) is True
     assert getattr(app.position_provider, "is_simulated", False) is True
     res = app.order_gateway.submit(
-        OrderRequest("s1", "sim-test", "BUY", "000001.SZ", 100, 10.0, "LIMIT", "strat", "r1")
+        OrderRequest("s1", "sim-test", "BUY", "000001.SZ", 100, 0.0, "LATEST_PRICE", "strat", "r1")
     )
     assert res.status == "FILLED"
+    assert app.order_gateway.query_trades("sim-test", "strat")[0].price == 10.0
     assert called == []
 
 

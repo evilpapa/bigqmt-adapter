@@ -131,6 +131,8 @@ def build_app(context_info=None, config=None):
         from .adapters.market_bigqmt import BigQmtMarketDataProvider
         from .adapters.position_bigqmt import BigQmtPositionProvider
 
+        # 策略入口传入 BigQmtRuntimeAdapter，行情和原生下单接口需要原始 ContextInfo。
+        raw_context_info = getattr(context_info, "context_info", context_info)
         qmt_api = config.get("qmt_api") or {}
         get_trade_detail_data_func = qmt_api.get("get_trade_detail_data")
         # native xtdata SDK 调用本地行情服务，可通过配置关闭。
@@ -141,7 +143,7 @@ def build_app(context_info=None, config=None):
         elif _native_enabled is None:
             _native_enabled = True
         market_data = market_data or BigQmtMarketDataProvider(
-            context_info, qmt_api=qmt_api, native_xtdata_enabled=bool(_native_enabled))
+            raw_context_info, qmt_api=qmt_api, native_xtdata_enabled=bool(_native_enabled))
 
         sim_cfg = dict(config.get("sim") or {})
         sim_enabled = _config_bool(config.get("sim_enabled"), False) or _config_bool(
@@ -187,9 +189,7 @@ def build_app(context_info=None, config=None):
                 account_type=config.get("account_type", "STOCK"),
             )
             # passorder / cancel need the RAW QMT ContextInfo as their last arg -- QMT's
-            # injected passorder reads internals off it (e.g. .request_id). Our runtime
-            # wrapper (BigQmtRuntimeAdapter) doesn't have those, so unwrap it here.
-            raw_context_info = getattr(context_info, "context_info", context_info)
+            # injected passorder reads internals off it (e.g. .request_id).
             order_gateway = order_gateway or BigQmtOrderGateway(
                 context_info=raw_context_info,
                 account_id=account_id,

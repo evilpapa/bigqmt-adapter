@@ -194,18 +194,12 @@ DIVID_FACTOR_COLUMNS = ("interest", "stockBonus", "stockGift",
 # 官方 frame 的完整列：time（毫秒时间戳）在前，然后是七个权息列，全部 float64。
 DIVID_FRAME_COLUMNS = ("time",) + DIVID_FACTOR_COLUMNS
 
-# 大 QMT 给的除权日毫秒戳是上海时间零点（实测三个样本 (ms/1000 + 8h) % 86400 == 0）。
-# 用固定 +8h 折成 YYYYMMDD，不依赖客户端机器的时区。
-_SHANGHAI_OFFSET_S = 8 * 3600
-
 
 def _divid_day_key(key):
-    """大 QMT 的毫秒时间戳键 -> xtdata 用作索引的 YYYYMMDD 字符串。
+    """将大 QMT 的除权时间戳转成 xtdata 用作索引的本地日期 YYYYMMDD。
 
     已经是 YYYYMMDD 的键（8 位数字）原样返回；不是纯数字的一律不动，不做猜测。
     """
-    import datetime as _dt
-
     text = str(key).strip()
     if len(text) == 8 and text.isdigit():
         return text
@@ -214,8 +208,7 @@ def _divid_day_key(key):
     except (TypeError, ValueError):
         return text
     seconds = number / 1000.0 if number > 1e11 else number
-    day = _dt.datetime(1970, 1, 1) + _dt.timedelta(seconds=seconds + _SHANGHAI_OFFSET_S)
-    return day.strftime("%Y%m%d")
+    return _dt.datetime.fromtimestamp(seconds).strftime("%Y%m%d")
 
 
 def _divid_factors_frame(data):
@@ -505,9 +498,7 @@ def _frame_bar_labels(frame):
 
 
 def _qmt_datetime_to_epoch_ms(dt_value):
-    # QMT 的 K 线标签是中国本地时间；MiniQMT 的 time 列是毫秒时间戳。
-    china_tz = _dt.timezone(_dt.timedelta(hours=8))
-    return int(dt_value.replace(tzinfo=china_tz).timestamp() * 1000)
+    return int(dt_value.timestamp() * 1000)
 
 
 def _normalize_market_data_frame(df, field_list=None):
@@ -522,20 +513,20 @@ def _normalize_market_data_frame(df, field_list=None):
     try:
         out = df.copy()
         stimes = list(out["stime"])
-        out.index = [_qmt_stime_index(value) for value in stimes]
-        if "time" in out.columns or "time" in requested:
-            out["time"] = [
-                _qmt_datetime_to_epoch_ms(parsed) if parsed is not None else None
-                for parsed in (_parse_qmt_stime(value) for value in stimes)
-            ]
-        # 丢掉大 QMT “该区间无数据”的占位行（#228）。在派生列生成后按位置
-        # 删除，因此保留下来的行仍持有属于自己的数值。
+        # 先丢掉无数据占位行（#228），避免转换超出系统支持范围的早期日期。
         keep = [
             position for position, value in enumerate(stimes)
             if not _is_epoch_placeholder_label(value)
         ]
         if len(keep) != len(stimes):
             out = out.iloc[keep]
+            stimes = list(out["stime"])
+        out.index = [_qmt_stime_index(value) for value in stimes]
+        if "time" in out.columns or "time" in requested:
+            out["time"] = [
+                _qmt_datetime_to_epoch_ms(parsed) if parsed is not None else None
+                for parsed in (_parse_qmt_stime(value) for value in stimes)
+            ]
         if requested:
             keep = [field for field in requested if field in out.columns]
             if keep:

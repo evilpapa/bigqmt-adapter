@@ -7,7 +7,6 @@ VK loss/expiry or an association not yet observed leaves the remark unknown.
 """
 
 import copy
-import datetime
 import json
 import logging
 import math
@@ -121,8 +120,7 @@ def _descriptor(account_id, account_type, row):
         stamp = float(stamp)
         if not math.isfinite(stamp) or stamp <= 0:
             return None
-        date = (datetime.datetime.fromtimestamp(stamp, datetime.timezone.utc)
-                + datetime.timedelta(hours=8)).strftime("%Y%m%d")
+        date = time.strftime("%Y%m%d", time.localtime(stamp))
     except (ValueError, TypeError, OverflowError, OSError):
         return None
     key = "bigqmt:order_remark:" + ":".join(

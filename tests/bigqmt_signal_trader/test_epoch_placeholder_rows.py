@@ -32,6 +32,7 @@ zero row carrying a *plausible* date is left alone on purpose -- a suspended
 day legitimately has zero volume, and `fill_data=True` fills gaps deliberately.
 """
 
+import datetime
 import os
 import sys
 import unittest
@@ -89,7 +90,8 @@ class EpochPlaceholderRows(unittest.TestCase):
             field_list=["time", "close"],
         )
         self.assertEqual(len(out), 1)
-        self.assertGreater(out["time"].iloc[0], 0)
+        expected = int(datetime.datetime(2026, 9, 7).timestamp() * 1000)
+        self.assertEqual(out["time"].iloc[0], expected)
         self.assertEqual(out["close"].iloc[0], 9.23)
 
     def test_real_bars_are_left_exactly_as_they_were(self):
