@@ -1,0 +1,100 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "a02a4f6442648436d92f90a4257be1ab13366a3ce3dba25bd8f0223a973dfdc6",
+  "batch_id": "f41fc468a472e6faedd579537b710ee155e0f94ef3f0e9558ae35ac276ce5ac9",
+  "composite_identity": "0f8170881d29011ac37ba504b7d1198d5b6a1335e6eb989db2161badd3df19a1",
+  "scope_policy_identity": "758a4960939df638ff73597889ec36feea377d363d3fb0f15321217aad7ccf63",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "feb4a30c0e5453f12117b359d2b9c0985ed4ee7640c9d5bac0c9e09038fa0c04",
+  "targets": [
+    {
+      "candidate_id": "6cbe4ed7ca21583b75f5ca573f08052d3ad8f1c21c80db7f381826140113d4f3",
+      "object_ref": "code:README.md",
+      "path": "README.md",
+      "change": "update",
+      "source_sha256": "4c27e969df10e8d2191b22d8e9c424871719eb533cfa65dafdd523b99a393712",
+      "existing_entry": "README.md[SG8T]: F:说明项目定位、券商环境限制、免责声明、Python 3.12+ 源码安装、Windows 四适配器控制台与文档导读 | R:code:docs/USER_GUIDE.md,code:docs/RPC_TRANSPORTS.md,code:pyproject.toml,code:.env.example | A:项目状态、免责声明、安装、文档导读 | S:券商 QMT 环境禁止文件读写与 Socket 连接，仓库代码仅限模拟或明确获准环境研究；远程下单默认关闭（rpc_allow_order_methods=False）"
+    },
+    {
+      "candidate_id": "2fcf6133066928ea8c9368fbabdb00a59572d03c39ab44c23f94f8ccf0ed3b3c",
+      "object_ref": "code:bench_latency.py",
+      "path": "bench_latency.py",
+      "change": "update",
+      "source_sha256": "b64fdd3e823aa1a0b5c427f68cc218d1030ce8f693ef93f4482a991dfaf66a77",
+      "existing_entry": "bench_latency.py[XP4T]: F:采样 VK RPC 的 ping、单标的和多标的快照及合约查询耗时。 | R:code:src/bigqmt_signal_trader/vk_rpc.py | A:bench；main | S:分位数只统计成功响应，失败单独计数，不能把结果解释成全请求分布。"
+    },
+    {
+      "candidate_id": "0d8c3dc08c6a5c8d253bacd58fbfe843c257e7a7bdd93856d7a1e15a30d472bf",
+      "object_ref": "code:bench_transports.py",
+      "path": "bench_transports.py",
+      "change": "update",
+      "source_sha256": "2c6b005f27ee8014c4a34eaa6424020085d99c1405aba532841570831f3cee1a",
+      "existing_entry": "bench_transports.py[XP4T]: F:用 VK ping 采样输出最小值、中位数、尾部和平均端到端延迟。 | R:code:src/bigqmt_signal_trader/vk_rpc.py | A:bench_vk；--count；--skip-vk | S:当前仅实现 VK 探针；标题虽为传输对比，不包含串口或共享内存测量。"
+    },
+    {
+      "candidate_id": "6421695ef0be376692ef30a604d14c51125ad0be4d8f6f95a7540f0d0cf0e9f6",
+      "object_ref": "code:deploy/deploy_qmt_bridge.ps1",
+      "path": "deploy/deploy_qmt_bridge.ps1",
+      "change": "update",
+      "source_sha256": "a3bfb3dfe9c0db3fa85f9f9bca977381a06cc5b59468ce08f137a2893f488a65",
+      "existing_entry": "deploy_qmt_bridge.ps1[OV6M]: F:在 Windows 准备外部客户端解释器、部署 QMT 文件和本机 VK 服务并生成两份配置。 | R:code:deploy/README.md,code:deploy/qmt_cli.py,code:src/BIGQMT_VK_DRYRUN.py | A:CheckOnly；QmtPython；VkZip；VkPort；AllowOrders；WithStrategy | S:检查模式只报状态；已有服务的端口与凭据不能当作新实例覆盖；新增部署下单默认关闭。"
+    },
+    {
+      "candidate_id": "944c44f51a7511c55dfdf140b4aa5de978799b91008c98e510b338c95d780553",
+      "object_ref": "code:deploy/qmt_cli.py",
+      "path": "deploy/qmt_cli.py",
+      "change": "update",
+      "source_sha256": "918ea0ef12ebdda37ccfa6d6a00c21ad1082fc836dce50db1420cc225302db78",
+      "existing_entry": "qmt_cli.py[EU5M]: F:提供部署后的账户发现、行情及交易查询、委托操作与回报观察命令。 | R:code:deploy/deploy_qmt_bridge.ps1,code:src/bigqmt_signal_trader/xtquant_compat.py | A:main；discover；ping；buy/sell；cancel；watch | S:discover 通过 VK 键前缀识别可见账户；不等同于从券商枚举可交易账户。"
+    },
+    {
+      "candidate_id": "895c38563a4a29b4e45f9234cf0e43c2eb18c9c7dd8f39be4b9f4345bdca481c",
+      "object_ref": "code:docs/ARCHITECTURE.md",
+      "path": "docs/ARCHITECTURE.md",
+      "change": "update",
+      "source_sha256": "d7f21bf7d30efa353ea11869de93de453ff8b4204fad18cfe46e06a3d0c3bef6",
+      "existing_entry": "ARCHITECTURE.md[SA7T]: F:记录核心包分层依赖 DAG、各领域单一事实源模块映射、QMT 单文件与热重载边界及自动化架构守卫清单 | R:code:src/bigqmt_signal_trader/_coerce.py,code:src/bigqmt_signal_trader/rpc_codec.py,code:src/bigqmt_signal_trader/rpc_methods.py,code:src/bigqmt_signal_trader/xtquant_compat.py,code:tools/build_single_file.py | A:Layered Dependency DAG、SSOT Map、QMT Runtime Invariants、Automated Guardrails | S:单文件构建跳过包根 __init__.py 执行，子模块严禁导入根包或星号导入；顶层策略入口须重启刷新，包内子模块支持 reload_deployment 热重载"
+    },
+    {
+      "candidate_id": "8f085cb75b0f4d7ee4b16abd2f8b25d6766fba8ec78277675ae492085e460a22",
+      "object_ref": "code:docs/BIGQMT_VK_RPC.md",
+      "path": "docs/BIGQMT_VK_RPC.md",
+      "change": "update",
+      "source_sha256": "6443bbf05810585dbb24f4c969762e06d0a4f61bcc65bbf444c487178951d55a",
+      "existing_entry": "BIGQMT_VK_RPC.md[SN6S]: F:记录 VK 队列 RPC 的方法映射、部署配置、全推缓存、异步下载、执行事件推送与主线程排空调度 | R:code:src/bigqmt_signal_trader/vk_rpc.py,code:src/bigqmt_signal_trader_vk_rpc_runtime.py,code:docs/RPC_TRANSPORTS.md | A:RPC 通道布局、drain 调度与时间预算、过期拒绝、重启备注恢复 | S:交易查询依赖 adjust 主线程且 rpc_background_threads 应置 False；历史直连说明不为受限 QMT 终端授权联网"
+    },
+    {
+      "candidate_id": "84af5fc5743cf37270ac6e5f94c6ca22ba93a5456310f4ab84c6f673f7970f83",
+      "object_ref": "code:docs/RPC_TRANSPORTS.md",
+      "path": "docs/RPC_TRANSPORTS.md",
+      "change": "update",
+      "source_sha256": "9eecc37700384db860fabe4f553a4f8426dd601f5dc639d3041e927bdc07063a",
+      "existing_entry": "RPC_TRANSPORTS.md[SN7S]: F:说明 VK、命名管道、WM_COPYDATA 窗口消息、共享内存与串口五种 RPC 传输架构、配置、对齐约束与故障语义 | R:code:src/bigqmt_signal_trader/pipe_vk_bridge.py,code:src/bigqmt_signal_trader/copydata_vk_bridge.py,code:src/bigqmt_signal_trader/transports/shm_transport.py,code:src/bigqmt_signal_trader/serial_vk_bridge.py,code:tools/bridge_gui.py | A:valkey、pipe、copydata、shm、serial 配置与行为限制 | S:pipe/copydata/serial 均由外部桥接连 VK，QMT 侧不读写文件不建 Socket 且断线不重放；shm 不经桥接且单端点单在途、无推送与热重载"
+    },
+    {
+      "candidate_id": "4fc0d29b9c6192ea6bdd72a79d6c13b9cc30163c6cd7ff1971b1a7b10ea0d6e3",
+      "object_ref": "code:docs/SERIAL_VK_BRIDGE.md",
+      "path": "docs/SERIAL_VK_BRIDGE.md",
+      "change": "update",
+      "source_sha256": "a6f7213d691346fcb543b5c819b2e38e8ca542a3ec22bad20ccf8f8bff289631",
+      "existing_entry": "SERIAL_VK_BRIDGE.md[SH6T]: F:说明串口、命名管道、窗口消息与共享内存四种本机适配器的启动顺序、图形控制台、消息分帧与故障恢复 | R:code:start_bridge.ps1,code:tools/bridge_gui.py,code:src/bigqmt_signal_trader/serial_vk_bridge.py,code:src/bigqmt_signal_trader/pipe_vk_bridge.py,code:src/bigqmt_signal_trader/copydata_vk_bridge.py | A:四种模式端点、桥接启动与守护、CRC32 帧格式、VK 退避配置 | S:串口打开与 QMT 会话就绪是两个状态；shm 无外部桥接进程；VK 断连时桥接退避不退出，丢弃不可发布应答且绝不重放未确认请求"
+    },
+    {
+      "candidate_id": "e165358730bc269a51210511253ed6961bab7057838ca0e4e8f183db72d9f97a",
+      "object_ref": "code:docs/USER_GUIDE.md",
+      "path": "docs/USER_GUIDE.md",
+      "change": "update",
+      "source_sha256": "3463a6d722febf28e8678ec706c654877b9cd60e10a77ca7290d5cd31d4ca1b4",
+      "existing_entry": "USER_GUIDE.md[SG7L]: F:汇集安装部署、MiniQMT 兼容用法与已知陷阱、传输层与性能、多账号港股通、运维工具、排错和安全默认值 | R:code:docs/DEPLOY_QUICKSTART.md,code:docs/RPC_API_REFERENCE.md,code:docs/RPC_TRANSPORTS.md,code:docs/FORMULA_SERVER_FASTPATH.md | A:快速开始、功能与兼容契约、传输与并发、运维工具、日志排错 | S:仅模型交易模式注入原生 API 并调用策略入口；账号队列名并非访问密钥，不可将 VK 暴露公网"
+    },
+    {
+      "candidate_id": "fa05a89b0e9559630725db9ebd16177a01f4a95e2262edbb87a54bd2f74e596a",
+      "object_ref": "code:docs/XTQUANT_COMPAT_REPLACEMENT.md",
+      "path": "docs/XTQUANT_COMPAT_REPLACEMENT.md",
+      "change": "update",
+      "source_sha256": "6a7c76a7eeced3a761dad1dd781c4c50a110309e77d60d30d14205b67bdddddc",
+      "existing_entry": "XTQUANT_COMPAT_REPLACEMENT.md[SL6S]: F:介绍从 MiniQMT 渐进迁移到大 QMT 兼容层的显式导入与 xtquant shim 两种接入方式、配置与方法核对 | R:code:src/bigqmt_signal_trader/xtquant_compat.py,code:src/xtquant/__init__.py | A:configure、StockAccount、xt_trader、xtdata、兼容方法清单 | S:显式导入可与真实 xtquant 共存，shim 模式依赖 PYTHONPATH 顺序；须先做只读字段核对，不可凭导入成功推断交易链路可用"
+    }
+  ],
+  "logical_plan": "726844f579259bc39a03a5b06b703572a82857ea9e8c32d03e288beabf756b9d"
+}

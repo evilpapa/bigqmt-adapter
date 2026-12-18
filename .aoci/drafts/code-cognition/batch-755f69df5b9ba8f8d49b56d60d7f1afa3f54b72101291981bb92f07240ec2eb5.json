@@ -1,0 +1,130 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "46a719361f0b51fa0c9ba32a26b51b79835f36412e9d542ccbdab0b61b83c488",
+  "batch_id": "755f69df5b9ba8f8d49b56d60d7f1afa3f54b72101291981bb92f07240ec2eb5",
+  "composite_identity": "25a33dc8f8f11149e61f1670c168e15d1bc6f7a6605b7bffb2c197674dd84885",
+  "scope_policy_identity": "d29f65271df543e1968a7b683bb115717b12c8f6e72184d433152ddb589382ee",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "72df3b45b154ad78113afdede4acf53bcd70bd2aae116bc632d47ca81b98da3c",
+  "targets": [
+    {
+      "candidate_id": "0e3714da79f4a47be73df2a694b72dff4dcf0526c01969e092b59c02027e39d6",
+      "object_ref": "code:.env.example",
+      "path": ".env.example",
+      "change": "update",
+      "source_sha256": "24c6d9fec75b7693f12b165f0f252e4062e4f6a75a671692851f8c68258b12aa",
+      "existing_entry": ".env.example[FC5T]: F:给部署工具、外部桥接和客户端提供账号、登录、COM 及 VK 配置变量示例。 | R:code:tools/build_single_file.py,code:src/bigqmt_signal_trader/pipe_vk_bridge.py | A:BIGQMT_QMT_SERIAL_PORT；BIGQMT_SERIAL_VK_URL；BIGQMT_PIPE_VK_URL | S:策略与独立桥的 COM 配置不同；管道的 VK 地址由独立桥读取，不由 QMT 读取。"
+    },
+    {
+      "candidate_id": "a26202b5927247920eb0006560cab6903be7b4a9bf12db428a7474dbcf900734",
+      "object_ref": "code:.gitignore",
+      "path": ".gitignore",
+      "change": "update",
+      "source_sha256": "d9dcf426ca810b5d374c40445c0bfd759cc8ea089475f620774e34f4c4c8921e",
+      "existing_entry": ".gitignore[FS5T]: F:排除本地凭据配置、缓存、构建产物、回测落地物和编辑器状态。 | R:- | A:Git 忽略模式 | S:无 Git 元数据的目录不会应用本文件；不能把它当作无 Git 目录的隐私边界。"
+    },
+    {
+      "candidate_id": "4e92b20e9303ecb43a032fa8a09c927d7bd400202f427a43312645266b9d392d",
+      "object_ref": "code:AGENTS.md",
+      "path": "AGENTS.md",
+      "change": "update",
+      "source_sha256": "73919dfa36f0ec30ff40c09bff190d04f999bf4eb531687c77d3c65e3e52320e",
+      "existing_entry": "AGENTS.md[SS8S]: F:规定 AOCI 优先的代码检索流程、QMT 运行安全、RPC 变更验证与认知维护。 | R:code:README.md,code:CODE_SKILLS.md,code:tools/build_single_file.py | A:检索优先级；策略 I/O 边界；AOCI 证据与批次合同 | S:AOCI 不可用或覆盖不足时以代码结构工具补查，修改与验证以原始证据为准；策略正常、异常与回退均禁止主动文件或 Socket I/O，交易上下文方法由 adjust 执行。"
+    },
+    {
+      "candidate_id": "1228f6d7ba783902ad4b3421d3366eb4b7717df23704b99f6a6672a4acf68a1b",
+      "object_ref": "code:CHANGELOG.md",
+      "path": "CHANGELOG.md",
+      "change": "create",
+      "source_sha256": "e9ab2bff372f73556dd855d9e74ee573d013b876e0dbac45c0a35f83e80a5aa0"
+    },
+    {
+      "candidate_id": "a152f6baa93086b8e81f4d4b1b6da6358da2044b523cc3044e397f8e1c5644b2",
+      "object_ref": "code:README.md",
+      "path": "README.md",
+      "change": "update",
+      "source_sha256": "70bdf45efb648db9dff9f9ee6c695a61310a77665a99a5d770f2973da145a3aa",
+      "existing_entry": "README.md[SG8T]: F:说明项目用途、券商环境限制、安装前提和桥接技术文档入口。 | R:code:docs/USER_GUIDE.md,code:docs/RPC_TRANSPORTS.md,code:pyproject.toml | A:源码安装；Python 版本；项目状态 | S:券商限制主动文件读写与 Socket，研究用传输不改变许可边界；下单撤单默认关闭。"
+    },
+    {
+      "candidate_id": "8ac033d7bfe069557de440f4cbb31bb9d617a5133b1b608afff9797d32fb1bc9",
+      "object_ref": "code:docs/ARCHITECTURE.md",
+      "path": "docs/ARCHITECTURE.md",
+      "change": "create",
+      "source_sha256": "8eb8a9613525d80647ef13cc870fe3953092af19ed12b6ec9fb68eb97563461b"
+    },
+    {
+      "candidate_id": "034c9ce40e71c1ce655e22c54162baf6851d44220079622c3009b7b2f87088ed",
+      "object_ref": "code:docs/BIGQMT_INNER_PYTHON_API_REFERENCE.md",
+      "path": "docs/BIGQMT_INNER_PYTHON_API_REFERENCE.md",
+      "change": "update",
+      "source_sha256": "9662ccd7a236975bc2cf76f2eeb09ba71c73947e83f24629e0f5dbb19df5c2dc",
+      "existing_entry": "BIGQMT_INNER_PYTHON_API_REFERENCE.md[SB6L]: F:摘编终端内置 Python 生命周期、行情、交易、回报、结构与枚举的厂商接口参考。 | R:code:src/bigqmt_signal_trader_strategy.py,code:src/bigqmt_signal_trader/adapters/order_bigqmt.py | A:ContextInfo；passorder；get_trade_detail_data；回报与枚举表 | S:盘中同一 K 线未结束时 ContextInfo 的可变属性可能回滚；交易详情是异步刷新的本地视图。"
+    },
+    {
+      "candidate_id": "c7478e834888146251f0f7b506da9e7ea62f4cd589b6c7bd22c95b16107dd924",
+      "object_ref": "code:docs/BIGQMT_SIGNAL_TRADER_PLAN.md",
+      "path": "docs/BIGQMT_SIGNAL_TRADER_PLAN.md",
+      "change": "update",
+      "source_sha256": "e163a3fb360cb1339dcea0242df050183c5bd8d06b9852bf9428309c15f4f957",
+      "existing_entry": "BIGQMT_SIGNAL_TRADER_PLAN.md[SB5L]: F:保存独立信号下单包的历史实施方案、接口分层和测试里程碑。 | R:code:src/bigqmt_signal_trader/contracts.py,code:src/bigqmt_signal_trader/app.py | A:信号源、状态、行情、订单和同步适配器设计 | S:目标是消费外部已决策信号，而不是把目标持仓再次推导为委托；备选架构不等于当前能力。"
+    },
+    {
+      "candidate_id": "dd25e872220255db9a02bd973d27baa00593d213cbeea2fb3c3ce1fe36a4f3dc",
+      "object_ref": "code:docs/BIGQMT_SIGNAL_TRADER_RUNBOOK.md",
+      "path": "docs/BIGQMT_SIGNAL_TRADER_RUNBOOK.md",
+      "change": "update",
+      "source_sha256": "21b2cc6e1c58e0bee9da5a56173b0f820971822f8bc0763ba519a4bcc78697b2",
+      "existing_entry": "BIGQMT_SIGNAL_TRADER_RUNBOOK.md[OW5M]: F:记录早期策略部署、回调观察、VK dry-run 和由模拟向实际验证的运维手册。 | R:code:src/bigqmt_signal_trader_strategy.py,code:src/bigqmt_signal_trader_vk_dryrun.py | A:编辑器加载、回调验证、dry-run 状态与排故 | S:dry-run 不发送真实委托，但可确认消费指定账号的待处理信号，不能拿生产流做无损验证。"
+    },
+    {
+      "candidate_id": "6e52596a6f6c66ed3473bbf6714990b2727708b357260b9e6f323926ef6a26b1",
+      "object_ref": "code:docs/BIGQMT_VK_RPC.md",
+      "path": "docs/BIGQMT_VK_RPC.md",
+      "change": "update",
+      "source_sha256": "bf3c72a73415f41e57bb4ef0369715e5dd560fc03c9c0ee87b9d7dacbdc93553",
+      "existing_entry": "BIGQMT_VK_RPC.md[SN6L]: F:记录 VK 队列 RPC 的白名单、兼容方法别名、请求应答和部署配置。 | R:code:src/bigqmt_signal_trader/vk_rpc.py,code:src/bigqmt_signal_trader_vk_rpc_runtime.py,code:docs/RPC_TRANSPORTS.md | A:RPC 信封、MiniQMT 别名与交易开关 | S:交易上下文查询依赖 adjust 主线程；直连的历史说明不为受限 QMT 授权联网。"
+    },
+    {
+      "candidate_id": "3280ac1609f78dd754fc80b566a8184f04fa9e34f284f44d7ce361418d9c1677",
+      "object_ref": "code:docs/DEPLOY_QUICKSTART.md",
+      "path": "docs/DEPLOY_QUICKSTART.md",
+      "change": "update",
+      "source_sha256": "6cb1d2df3b8df5a71641c0b7dbac136c9056d8922e8fc0a02c4c891e347ac1bf",
+      "existing_entry": "DEPLOY_QUICKSTART.md[OV6M]: F:描述单账户包式和单文件部署、能力探测与升级检查点。 | R:code:src/bigqmt_signal_trader/init_config.py,code:tools/build_single_file.py,code:docs/USER_GUIDE.md | A:bigqmt-init；get_deployment_info；probe_capabilities | S:策略编辑器或独立 Python 进程不能替代模型交易的回调注入；单文件部署更新须替换产物后重启。"
+    },
+    {
+      "candidate_id": "eea87c7d1e29d1ce4d9bba39d53a1d9a550430916493d3a32a12bd7af497c05b",
+      "object_ref": "code:docs/FORMULA_SERVER_FASTPATH.md",
+      "path": "docs/FORMULA_SERVER_FASTPATH.md",
+      "change": "update",
+      "source_sha256": "5d1d3d01a22244938cc2ceb086e4619df5f1dcd6e6952126e3adf4f036c7e4e7",
+      "existing_entry": "FORMULA_SERVER_FASTPATH.md[SN5S]: F:说明外部客户端的 FormulaServer 只读快路径、协议语义与退回 RPC 的路径。 | R:code:src/bigqmt_signal_trader/formula_server.py,code:src/bigqmt_signal_trader/xtquant_compat.py | A:方法路由、BSON 应答、熔断与配置 | S:复权入参可能被服务静默忽略；合约元数据可能有结构但值陈旧，不能仅按成功状态信任。"
+    },
+    {
+      "candidate_id": "a3bba14d33e45939cd83bff107f37e6dc7840c27191bae4e5804f6acaf662242",
+      "object_ref": "code:docs/LATENCY_REPORT.md",
+      "path": "docs/LATENCY_REPORT.md",
+      "change": "update",
+      "source_sha256": "26deecb39dfe74ad90b554f814307157f6ab08cb5afe050fcd4ac25de108e520",
+      "existing_entry": "LATENCY_REPORT.md[SP5S]: F:保存迁移 VK 前的 QMT 端到端延迟实验及对重测偏差的校正。 | R:code:docs/RPC_TRANSPORTS.md,code:bench_latency.py | A:调度、编解码、处理和传输时间的实验比较 | S:固定整数拍探针会锁住相位，策略重启的历史回放窗口也不是盘中稳态；旧数字不是现有传输承诺。"
+    },
+    {
+      "candidate_id": "ecc2225388b0eb52846f7aa58ed2a60faa08298f06bae33cb744edf90457f7f4",
+      "object_ref": "code:docs/RPC_API_REFERENCE.md",
+      "path": "docs/RPC_API_REFERENCE.md",
+      "change": "update",
+      "source_sha256": "a55df63fd31c671fab8fd53cc3f7bba80f80a08b388c50e6f2dc1d0a5264c7d5",
+      "existing_entry": "RPC_API_REFERENCE.md[SN7L]: F:说明大 QMT RPC 的参数、应答、别名、运行时来源和终端能力边界 | R:code:src/bigqmt_signal_trader/vk_rpc.py,code:src/bigqmt_signal_trader/xtquant_compat.py,code:docs/SUBSCRIBE_WHOLE_QUOTE_PUSH.md | A:方法白名单、请求与响应字段、错误和超时语义 | S:实际白名单以 vk_rpc.py 为准；信用账户缓存查询用 CREDIT 账号类型与 ACCOUNT 数据类型，缓存和柜台回调的总负债字段分别为 m_dTotalDebit 与 m_dTotalDebt"
+    },
+    {
+      "candidate_id": "a03860aad6166be77e5117902cfd82bd40694e2deeea2b17318eff8d78d61b8d",
+      "object_ref": "code:docs/RPC_TRANSPORTS.md",
+      "path": "docs/RPC_TRANSPORTS.md",
+      "change": "update",
+      "source_sha256": "3fe5f882b605dab637c48227b56af00b6f48b97b778ad027621b3142e562130d",
+      "existing_entry": "RPC_TRANSPORTS.md[SN7S]: F:说明 VK、串口、Windows 本机管道和共享内存的配置、部署顺序、传输限制和故障行为。 | R:code:src/bigqmt_signal_trader/pipe_vk_bridge.py,code:src/bigqmt_signal_trader/transports/shm_transport.py,code:src/bigqmt_signal_trader/serial_vk_bridge.py | A:pipe；shm；serial；valkey | S:管道模式由 QMT 打开本机句柄，独立 Windows 进程才连 VK；Linux 客户端不改传输。共享内存则不经桥，两个协议不可互换。"
+    }
+  ],
+  "logical_plan": "af2c288e75d7f5b3b2321c3509198c73884e6f8904b0e2d5f969e88f0ae38331"
+}

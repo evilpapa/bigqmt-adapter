@@ -1,0 +1,80 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "d985e379f61aa856ab446c26aef079950c9b71f7b344ecd45fb42a6d353dc917",
+  "batch_id": "6f6c229aa71370e8ad7413ca3d889c7df24e740cc0b44676e824149f0192f9bf",
+  "composite_identity": "14707b7d040bfc638dfc9793d5523a56b068f85e773569733b4b57b1ad8a95a3",
+  "scope_policy_identity": "758a4960939df638ff73597889ec36feea377d363d3fb0f15321217aad7ccf63",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "37ff441097c612080848f25c99d285a0df66cae8b398ca28c0c581f0981182f5",
+  "targets": [
+    {
+      "candidate_id": "c06822f1996fb16cea50e725215b607c61ed0ce0e2da095253e683a4b739e751",
+      "object_ref": "code:.env.example",
+      "path": ".env.example",
+      "change": "update",
+      "source_sha256": "1c0570b611be26a0dab18e6b2df47216a161a760ebfeaaa1e100adf42a087400",
+      "existing_entry": ".env.example[FC5T]: F:提供账号、下单开关、四种本机适配器端点、QMT 启动参数与 VK 连接环境变量示例 | R:code:tools/build_single_file.py,code:tools/serial_controller_core.py,code:start_bridge.ps1 | A:BIGQMT_ADAPTER、BIGQMT_QMT_SERIAL_PORT、BIGQMT_PIPE_NAME、BIGQMT_COPYDATA_WINDOW、BIGQMT_SHM_NAMESPACE、BIGQMT_VK_URL | S:serial/pipe/copydata 启动外部桥接而 shm 由策略与客户端直连；策略端串口与外部桥接端串口配对不同且 VK 地址仅外部进程读取"
+    },
+    {
+      "candidate_id": "12698eb66af6e9ed4436d3c7a163eb84e09d7bc5c2efb28aaef0a83b8a96c26d",
+      "object_ref": "code:.gitignore",
+      "path": ".gitignore",
+      "change": "update",
+      "source_sha256": "1e1c6a61942c031430d8d49cc1bce7a76e0229508555f81b5e7eaa2bd3f673b4",
+      "existing_entry": ".gitignore[FS5T]: F:排除本地凭据配置、缓存、构建产物、单文件生成物、回测落地物和编辑器状态，不再忽略 AOCI 正式资产 | R:code:aoci.txt | A:Git 忽略模式 | S:无 Git 元数据的目录不会应用本文件，不能当作隐私边界；AOCI 运行时产物改由 .aoci/.gitignore 独立控制"
+    },
+    {
+      "candidate_id": "66d0e09fdf00efb26067bc7f34d812a28f827820ffcea02799b83b4e986ca151",
+      "object_ref": "code:CHANGELOG.md",
+      "path": "CHANGELOG.md",
+      "change": "update",
+      "source_sha256": "b093cefe8c80dec03a974a8d15cd5dfec170f7d3b9e73a369bf9e8146ef2e44f",
+      "existing_entry": "CHANGELOG.md[SV4T]: F:按 Keep a Changelog 格式记录各版本架构拆分、传输扩展、命名规范与缺陷修复变更 | R:code:pyproject.toml,code:docs/ARCHITECTURE.md | A:## [0.5.3] | S:版本号小节须与 pyproject.toml 及 version.py 一致，由版本回归测试强校验"
+    },
+    {
+      "candidate_id": "3f97600e0604beaeae6791b988bbd4003f411be83bd5d417bacf80d3554e5f3a",
+      "object_ref": "code:README.md",
+      "path": "README.md",
+      "change": "update",
+      "source_sha256": "c4c67358225f07d8879da403bb36de88ffd438ccddd4d8a08366dc268ffbb4d4",
+      "existing_entry": "README.md[SG8T]: F:说明 bigqmt-adapter 项目定位与来源、券商环境限制、免责声明、Python 3.12 源码安装、Windows 四适配器控制台与文档导读 | R:code:docs/USER_GUIDE.md,code:docs/RPC_TRANSPORTS.md,code:pyproject.toml,code:.env.example | A:项目状态、免责声明、安装、文档导读 | S:券商 QMT 环境禁止文件读写与 Socket 连接，仓库代码仅限模拟或明确获准环境研究；远程下单默认关闭（rpc_allow_order_methods=False）"
+    },
+    {
+      "candidate_id": "8b42a3b3df95ac69ebd9ff0b552668cf9c5ab53fe82fe6a251602e91725e3030",
+      "object_ref": "code:docs/BIGQMT_AUTOLOGIN.md",
+      "path": "docs/BIGQMT_AUTOLOGIN.md",
+      "change": "create",
+      "source_sha256": "bd0746b32875b517a403ecc32d5e63231f91cdb55495efa7c8d7770aa0dc173c"
+    },
+    {
+      "candidate_id": "97f0baa38e46d2fec8cfd85b101a939102d93c0d62b8f7594ddf8703263875aa",
+      "object_ref": "code:docs/BIGQMT_CRYPTO.md",
+      "path": "docs/BIGQMT_CRYPTO.md",
+      "change": "create",
+      "source_sha256": "65f7587d03b771e305dbe4b47f1c64b2e6d4f16b256e065767214adb3f141222"
+    },
+    {
+      "candidate_id": "0e4686a87e76ae75240bb6f59de5dd7e598653fbbd5950818f9ee350f6c0317f",
+      "object_ref": "code:docs/PYTHON_ENVIRONMENTS.md",
+      "path": "docs/PYTHON_ENVIRONMENTS.md",
+      "change": "create",
+      "source_sha256": "276d102058f4b66f4d3ec079cda44f6e4d49e055750237380a1ce7e42cc5cfeb"
+    },
+    {
+      "candidate_id": "167be1efe82b7731526edf5ebf5168736ae05d2229a612292064f90a7ecf6230",
+      "object_ref": "code:docs/QMT_BRIDGE_LIVE_VERIFICATION.md",
+      "path": "docs/QMT_BRIDGE_LIVE_VERIFICATION.md",
+      "change": "create",
+      "source_sha256": "49da8ddd3184d0634da79a18dbc7e94c27fb4506022416906fad2ea093a0b465"
+    },
+    {
+      "candidate_id": "f8db3ff4347f9e2de4d0c9cfb8be64585d06a53bbec7988743afd80684676dc9",
+      "object_ref": "code:docs/RPC_TRANSPORTS.md",
+      "path": "docs/RPC_TRANSPORTS.md",
+      "change": "update",
+      "source_sha256": "522481958ecc1e870cdd21c92f9b61e0fa0e34bc61fd139536ae7d4caa24b910",
+      "existing_entry": "RPC_TRANSPORTS.md[SN7S]: F:说明 VK、命名管道、WM_COPYDATA 窗口消息、共享内存与串口五种 RPC 传输架构、配置、对齐约束与故障语义 | R:code:src/bigqmt_signal_trader/pipe_vk_bridge.py,code:src/bigqmt_signal_trader/copydata_vk_bridge.py,code:src/bigqmt_signal_trader/transports/shm_transport.py,code:src/bigqmt_signal_trader/serial_vk_bridge.py,code:tools/bridge_gui.py | A:valkey、pipe、copydata、shm、serial 配置与行为限制 | S:pipe/copydata/serial 均由外部桥接连 VK，QMT 侧不读写文件不建 Socket 且断线不重放；shm 不经桥接且单端点单在途、无推送与热重载"
+    }
+  ],
+  "logical_plan": "f37a3814376a95cb23e51b066ee56176634f6f68d1fc3f7c6ff12943565648ea"
+}

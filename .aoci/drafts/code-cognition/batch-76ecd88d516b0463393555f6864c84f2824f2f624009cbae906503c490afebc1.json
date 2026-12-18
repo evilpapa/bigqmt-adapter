@@ -1,0 +1,113 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "2e59112f46e2c9803493c493aa5cfc32769d3601d318de1b698ec61341ec947c",
+  "batch_id": "76ecd88d516b0463393555f6864c84f2824f2f624009cbae906503c490afebc1",
+  "composite_identity": "4965d126f2d496d866b9c94a685c9c05a56df28df9760f2c021af5f3eb23e34a",
+  "scope_policy_identity": "63f209093718b8a1f7218a9b5a3f8f4f51ad608ab512407b9a671d7973de5907",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "568fb114e7c206fecb75bb59b52b0d6ceb17b530e3d6e0c14dab9a8aba411573",
+  "targets": [
+    {
+      "candidate_id": "f2cb11a05a2416ca23afbdaae8e2f21fb059d413fcb79a309a7fe5120a105896",
+      "object_ref": "code:.env.example",
+      "path": ".env.example",
+      "change": "update",
+      "source_sha256": "92e4ca2983f1bc3c83bc07e83c380f761b570a56fd7e1c4b584e0635e0b9bebf",
+      "existing_entry": ".env.example[FC5T]: F:给部署工具、外部串口桥和客户端提供本地环境变量示例。 | R:code:tools/build_single_file.py,code:src/bigqmt_signal_trader/local_env.py | A:账号、登录、COM 参数及 VK 连接字段 | S:策略 COM10 和桥接 COM11 属于一对不同端口；构建器读取策略端的专用字段。"
+    },
+    {
+      "candidate_id": "b3f484ee065ef3a0c1c20840678359059acb65886cf0557b29f06197e5f414b0",
+      "object_ref": "code:README.md",
+      "path": "README.md",
+      "change": "update",
+      "source_sha256": "6bd08a1a888b8e0b3f50fb55e25864152e6e2eaea7968b0b5a8b26ca5e9c8019",
+      "existing_entry": "README.md[SG8T]: F:介绍大 QMT 桥接、MiniQMT 兼容层、项目使用限制及文档入口。 | R:code:docs/USER_GUIDE.md,code:docs/RPC_TRANSPORTS.md,code:pyproject.toml | A:安装入口、Python 版本、项目状态 | S:历史远程传输受券商限制；Windows 本机共享内存不改变许可边界。"
+    },
+    {
+      "candidate_id": "c571a4873308a6782dd76946e85c67440e25d07fc87147b9b1602099546cb874",
+      "object_ref": "code:docs/RPC_TRANSPORTS.md",
+      "path": "docs/RPC_TRANSPORTS.md",
+      "change": "update",
+      "source_sha256": "6bb1f8c0b0fdc8f87a9a050538f326f2d71a3b8926edae11342ddd13a9841b58",
+      "existing_entry": "RPC_TRANSPORTS.md[SN7S]: F:描述 VK、串口桥接及 Windows 共享内存的接入拓扑、配置和能力边界 | R:code:src/bigqmt_signal_trader/transports/shm_transport.py,code:src/bigqmt_signal_trader/serial_vk_bridge.py,code:src/bigqmt_signal_trader/serial_bridge_features.py,code:docs/SERIAL_VK_BRIDGE.md | A:传输配置、共享内存槽位、异步历史下载状态 | S:共享内存两端必须处于同一 Windows 登录会话且槽位大小一致，超时不重发；串口下载的 done 只表示请求窗口内每只标的有有效记录"
+    },
+    {
+      "candidate_id": "417ec9cad74d570ecb414673461b811f0c396d7d151832a7f2f8bca44f78e664",
+      "object_ref": "code:docs/USER_GUIDE.md",
+      "path": "docs/USER_GUIDE.md",
+      "change": "update",
+      "source_sha256": "5e7372cf04a6375edf30ed48532e7b0dd7334b4c30e5dfaecf6d111d24773aa9",
+      "existing_entry": "USER_GUIDE.md[SU7L]: F:串联大 QMT 桥接的部署、兼容层用法、市场和交易能力、日志排查与 CLI | R:code:README.md,code:docs/RPC_API_REFERENCE.md,code:docs/RPC_TRANSPORTS.md,code:tools/build_single_file.py,code:tools/simulate_qmt.py,code:skill/scripts/qmt.py | A:部署向导、单文件构建和模拟入口、客户端兼容调用 | S:指南保留旧发布和 QMT 文件日志说明，当前发布及券商限制见根 README；FormulaServer 快速路径仅服务部分只读数据，复权 K 线会回到 RPC"
+    },
+    {
+      "candidate_id": "c775cf147de1f39fe97d9ca0d09fb5ff2b9b8c50903e1592a913f3997a2098f3",
+      "object_ref": "code:docs/XTQUANT_COMPAT_REPLACEMENT.md",
+      "path": "docs/XTQUANT_COMPAT_REPLACEMENT.md",
+      "change": "update",
+      "source_sha256": "755af5097ee16e9473fa0a481c6bf29fe5f0f864f3a20a2e219e9a79be4eb491",
+      "existing_entry": "XTQUANT_COMPAT_REPLACEMENT.md[SE5M]: F:介绍从 MiniQMT 到大 QMT RPC 的渐进迁移，提供显式导入和同名 shim 的查询自检 | R:code:src/bigqmt_signal_trader/xtquant_compat.py,code:src/xtquant/__init__.py,code:docs/SUBSCRIBE_WHOLE_QUOTE_LIVE_VERIFICATION.md | A:configure、兼容查询、下单和撤单方法 | S:两份 xtquant 中先命中搜索路径的生效；文中全推只触发一次回调的说明对应旧链路"
+    },
+    {
+      "candidate_id": "c5ee3b30ecadfb16634781d4ba59c4ecf29be858eddbca1f78fcc7f5ec1df033",
+      "object_ref": "code:pyproject.toml",
+      "path": "pyproject.toml",
+      "change": "update",
+      "source_sha256": "127a570b11247ab84e1e4f6a62e9f3b5580d23105e44e0ff762787575efd8ed5",
+      "existing_entry": "pyproject.toml[FV6T]: F:声明 setuptools 构建、Python 版本与依赖、外部控制台入口和随包数据 | R:code:src/bigqmt_signal_trader/serial_vk_bridge.py,code:src/BIGQMT_VK_DRYRUN.py | A:Python 3.12+、bigqmt-init、bigqmt-serial-bridge、valkey 与 serial 可选依赖 | S:依赖锁定 VK 客户端 6.x；源码布局同时打包 xtquant shim，且信号交易包附带单文件构建文本"
+    },
+    {
+      "candidate_id": "7356d7c47d8209dade63182404f8dd7da8c720e275a1d73c94aa638e7485ff45",
+      "object_ref": "code:src/bigqmt_signal_trader/_singlefile/build_single_file.py.txt",
+      "path": "src/bigqmt_signal_trader/_singlefile/build_single_file.py.txt",
+      "change": "update",
+      "source_sha256": "bc611e61c70ad31dc8d86d80d417b5ac8c03e55beeefb94041a5ee9816f619f9",
+      "existing_entry": "build_single_file.py.txt[OV7L]: F:供安装版部署向导调用，将包模块和策略入口内嵌成可由 QMT 从内存加载的单文件策略 | R:code:tools/build_single_file.py,code:src/bigqmt_signal_trader/init_config.py,code:src/bigqmt_signal_trader/local_env.py,code:src/bigqmt_signal_trader_strategy.py,code:src/bigqmt_signal_trader_vk_rpc_runtime.py | A:main、resolve_source_dirs、collect_package、embed_block | S:产物默认串口，远程委托权限默认关闭，由构建期环境配置显式启用。内存加载器跳过包根的急切导出，重载先尝试停止旧服务。挂载文件须重新导出信用账户回调。"
+    },
+    {
+      "candidate_id": "00da5a8f69f44ceb9b9b1cb73ab59ab3ab95861f101358f2391f0b98d0629dad",
+      "object_ref": "code:src/bigqmt_signal_trader/adapter_factory.py",
+      "path": "src/bigqmt_signal_trader/adapter_factory.py",
+      "change": "update",
+      "source_sha256": "eec103a7b1663eb9c11e01f356fbc57716ff4e1260c66746dc6fdec3c85473ad",
+      "existing_entry": "adapter_factory.py[AC7S]: F:按部署配置装配交易应用，绑定行情、持仓、委托及可选的 VK 信号、状态和快照适配器 | R:code:src/bigqmt_signal_trader/app.py,code:src/bigqmt_signal_trader/adapters/order_dryrun.py,code:src/bigqmt_signal_trader/adapters/market_bigqmt.py,code:src/bigqmt_signal_trader/adapters/order_bigqmt.py,code:src/bigqmt_signal_trader/adapters/position_bigqmt.py | A:build_app(context_info, config) → SignalTradingApp | S:默认空信号及模拟下单。串口和共享内存配置禁用原生行情 SDK；委托网关需要解包后的原始 ContextInfo。空持仓同步适配器原地只保留最新快照。"
+    },
+    {
+      "candidate_id": "ae4781abd5ae6e103fb3d8c53888565a32e21905c8394be317a6a08902e85168",
+      "object_ref": "code:src/bigqmt_signal_trader/pipe_vk_bridge.py",
+      "path": "src/bigqmt_signal_trader/pipe_vk_bridge.py",
+      "change": "create",
+      "source_sha256": "c8fbc20d2313c731457b0e4b06fbf9889c0c7c6c061c533481cc70bbdde2f668"
+    },
+    {
+      "candidate_id": "e7bc00680b510a6bf6fa505d2fe35db2f6a41fc527a0b57ada9892a3c0d4d7e5",
+      "object_ref": "code:src/bigqmt_signal_trader/serial_vk_bridge.py",
+      "path": "src/bigqmt_signal_trader/serial_vk_bridge.py",
+      "change": "update",
+      "source_sha256": "293f25489083e8eafd2b074381240bb3d1907a14a96c26342b0db66cfccd73c5",
+      "existing_entry": "serial_vk_bridge.py[IN8L]: F:在外部进程把 VK RPC 和数据发布桥接到 QMT 串口会话。 | R:code:src/bigqmt_signal_trader/transports/serial_transport.py,code:src/bigqmt_signal_trader/transports/vk_transport.py,code:src/bigqmt_signal_trader/serial_bridge_features.py | A:SerialVkBridge；step；main | S:只有匹配账号的新鲜会话接收派发；超时或换会话后不重放未知结果的委托，VK 暂时故障期间仍保留串口收发。"
+    },
+    {
+      "candidate_id": "e43a2e67ab9df19a4d905a5ec0a12911f4d2bd7291001ecbd8c8cf290f388314",
+      "object_ref": "code:src/bigqmt_signal_trader/transports/_win_pipe.py",
+      "path": "src/bigqmt_signal_trader/transports/_win_pipe.py",
+      "change": "create",
+      "source_sha256": "bd1ed7b478e20ebd3c73354f67a1705763893259c3ba62644566249c3e39ca8f"
+    },
+    {
+      "candidate_id": "85ca66b02bda1f6fab9b174d01840bc63c1badbc5e8772e90c8091c82f8c3bd2",
+      "object_ref": "code:src/bigqmt_signal_trader/transports/factory.py",
+      "path": "src/bigqmt_signal_trader/transports/factory.py",
+      "change": "update",
+      "source_sha256": "322048949e8e8cdf7e33d30dbc3b316d4fae1dd6656e9b86a47b694e7d9e28bf",
+      "existing_entry": "factory.py[AN7S]: F:按配置选择 VK、串口或 Windows 共享内存 RPC 后端并组装参数。 | R:code:src/bigqmt_signal_trader/transports/vk_transport.py,code:src/bigqmt_signal_trader/transports/serial_transport.py,code:src/bigqmt_signal_trader/transports/shm_transport.py | A:build_transport；transport_supports_drain；KNOWN_TRANSPORTS | S:探测排空能力只看类方法，不能实例化传输而引入连接或后台副作用。"
+    },
+    {
+      "candidate_id": "cf74622fb542d1f5f6963c687641dd437e195417e7b15043468e9800415ca1a7",
+      "object_ref": "code:src/bigqmt_signal_trader/transports/pipe_transport.py",
+      "path": "src/bigqmt_signal_trader/transports/pipe_transport.py",
+      "change": "create",
+      "source_sha256": "7774432c80568d66a172545f1a32723ea8ce0d3724c3168a6c15958d38dc16a9"
+    }
+  ],
+  "logical_plan": "c1a167ae82d415e91eccc7da126a772c82981aec66857907e21a0f15a2fe809f"
+}

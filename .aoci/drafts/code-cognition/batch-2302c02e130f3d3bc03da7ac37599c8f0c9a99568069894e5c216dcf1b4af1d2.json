@@ -1,0 +1,59 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "9443a49ba243523b3cadc14487b70761d88cb60ab03c1a324297282b40d0f5c7",
+  "batch_id": "2302c02e130f3d3bc03da7ac37599c8f0c9a99568069894e5c216dcf1b4af1d2",
+  "composite_identity": "895629fa9291a24e18c6a2c736aeafd4127f90ae0d9ad1300dd6560caef4baed",
+  "scope_policy_identity": "758a4960939df638ff73597889ec36feea377d363d3fb0f15321217aad7ccf63",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "c9b2f5dca03707ac5b38591d81fad9f0d67717af08fc47f7ff67196dfe6462e5",
+  "targets": [
+    {
+      "candidate_id": "65f03afe9ddfb4d782f3a0d6d5a753fd967994bca8ef073fd438050791e52f87",
+      "object_ref": "code:.env.example",
+      "path": ".env.example",
+      "change": "update",
+      "source_sha256": "bd3accd6f40e295e7aef64322d5a9f65532ab0db3fcd4dfbcce792965bd9a897",
+      "existing_entry": ".env.example[FC5T]: F:示例化大 QMT 启动、账号、下单开关、四种本机 IPC 端点、独立桥接 VK 连接及仿真与远程部署配置 | R:code:tools/build_single_file.py,code:tools/serial_controller_core.py,code:src/bigqmt_signal_trader/shm_vk_bridge.py,code:scripts/remote_qmt.py | A:BIGQMT_ACCOUNT_ID、BIGQMT_ADAPTER、BIGQMT_QMT_SERIAL_PORT、BIGQMT_SHM_BRIDGE、BIGQMT_SIM_ENABLED、BIGQMT_REMOTE_SSH_HOST | S:未指定适配器时单文件构建默认 pipe 而控制台默认 serial；串口分别配置 QMT 侧和桥接侧；SHM 独立桥默认开启，设 0 保留 Windows 本机直连；仿真默认关闭，开启后不走真实 passorder/cancel。"
+    },
+    {
+      "candidate_id": "689d9870b1f19e3f7a2f351cf068b210c7d0653dd2d65c41db99c7794426490a",
+      "object_ref": "code:docs/DEPLOY_QUICKSTART.md",
+      "path": "docs/DEPLOY_QUICKSTART.md",
+      "change": "update",
+      "source_sha256": "6cb1d2df3b8df5a71641c0b7dbac136c9056d8922e8fc0a02c4c891e347ac1bf",
+      "existing_entry": "DEPLOY_QUICKSTART.md[OV6S]: F:描述单账号 package 与 single_file 两种部署流程、bigqmt-init 配置生成、能力探测及热更新升级检查点 | R:code:src/bigqmt_signal_trader/init_config.py,code:tools/build_single_file.py,code:docs/USER_GUIDE.md | A:bigqmt-init、get_deployment_info、probe_capabilities、reload_deployment | S:策略编辑器或独立 Python 进程不注入回调全局；顶层三文件变更或单文件模式升级必须重启策略，不能仅靠热更新"
+    },
+    {
+      "candidate_id": "a2029c215d40ab937308c99878294d642b93813ee1409a1b0d36a9cff9a9608f",
+      "object_ref": "code:src/BIGQMT_VK_DRYRUN.py",
+      "path": "src/BIGQMT_VK_DRYRUN.py",
+      "change": "update",
+      "source_sha256": "b00e4604476bda3065eea0c949305ce88f8b8ad8dad36f62e221195ecde3e75f",
+      "existing_entry": "BIGQMT_VK_DRYRUN.py[EW8M]: F:按路径加载大 QMT 桥接模块，绑定终端注入函数并导出策略回调 | R:code:src/bigqmt_signal_trader_vk_rpc_runtime.py,code:src/bigqmt_signal_trader_strategy.py,code:tools/build_single_file.py | A:init、handlebar、stop、adjust、order_callback、deal_callback | S:同进程重执行先停止旧策略服务再清模块缓存；该多文件入口主动探测并读取源码，禁止文件 I/O 的终端须使用构建生成的内嵌入口；信用账户回调也须暴露在挂载文件"
+    },
+    {
+      "candidate_id": "f0f5f429c00c2413d325d432843e9ddae4d39695d77a2c8a355b96422623311b",
+      "object_ref": "code:src/bigqmt_signal_trader/local_env.py",
+      "path": "src/bigqmt_signal_trader/local_env.py",
+      "change": "update",
+      "source_sha256": "6397cc9f152485637782afe6633034bd31e7de5c44594312ce10ded19c33f803",
+      "existing_entry": "local_env.py[FC5T]: F:供 QMT 进程外工具读取工作目录的 BIGQMT 配置并整理串口部署参数 | R:code:src/bigqmt_signal_trader/init_config.py,code:tools/build_single_file.py | A:read_local_env、rpc_order_methods_enabled、local_serial_settings | S:只保留 BIGQMT_ 前缀且有值的条目，禁用变量插值，文件缺失时返回空映射。远程委托开关缺省关闭。"
+    },
+    {
+      "candidate_id": "e0385b925e0c46781dd8b9cdf101e292ecdc8826466c4aff4b559dbb9da04eb1",
+      "object_ref": "code:src/bigqmt_signal_trader/version.py",
+      "path": "src/bigqmt_signal_trader/version.py",
+      "change": "update",
+      "source_sha256": "607fa093a98c8cadd377c7a753ed17d318426cb125f614672eb6d4c810fc4090",
+      "existing_entry": "version.py[CV5T]: F:提供部署版本及模块载入目录，供 QMT 启动日志和 RPC 查询核对 | R:code:pyproject.toml,code:CHANGELOG.md,code:tools/build_single_file.py,code:src/bigqmt_signal_trader/vk_rpc.py | A:__version__,deployment_report | S:QMT 单文件加载器可跳过包根代码，版本必须定义于此子模块。解析载入目录失败时返回问号，避免版本报告影响策略启动。"
+    },
+    {
+      "candidate_id": "05986dd18743c7d60bad51e145aacff694416a22b4360dfd10dfa89d20f2e3c0",
+      "object_ref": "code:src/bigqmt_signal_trader_vk_rpc_runtime.py",
+      "path": "src/bigqmt_signal_trader_vk_rpc_runtime.py",
+      "change": "update",
+      "source_sha256": "3c257e4c0a42a7edefaf7c2b13cd120007733ec2e2b1d9c2eae2b23f770d08e6",
+      "existing_entry": "bigqmt_signal_trader_vk_rpc_runtime.py[EC8L]: F:通过表驱动解析把 QMT 账号、传输与调度配置映射到策略并导出全部生命周期和回调入口 | R:code:src/bigqmt_signal_trader_strategy.py,code:src/BIGQMT_VK_DRYRUN.py,code:src/bigqmt_signal_trader/adapters/vk_common.py,code:tools/build_single_file.py | A:configure_runtime_vk、configure_runtime_account、bind_runtime_api、init、adjust、order_callback、deal_callback | S:serial/pipe/copydata/shm 下发空 VK 块、禁原生 xtdata 并强制开启 adjust；四类传输子配置按选型分流转发；启动经子模块 version 打印版本以避开单文件跳过包根。SIM_ENABLED/SIM_CONFIG 解析为 sim_enabled 与 sim 配置块。"
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "1bc980349693f4dc4c2388692ffeefef029cc6012b36ec1e0189e2f2a38a05ea",
+  "batch_id": "a1c0f0abaf6f81f22b0ba01f6248b0aad58a12d312d14fce87aa03f4d9cea23f",
+  "composite_identity": "7f458fb5a6759a2e501ad5597aacaec94c09905988d15224eed4fb8e5caa1903",
+  "scope_policy_identity": "63f209093718b8a1f7218a9b5a3f8f4f51ad608ab512407b9a671d7973de5907",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "5aa0843d70044fa87a97f90c00c559c985c6e1295ef2a296dacc9fdbe86c9a35",
+  "targets": [
+    {
+      "candidate_id": "681c310eed4278b971af03718852caa661edcfc2478e1fd44b55bd6b5bf7ea1a",
+      "object_ref": "code:AGENTS.md",
+      "path": "AGENTS.md",
+      "change": "update",
+      "source_sha256": "d9eac5dcbdb5137b55506a9145f7414e5f475e90e1e0a3db8d72a2d2796fe88f",
+      "existing_entry": "AGENTS.md[SS8S]: F:规定 QMT 侧运行安全、RPC 变更验证和仓库认知资产维护流程。 | R:code:README.md,code:CODE_SKILLS.md,code:tools/build_single_file.py | A:策略 I/O 边界；AOCI 证据、批次与停止条件 | S:禁止策略及共享依赖在初始化、回调、错误和回退中主动访问文件或 Socket；依赖交易上下文的方法由 adjust 执行。"
+    }
+  ]
+}

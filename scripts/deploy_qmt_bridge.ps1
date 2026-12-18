@@ -173,7 +173,7 @@ if (-not $BridgePackage) {
     $repoDir = Split-Path -Parent $PSScriptRoot
     $BridgePackage = if (Test-Path "$repoDir\pyproject.toml") { $repoDir } else { "bigqmt-adapter" }
 }
-$installArgs = @("-m","pip","install","-i",$PipIndex,"${BridgePackage}[valkey]","pandas")
+$installArgs = @("-m","pip","install","-i",$PipIndex,"${BridgePackage}","pandas")
 if ($Proxy) { $installArgs += @("--proxy",$Proxy) }
 & $vpy @installArgs
 if ($LASTEXITCODE -ne 0) { throw "pip 安装失败，请检查 -BridgePackage 和网络或代理。" }

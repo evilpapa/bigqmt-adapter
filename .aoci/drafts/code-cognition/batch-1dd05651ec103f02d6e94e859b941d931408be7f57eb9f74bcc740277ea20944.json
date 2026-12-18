@@ -1,0 +1,83 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "d985e379f61aa856ab446c26aef079950c9b71f7b344ecd45fb42a6d353dc917",
+  "batch_id": "1dd05651ec103f02d6e94e859b941d931408be7f57eb9f74bcc740277ea20944",
+  "composite_identity": "14707b7d040bfc638dfc9793d5523a56b068f85e773569733b4b57b1ad8a95a3",
+  "scope_policy_identity": "758a4960939df638ff73597889ec36feea377d363d3fb0f15321217aad7ccf63",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "37ff441097c612080848f25c99d285a0df66cae8b398ca28c0c581f0981182f5",
+  "targets": [
+    {
+      "candidate_id": "7fa52f2aafd43e7accaf189f6aab08b67aa8473a347b260f5220ef007f0d3e7a",
+      "object_ref": "code:src/bigqmt_signal_trader/adapter_factory.py",
+      "path": "src/bigqmt_signal_trader/adapter_factory.py",
+      "change": "update",
+      "source_sha256": "89b76b0bd7db3b2ee76a22e46a52c304e2c6aff5d67151585aba91569145a98f",
+      "existing_entry": "adapter_factory.py[AC7S]: F:按策略配置装配 SignalTradingApp 所需的信号源、状态库、行情、持仓、下单网关与持仓同步适配器 | R:code:src/bigqmt_signal_trader/app.py,code:src/bigqmt_signal_trader/adapters/order_bigqmt.py,code:src/bigqmt_signal_trader/adapters/market_bigqmt.py,code:src/bigqmt_signal_trader_strategy.py | A:build_app、NoopPositionSyncSink、EmptySignalSource | S:serial/pipe/shm/copydata 四种本机传输均强制关闭 native_xtdata_enabled；passorder 必须传入解包后的原始 ContextInfo；NoopPositionSyncSink 就地只保留最新快照防内存泄漏"
+    },
+    {
+      "candidate_id": "0bd352dc21700cfce61a206fe2f50d6b697ad662e3d9a48b3e092ea2440564ec",
+      "object_ref": "code:src/bigqmt_signal_trader/code_utils.py",
+      "path": "src/bigqmt_signal_trader/code_utils.py",
+      "change": "update",
+      "source_sha256": "daa94e0f3fda2cac5e7790f7c33c15703e415f1c8ec4cc728e73e57fe7c64be0",
+      "existing_entry": "code_utils.py[DB6S]: F:统一证券代码的市场后缀，识别市场与可转债并计算申报数量 | R:code:src/bigqmt_signal_trader/risk_guard.py,code:src/bigqmt_signal_trader/price_engine.py,code:src/bigqmt_signal_trader/adapters/market_bigqmt.py,code:src/bigqmt_signal_trader/full_tick_cache.py | A:normalize_stock_code、is_bond_code、min_lot、round_buy_volume、round_sell_volume、EXCHANGE_TOKENS | S:期货合约本体保留原大小写。沪市转债裸码须先按债券段判市场。债券按 10 张、688 开头按 200 股取整，清仓卖出保留零股。"
+    },
+    {
+      "candidate_id": "755c701cf435c3af2eb8c60de4d249633490258bbbdf62e0b4b3e2bba7e8cd04",
+      "object_ref": "code:src/bigqmt_signal_trader/download_jobs.py",
+      "path": "src/bigqmt_signal_trader/download_jobs.py",
+      "change": "update",
+      "source_sha256": "ddf0144b16b4e56b4a0f3554ee84f8010098889f5dcfe1a4b2eec4958012050a",
+      "existing_entry": "download_jobs.py[AW6M]: F:维护按账户划分的 VK 历史行情下载队列、当前任务和进度，供策略按调度轮次执行 | R:code:src/bigqmt_signal_trader/adapters/market_bigqmt.py,code:src/bigqmt_signal_trader/vk_rpc.py,code:src/bigqmt_signal_trader/xtquant_compat.py | A:submit_download_job、read_download_status、wait_download_job、pump_download_jobs | S:时间预算只能在块间截断，首块总会执行。原生返回 None 可计为完成，显式假值记录任务失败；终态清除当前任务指针。阻塞等待仅用于客户端。"
+    },
+    {
+      "candidate_id": "ea9a516e851e705e3c24c5f0ead3132b8a0be9618b96acb8888e161c4ae4f935",
+      "object_ref": "code:src/bigqmt_signal_trader/exec_events.py",
+      "path": "src/bigqmt_signal_trader/exec_events.py",
+      "change": "update",
+      "source_sha256": "03c79c23a28c39eddbfd5055b6081a8154f182d235e8e23948d063c39872f489",
+      "existing_entry": "exec_events.py[MM8L]: F:标准化大 QMT 委托、成交和失败回报，按账户发布至 VK 或独立推送通道，并处理委托归属补全 | R:code:src/bigqmt_signal_trader/_coerce.py,code:src/bigqmt_signal_trader_strategy.py,code:src/bigqmt_signal_trader/adapters/order_bigqmt.py,code:src/bigqmt_signal_trader/adapters/vk_common.py,code:src/bigqmt_signal_trader/order_remarks.py,code:src/bigqmt_signal_trader/vk_safe_value.py | A:normalize_order_event、normalize_trade_event、normalize_order_error_event、normalize_cancel_error_event、publish_exec_event、remember_order_identity | S:股票回调 m_nDirection 可能恒为买而期货 m_nOffsetFlag 表开平，须结合股票/期货/期权 opType 仲裁方向；报单来源按非空候选回落至 m_strSource；VK 流追加失败不阻断即时发布"
+    },
+    {
+      "candidate_id": "46d4be1cb1d37a56133c08394d2f009bc32e4c761882c5c24dba33c0752f6a2e",
+      "object_ref": "code:src/bigqmt_signal_trader/formula_server.py",
+      "path": "src/bigqmt_signal_trader/formula_server.py",
+      "change": "update",
+      "source_sha256": "635af14ec1b6229888b3201162d4523961f9e77b49abd7a9ee7fac3d8efaacc7",
+      "existing_entry": "formula_server.py[IN7L]: F:在客户端直连大 QMT FormulaServer，用 TCP/BSON 读取受支持的行情与参考数据并适配为桥接结果 | R:code:src/bigqmt_signal_trader/xtquant_compat.py,code:src/bigqmt_signal_trader/init_config.py | A:FormulaServerClient、FormulaServerRouter、build_router、resolve_address、Unroutable | S:不路由复权行情、get_instrument、get_trading_dates 与除权因子以免返回错值或过期数据；同时支持 get_market_data 与 get_market_data_ex；200005 永久跳过该方法，传输故障触发全局冷却"
+    },
+    {
+      "candidate_id": "acd1d03be8e574aa011f6f752d083bdaebfaca1b5194afd2a56c8e92a171d36d",
+      "object_ref": "code:src/bigqmt_signal_trader/init_config.py",
+      "path": "src/bigqmt_signal_trader/init_config.py",
+      "change": "update",
+      "source_sha256": "f7a107753376de2d7c72d7ef75a3cc417bbedd2e54f926beb7a8d4dde0e5ef42",
+      "existing_entry": "init_config.py[OC7L]: F:提供 bigqmt-init 交互向导，生成策略与客户端配置或将配置注入单文件产物 | R:code:src/bigqmt_signal_trader/local_env.py,code:tools/build_single_file.py,code:src/bigqmt_signal_trader/_singlefile/build_single_file.py.txt | A:main、prompt_answers、apply、render_server_config、render_client_config、build_single_file | S:向导当前只提供 valkey；单文件生成后替换模板配置区，因此向导选择与构建器默认值可不同。生成配置含 VK 凭据，QMT 登录密码不写入这些配置。"
+    },
+    {
+      "candidate_id": "cc55d37d4140c3f2346136aae8459448281a9aa6eb3b99124823fbd8bc9422a9",
+      "object_ref": "code:src/bigqmt_signal_trader/shm_vk_bridge.py",
+      "path": "src/bigqmt_signal_trader/shm_vk_bridge.py",
+      "change": "create",
+      "source_sha256": "14d24e58a1258feb566a71079d9a628b48d9db7aabc88a1ebac3d568b69e5f3c"
+    },
+    {
+      "candidate_id": "e1c8009a3b462ef121756f1f4e5e20cfe2ed4996919a653c7863fe8b21874260",
+      "object_ref": "code:src/bigqmt_signal_trader/transports/shm_transport.py",
+      "path": "src/bigqmt_signal_trader/transports/shm_transport.py",
+      "change": "update",
+      "source_sha256": "44fb46436613e5c76cb2bd3bdfc0b689255172c796f222d5c0ecaba449da44bf",
+      "existing_entry": "shm_transport.py[IN8M]: F:实现 Windows 同会话双槽位有界共享内存 RPC 传输，经 rpc_codec 解析应答 | R:code:src/bigqmt_signal_trader/transports/_win_shm.py,code:src/bigqmt_signal_trader/rpc_codec.py,code:src/bigqmt_signal_trader/transports/base.py,code:docs/RPC_TRANSPORTS.md | A:SharedMemoryTransport、send_request、start_receiving、drain_request_queue、send_response、stop | S:单端点仅一笔在途且禁止后台线程，adjust 以 0ms 试锁绝不阻塞；靠逐次 16 字节票据和单调期限防迟到应答与过期派发；守卫被遗弃时立即清空魔数停服"
+    },
+    {
+      "candidate_id": "79e1641fd4d13af5983ced750e80907a2e570aec4e80fdca8a6d031aae16c919",
+      "object_ref": "code:src/bigqmt_signal_trader/version.py",
+      "path": "src/bigqmt_signal_trader/version.py",
+      "change": "update",
+      "source_sha256": "607fa093a98c8cadd377c7a753ed17d318426cb125f614672eb6d4c810fc4090",
+      "existing_entry": "version.py[CV5T]: F:提供实际部署的桥接版本和模块加载目录，供客户端与启动面板核对。 | R:code:pyproject.toml,code:tools/build_single_file.py | A:__version__；deployment_report | S:版本不能只定义在包根，QMT 单文件加载器可以跳过根包代码。"
+    }
+  ],
+  "logical_plan": "f37a3814376a95cb23e51b066ee56176634f6f68d1fc3f7c6ff12943565648ea"
+}

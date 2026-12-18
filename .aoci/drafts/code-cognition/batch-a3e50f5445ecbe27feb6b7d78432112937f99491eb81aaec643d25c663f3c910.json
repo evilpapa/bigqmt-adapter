@@ -1,0 +1,201 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "7eeb649977277bfd1a91d6c4e64a918219fcdde90d8c2e5ffa39a8f5a5cfd109",
+  "batch_id": "a3e50f5445ecbe27feb6b7d78432112937f99491eb81aaec643d25c663f3c910",
+  "composite_identity": "a2f85a0c6f3927ee28345c62536f0f8da2e928d7d3995881ee90f216b29c2424",
+  "scope_policy_identity": "63f209093718b8a1f7218a9b5a3f8f4f51ad608ab512407b9a671d7973de5907",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "faa066fb7b6c49e4d9ea4fc1c4296ae51c70cae22bcb445fa66851a22ce7a0a3",
+  "targets": [
+    {
+      "candidate_id": "01a5023055a1b21ee3c544ef8584268a366329854524eaedf14d4693ea5df544",
+      "object_ref": "code:scripts/pip_server.py",
+      "path": "scripts/pip_server.py",
+      "change": "create",
+      "source_sha256": "bc2fcba58fafe3dbe9c86c02fbc988c771177c628f2b6b10ff11bacf17ccd7c6"
+    },
+    {
+      "candidate_id": "70a4082eadd43835643cf759888137cf5ffc7de190062434ce80eb3da64cd0aa",
+      "object_ref": "code:src/bigqmt_signal_trader/option_order_type.py",
+      "path": "src/bigqmt_signal_trader/option_order_type.py",
+      "change": "create",
+      "source_sha256": "54684ef2ce4c3021d1f0d31b24af9814d6fc92fd5be1a5bd50b02317a845ea7b"
+    },
+    {
+      "candidate_id": "8a93a9c83f83d80aa050368778d3b793609a3de2e530b42c85f362afd996abe0",
+      "object_ref": "code:src/bigqmt_signal_trader/order_id.py",
+      "path": "src/bigqmt_signal_trader/order_id.py",
+      "change": "create",
+      "source_sha256": "b790ac91f6ec83e51e45fa3e73098462ef59d33f0435fde74314c2b7e789e1a6"
+    },
+    {
+      "candidate_id": "b983b1628d966e49487bb151f04485c12e1a2af5b2216b7ddbc6a4cedee8d753",
+      "object_ref": "code:src/bigqmt_signal_trader/order_identity_journal.py",
+      "path": "src/bigqmt_signal_trader/order_identity_journal.py",
+      "change": "create",
+      "source_sha256": "0372468b5d26b17689acee86795734a30f1f5a6d95d8fec8174983ea532bdb13"
+    },
+    {
+      "candidate_id": "ebd21dbcc2a2434d6119a6f9251f1029de122aa4e51db48c0d90e6124ec4f7b2",
+      "object_ref": "code:src/bigqmt_signal_trader/order_remarks.py",
+      "path": "src/bigqmt_signal_trader/order_remarks.py",
+      "change": "create",
+      "source_sha256": "78026c7b11d85089ccfc48cc6bf2f849a35156a9f3706653a774ca1e377c054f"
+    },
+    {
+      "candidate_id": "e8750e08491b5da9bb1bd33be83fd1ab11665b0ff4ae92c93e8659ad25d37aab",
+      "object_ref": "code:src/bigqmt_signal_trader/order_watch.py",
+      "path": "src/bigqmt_signal_trader/order_watch.py",
+      "change": "create",
+      "source_sha256": "4cf00804291d35d06c63abccc59dd8a3d63839dbbf4e5f669d847243e131dd5f"
+    },
+    {
+      "candidate_id": "94f5c80156608fbd0a4723d7091564c833e96a6d1306885f3cd65abd27ee6d60",
+      "object_ref": "code:src/bigqmt_signal_trader/price_engine.py",
+      "path": "src/bigqmt_signal_trader/price_engine.py",
+      "change": "create",
+      "source_sha256": "059466836471ba8e029d1ae75d075f3b2890ead5fdaffc61001addaa98cc0e9c"
+    },
+    {
+      "candidate_id": "9c7dfbb103785647879a482a221018caa813e4fa4a196f821083f75cfb503b4d",
+      "object_ref": "code:src/bigqmt_signal_trader/qmt_launcher.py",
+      "path": "src/bigqmt_signal_trader/qmt_launcher.py",
+      "change": "create",
+      "source_sha256": "ca5015342c58c5df196322a83ef99efef76732cbf3314bd1ac19ed9281523d40"
+    },
+    {
+      "candidate_id": "a4102902b7afebb5f431c0deb33d7be2142e4c0a43a52a672aea522761f06b93",
+      "object_ref": "code:src/bigqmt_signal_trader/quote_push_channel.py",
+      "path": "src/bigqmt_signal_trader/quote_push_channel.py",
+      "change": "create",
+      "source_sha256": "f5393f676ef7ae1a20cf2519260841c8fd81270ffbac05c29cc729422c53f527"
+    },
+    {
+      "candidate_id": "b53cb782e15194b416fbc9f34f8e7a9849b09043c0396d9a2394ec8515cd5751",
+      "object_ref": "code:src/bigqmt_signal_trader/quote_subscription_manager.py",
+      "path": "src/bigqmt_signal_trader/quote_subscription_manager.py",
+      "change": "create",
+      "source_sha256": "415aa3c870223d161fcdc1f84847c7f274555770f995231c8830f111d8108b17"
+    },
+    {
+      "candidate_id": "15dff8b8ff120e117f27a606b0444dd3f86d2479709461943fd4255fffc7a78d",
+      "object_ref": "code:src/bigqmt_signal_trader/quote_utils.py",
+      "path": "src/bigqmt_signal_trader/quote_utils.py",
+      "change": "create",
+      "source_sha256": "9eb310cbab2442a4ff6a158004f644ea300bc492a60a21ab5d28e5b21d11c678"
+    },
+    {
+      "candidate_id": "0309ef33b0100ceead22e82e834de85b753a35d8b76a6945ae61e2831289b46e",
+      "object_ref": "code:src/bigqmt_signal_trader/risk_guard.py",
+      "path": "src/bigqmt_signal_trader/risk_guard.py",
+      "change": "create",
+      "source_sha256": "b42112730e705dd8b82693110461657155e2b1b46388d773337caf33da2e7613"
+    },
+    {
+      "candidate_id": "ebaf5ad37e56be6377a2c83c4f055b1ade39de36c0622130dd0421172b1f8352",
+      "object_ref": "code:src/bigqmt_signal_trader/runner.py",
+      "path": "src/bigqmt_signal_trader/runner.py",
+      "change": "create",
+      "source_sha256": "9be64c9f0de1d51ab00253df65b474b9349c676174fa605bdc5f51178b21acc0"
+    },
+    {
+      "candidate_id": "49304cadaf0abdc7f57f2641c486d7fc430a59b3c3581a69143d6ba5e5474b5d",
+      "object_ref": "code:src/bigqmt_signal_trader/runtime_bigqmt.py",
+      "path": "src/bigqmt_signal_trader/runtime_bigqmt.py",
+      "change": "create",
+      "source_sha256": "01cb20474a3cbc19be8a13ef0c75b26d86cac1b2d6c70c27c60217148836423e"
+    },
+    {
+      "candidate_id": "cd46c89f4ca0a631291edaf2c2314d3dca4523171f526836eae94c608b8c9b30",
+      "object_ref": "code:src/bigqmt_signal_trader/secondary_exec_poll.py",
+      "path": "src/bigqmt_signal_trader/secondary_exec_poll.py",
+      "change": "create",
+      "source_sha256": "e9713a70932b410dec850cf7c720fc40a6dce611d3d99774600b2831fc9fc474"
+    },
+    {
+      "candidate_id": "b181c5619876e563eaba92462920f274fe241843ec9f1b6f075f61df9caea2b3",
+      "object_ref": "code:src/bigqmt_signal_trader/serial_bridge_features.py",
+      "path": "src/bigqmt_signal_trader/serial_bridge_features.py",
+      "change": "create",
+      "source_sha256": "6f9b260ccb3be66c29841b77ec04d86995bccb5857b4acfe0d3f019e085b5e58"
+    },
+    {
+      "candidate_id": "9830bdf8df25f5f658594a796687cbd650ac077a69d143f24c076fdc9dae4d04",
+      "object_ref": "code:src/bigqmt_signal_trader/serial_vk_bridge.py",
+      "path": "src/bigqmt_signal_trader/serial_vk_bridge.py",
+      "change": "create",
+      "source_sha256": "8ad73dedf16c0bed0bcd9748338021ee33f976ca3e86261ddf97901da00568d8"
+    },
+    {
+      "candidate_id": "348e37548f20573c92bbb9b895dd62eb24a6a0edcff0aa3098897f54546d917a",
+      "object_ref": "code:src/bigqmt_signal_trader/sync.py",
+      "path": "src/bigqmt_signal_trader/sync.py",
+      "change": "create",
+      "source_sha256": "00d30256c77f485fa618396f11512719577a753268bff7aa3b7cece0d2d0ba7f"
+    },
+    {
+      "candidate_id": "700f62a641b6dd57469904db2ec23efffe7b746addfc6d2eb8effc218aa1c051",
+      "object_ref": "code:src/bigqmt_signal_trader/transports/__init__.py",
+      "path": "src/bigqmt_signal_trader/transports/__init__.py",
+      "change": "create",
+      "source_sha256": "02240cc0df78ab60358c74a88e944dcf9f8d2f06eb907a48e0bddd4a9c7844f1"
+    },
+    {
+      "candidate_id": "3c0535ffea501f04a46352bf3b605fa13618fd73b98537a0e1ec327b08e8e7c8",
+      "object_ref": "code:src/bigqmt_signal_trader/transports/_win_shm.py",
+      "path": "src/bigqmt_signal_trader/transports/_win_shm.py",
+      "change": "create",
+      "source_sha256": "8244c1e03f160a856b21657d35af21af2f5817ff9622987b4b6b0315c9bf38c1"
+    },
+    {
+      "candidate_id": "efc1eb0713d5802ac4f90ab5855c15a7e1c0a050a4dd62b4f34ab88767ae9268",
+      "object_ref": "code:src/bigqmt_signal_trader/transports/base.py",
+      "path": "src/bigqmt_signal_trader/transports/base.py",
+      "change": "create",
+      "source_sha256": "4be2509fa1c362b62d9368015b31d5b5a36db65f54b69cd2a938333a47ea356f"
+    },
+    {
+      "candidate_id": "cddbe499303cfca7219284433bb101c8035bafa5d1bad7c8ff3b019f10da6277",
+      "object_ref": "code:src/bigqmt_signal_trader/transports/factory.py",
+      "path": "src/bigqmt_signal_trader/transports/factory.py",
+      "change": "create",
+      "source_sha256": "44b8e52b88be7d68a7163b08587cc9464c053e4d549c628b306b1f87e178c3be"
+    },
+    {
+      "candidate_id": "2f61e3f8ece1854e24623e9cf4161eb741d48bbb1aa9e48d7b5f90aa1dcc7ffa",
+      "object_ref": "code:src/bigqmt_signal_trader/transports/serial_transport.py",
+      "path": "src/bigqmt_signal_trader/transports/serial_transport.py",
+      "change": "create",
+      "source_sha256": "c77a9738d1874479c76f519d2bd3cfb8cca994af14dc7f2285886ffde104e18b"
+    },
+    {
+      "candidate_id": "eace5a34d27e891e9b81877b8ec9a1ea06a64289090de0c64a802439965f3171",
+      "object_ref": "code:src/bigqmt_signal_trader/transports/shm_transport.py",
+      "path": "src/bigqmt_signal_trader/transports/shm_transport.py",
+      "change": "create",
+      "source_sha256": "bdb5f2eda91b8bdf1392d3358d16bbd5e9127fa209fc2f447f935040606959cd"
+    },
+    {
+      "candidate_id": "7b75db2e4ba085cc1f2b2aea3d3fafbe2c341031d0c1a316da9dd86f2d865e21",
+      "object_ref": "code:src/bigqmt_signal_trader/transports/vk_transport.py",
+      "path": "src/bigqmt_signal_trader/transports/vk_transport.py",
+      "change": "create",
+      "source_sha256": "19a29ec4132e5719f4050e4aefe8e3266157c6773c68fe61eb643fd89b2d2406"
+    },
+    {
+      "candidate_id": "507c8f2381ea424f2c359712893000f0f6edf590cd9f3341fce5d57ffdefa0bb",
+      "object_ref": "code:src/bigqmt_signal_trader/version.py",
+      "path": "src/bigqmt_signal_trader/version.py",
+      "change": "create",
+      "source_sha256": "fbddfb877fbffbc9e615d0cabce0c1319a8c2df97d99e6b5b20c063d9a7eda6d"
+    },
+    {
+      "candidate_id": "c3aaa61aa20a916c9f4de966e74f4091137e9c63f495b9ab38239259e17cbeef",
+      "object_ref": "code:src/bigqmt_signal_trader/vk_rpc.py",
+      "path": "src/bigqmt_signal_trader/vk_rpc.py",
+      "change": "create",
+      "source_sha256": "3c86c54d4c5eb2352bad257103b9b181f7b048744d622c3d03671ead83f79f54"
+    }
+  ],
+  "logical_plan": "addf0c4a29dbceb30f34852d3993f84da7776af2afdad3e777eceab105d72d72"
+}

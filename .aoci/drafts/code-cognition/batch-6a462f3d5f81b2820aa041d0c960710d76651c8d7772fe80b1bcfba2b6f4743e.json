@@ -1,0 +1,19 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "5ebac1f78e51d1fac63ce5135a5cf8091fb5d5a807a2459e8609a26327581685",
+  "batch_id": "6a462f3d5f81b2820aa041d0c960710d76651c8d7772fe80b1bcfba2b6f4743e",
+  "composite_identity": "b73aec43596fbede3d169443b638a0a26ce8ecf92d5e926d3fe212a5babfa499",
+  "scope_policy_identity": "758a4960939df638ff73597889ec36feea377d363d3fb0f15321217aad7ccf63",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "23f1df29e2783e5b6cb61934592cdcec76b581bbacc3c00e5fe4c4744ed515c4",
+  "targets": [
+    {
+      "candidate_id": "2fbb4169d34d5d448c02d7e2f29b92c7ad22f5873afe1a5a14e45aa61f6dc346",
+      "object_ref": "code:src/bigqmt_signal_trader/shm_vk_bridge.py",
+      "path": "src/bigqmt_signal_trader/shm_vk_bridge.py",
+      "change": "update",
+      "source_sha256": "14d24e58a1258feb566a71079d9a628b48d9db7aabc88a1ebac3d568b69e5f3c",
+      "existing_entry": "shm_vk_bridge.py[IN8L]: F:在 Windows 独立进程中转发 VK 与同会话共享内存之间的 RPC，并在桥外调度快照缓存与历史下载 | R:code:src/bigqmt_signal_trader/transports/shm_transport.py,code:src/bigqmt_signal_trader/transports/vk_transport.py,code:src/bigqmt_signal_trader/serial_bridge_features.py,code:src/bigqmt_signal_trader/serial_vk_bridge.py,code:src/bigqmt_signal_trader/vk_rpc.py | A:ShmVkBridge,ShmVkBridge.step,ShmVkBridge.run,main | S:共享内存端点就绪后才从 VK 取请求。同一端点也允许本机客户端直接调用。委托类请求必须携带有效时间戳，发送时间最多领先桥接机 1 秒，队列耗时计入请求超时。已转发且结果不明的委托不重放，记录请求 ID，重复请求和结果查询会收到先核对委托与成交的提示。VK 故障时退避，无法发布的应答丢弃。"
+    }
+  ]
+}

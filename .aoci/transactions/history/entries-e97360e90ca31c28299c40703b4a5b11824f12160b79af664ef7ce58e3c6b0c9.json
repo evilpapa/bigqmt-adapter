@@ -1,0 +1,35 @@
+{
+  "version": 4,
+  "batch_key": "e97360e90ca31c28299c40703b4a5b11824f12160b79af664ef7ce58e3c6b0c9",
+  "pre_index_sha256": "fd41730a77f9e06a1f586368ee23928c8ff63b90299770dc39a9e0edffa5fb45",
+  "post_index_sha256": "88b1502df02f30792d04a7a6f1446622403c567ee08e7ed70e7d3588ab568a6a",
+  "baseline_pre_state": "present",
+  "baseline_pre_sha256": "aae13edb8b0920d384504a7918aafa1cbde7a6c625a34137e2e55177aac6bef1",
+  "assets": [
+    {
+      "volume_id": "code",
+      "path": "aoci.code.txt",
+      "pre_sha256": "12cbc237b863041b3ab7b6c6330091964cb014a20e624ec1f88de6056aed56c2",
+      "post_sha256": "7cf92675341b50fdcf3cdc6a28f9c9dd89a30afd8670ff29bab71a07b352535a",
+      "preimage": "I0FPQ0ktQ09ERS1WT0xVTUU6IDEK"
+    }
+  ],
+  "guards": [
+    {
+      "volume_id": "code",
+      "path": "aoci.code.txt",
+      "sha256": "12cbc237b863041b3ab7b6c6330091964cb014a20e624ec1f88de6056aed56c2"
+    },
+    {
+      "volume_id": "meta",
+      "path": "aoci.meta.txt",
+      "sha256": "5ccd06dd2198435423141174e4f3eaed7e7645644070e0b5cc2e20dbc889172a"
+    },
+    {
+      "volume_id": "root",
+      "path": "aoci.txt",
+      "sha256": "3843b473a24a8bcafada6ad3e747d61c02a74e39f36f7755a44fb827f6981c7d"
+    }
+  ],
+  "code_batch_id": "cd1655f2491bb7ab388f179bc6989fdc2db2367480f3f6cc1ec89a316b83d29b"
+}

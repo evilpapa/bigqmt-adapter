@@ -1,0 +1,222 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "31be46c8e3f8ad85fa284beaff0376ee102b64fc072fd5022eddb6ad6d29f13b",
+  "batch_id": "cd1655f2491bb7ab388f179bc6989fdc2db2367480f3f6cc1ec89a316b83d29b",
+  "composite_identity": "61047a0d1d014d7cf79e7cac3d83c6699937d77792abb5b0693f70c877716605",
+  "scope_policy_identity": "63f209093718b8a1f7218a9b5a3f8f4f51ad608ab512407b9a671d7973de5907",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "12cbc237b863041b3ab7b6c6330091964cb014a20e624ec1f88de6056aed56c2",
+  "targets": [
+    {
+      "candidate_id": "ac844f0721a2f693acbe2506bfb6d48618a20acbb3b43cc9dceecae2c35c8425",
+      "object_ref": "code:docs/MiniQMT_2_BigQMT-Skill/scripts/to_gbk.py",
+      "path": "docs/MiniQMT_2_BigQMT-Skill/scripts/to_gbk.py",
+      "change": "create",
+      "source_sha256": "ddfab7ba6545f61278b549eae01a34fff3292abbfc3aea239d695b860b62c365"
+    },
+    {
+      "candidate_id": "85fc1b8a5e9e6e34473edde20eefa5336ccd7ec00ba2db41ff29fc387485605f",
+      "object_ref": "code:docs/MiniQMT_2_BigQMT-Skill/templates/template_bar.py",
+      "path": "docs/MiniQMT_2_BigQMT-Skill/templates/template_bar.py",
+      "change": "create",
+      "source_sha256": "ea105511ee7a0e0e5bc48740f494633e4afa3ba83518191fcdff5db77609260e"
+    },
+    {
+      "candidate_id": "77e9c7b23fbef731a7b39fe2870dea19a4b01fd375d463eed811b3597b0ca14b",
+      "object_ref": "code:docs/MiniQMT_2_BigQMT-Skill/templates/template_timer.py",
+      "path": "docs/MiniQMT_2_BigQMT-Skill/templates/template_timer.py",
+      "change": "create",
+      "source_sha256": "e474895f7563e7464e17b7e223157e5604a3da919bc63fba33d59ca1ea00c51f"
+    },
+    {
+      "candidate_id": "5a03a6fc74fc3236d5c230cf35b7619b400f3a83966d0da49d5d5f3f6363c394",
+      "object_ref": "code:docs/RPC_API_REFERENCE.md",
+      "path": "docs/RPC_API_REFERENCE.md",
+      "change": "create",
+      "source_sha256": "c78bbdcd986ff735a6ad1e1c37efddafa92d6d37285bfae6a38628e7235585c3"
+    },
+    {
+      "candidate_id": "e1c23621236094e93413840d20adbab5df8f52d51ffc70887b80099ab0bfe4e2",
+      "object_ref": "code:docs/RPC_TRANSPORTS.md",
+      "path": "docs/RPC_TRANSPORTS.md",
+      "change": "create",
+      "source_sha256": "077cade8ba280d20eae6efc21e69292134e18ab576d7bd862e5f5910ff17216d"
+    },
+    {
+      "candidate_id": "3795ab11f5c5764ad94b524413e9ce295df46ab4ef03e5dabd37f975e36d4f02",
+      "object_ref": "code:docs/SERIAL_VK_BRIDGE.md",
+      "path": "docs/SERIAL_VK_BRIDGE.md",
+      "change": "create",
+      "source_sha256": "fb655ea82c0ec7aca57d8c48c3dec8e81562e3fd5600c11cf535750d1d782be2"
+    },
+    {
+      "candidate_id": "d659c16ea2027fdf09219d65b475d8a659f05b1441879984777c5e054a564ac3",
+      "object_ref": "code:docs/SUBSCRIBE_WHOLE_QUOTE_LIVE_VERIFICATION.md",
+      "path": "docs/SUBSCRIBE_WHOLE_QUOTE_LIVE_VERIFICATION.md",
+      "change": "create",
+      "source_sha256": "188650ee08c5dcc5b5d39f268d8865a3832efdeb1d62bfd3d687e828ae50917a"
+    },
+    {
+      "candidate_id": "92de64db6479081cf21f286d21aad6df3b09f72b0b754e3213de39a251c19c68",
+      "object_ref": "code:docs/SUBSCRIBE_WHOLE_QUOTE_PUSH.md",
+      "path": "docs/SUBSCRIBE_WHOLE_QUOTE_PUSH.md",
+      "change": "create",
+      "source_sha256": "307db1a7fa5ab0ccf9e361f74aaf02ddc6e49beb424ed1bbb9dc1c8bb4e883ba"
+    },
+    {
+      "candidate_id": "64ffcb183f83ff3664633936bbe3814d02a97348ea252c4b7b7f21c5e3d78a77",
+      "object_ref": "code:docs/USER_GUIDE.md",
+      "path": "docs/USER_GUIDE.md",
+      "change": "create",
+      "source_sha256": "ed829dded11b235ffeb9de1cceb3747579a3f23bf3ce2d2b0d32cb2299469c97"
+    },
+    {
+      "candidate_id": "220466f0815fc416c198e4a72313e67e1745b2325362351793cb14719c460d27",
+      "object_ref": "code:docs/XTQUANT_COMPAT_REPLACEMENT.md",
+      "path": "docs/XTQUANT_COMPAT_REPLACEMENT.md",
+      "change": "create",
+      "source_sha256": "2c85a6b80612b5baf900965ee0e3e657763e555a14392e6ddb187c3c68f38109"
+    },
+    {
+      "candidate_id": "ff4570ffd8b69c31a1b2e6bd8fd947e405704738588c6232e1e4787aa74cbaee",
+      "object_ref": "code:examples/backtest_bars.example.csv",
+      "path": "examples/backtest_bars.example.csv",
+      "change": "create",
+      "source_sha256": "717e114ba9b8ae8ba685da244703abbf7fd51378f6dfcf5d08bf4592a3721d7c"
+    },
+    {
+      "candidate_id": "2007ddd88cb1e769f6d82c711dad3b33dafe6da39d5c5cf258df79d703ec9c4c",
+      "object_ref": "code:examples/backtest_config.example.json",
+      "path": "examples/backtest_config.example.json",
+      "change": "create",
+      "source_sha256": "95cf03ac6cbc8a6fe0d7f2330bcbaee6a904915608508e950b552f449417d46e"
+    },
+    {
+      "candidate_id": "f09260fd94053fb55de67d7ee0117d9a4a30f1f17e7fa467806603f7d28b5d3d",
+      "object_ref": "code:live_api_bench.py",
+      "path": "live_api_bench.py",
+      "change": "create",
+      "source_sha256": "15f20ce12d8a75c4957306100fa7dd22fb828e205b88953539611c58566ed78a"
+    },
+    {
+      "candidate_id": "bba866349f2a8d59a356cf0e2e66c618bbf3c012bf56f4dd703815e5f8c4b324",
+      "object_ref": "code:pyproject.toml",
+      "path": "pyproject.toml",
+      "change": "create",
+      "source_sha256": "e15432539dde31f2c03d1a8c221cbd97e2ab4a6e078f1414b43c023546a0c9b9"
+    },
+    {
+      "candidate_id": "5d4c18ac9b41b551626f67b2b7902412fdf162509d0853fd55ab86c00dfe0ccb",
+      "object_ref": "code:run_all_tests.py",
+      "path": "run_all_tests.py",
+      "change": "create",
+      "source_sha256": "fa0f7d3a67e580e00bd2d6e0953d0c776274c483f217613756b7e9f0e342efb4"
+    },
+    {
+      "candidate_id": "4203d944af516c37c9da33e808d097da89075f534247282ecab17d07801c82da",
+      "object_ref": "code:scripts/subscribe_300308.py",
+      "path": "scripts/subscribe_300308.py",
+      "change": "create",
+      "source_sha256": "6dd50b5557647a8dd866f1dfe26c04e553dc98b5959a5abd44b5104d1f9c68e4"
+    },
+    {
+      "candidate_id": "d28a3bdb4f43dd06223e6032a7e3d18cc0bed3771a0b8c7c7c0017ab117f751b",
+      "object_ref": "code:skill/SKILL.md",
+      "path": "skill/SKILL.md",
+      "change": "create",
+      "source_sha256": "2c8459ec2ffcb8ea8861ad0b0fb1b17f9c6c52ab6f7e2ac1c91cf2f97e91c371"
+    },
+    {
+      "candidate_id": "25229d3ccff39badeb915d791a5a9a13c6f0df53e8c93c777da6ab1b0dd03cc3",
+      "object_ref": "code:skill/references/api_reference.md",
+      "path": "skill/references/api_reference.md",
+      "change": "create",
+      "source_sha256": "1823180760295f3e444709592a4f7cdeb16858d34e854da6709e0a9067d9117a"
+    },
+    {
+      "candidate_id": "746471ce67cfe936893bb45a2a610307d7eb4296bdd7c880ead1bacfda0d4aba",
+      "object_ref": "code:skill/scripts/qmt.py",
+      "path": "skill/scripts/qmt.py",
+      "change": "create",
+      "source_sha256": "00227302e9d5529dc61b02b250edf77a9cbf76e076e4282af4d34c09dcfe99f1"
+    },
+    {
+      "candidate_id": "0506cd69e7cd88c408fdcd443d407e486f2af84f00ef0dd87bb6afc00005a12d",
+      "object_ref": "code:src/BIGQMT_VK_DRYRUN.py",
+      "path": "src/BIGQMT_VK_DRYRUN.py",
+      "change": "create",
+      "source_sha256": "e6ce066ec804073d1024d97beb565e3e13e5d0c6594c6f01f070b03d03b1a468"
+    },
+    {
+      "candidate_id": "7b7ad841610c4554c3125a576c6a39863b23a96b25ecc5d722ccf3368b5748ce",
+      "object_ref": "code:src/bigqmt_backtest/__init__.py",
+      "path": "src/bigqmt_backtest/__init__.py",
+      "change": "create",
+      "source_sha256": "3a4deb6cf7fc7352e1988e078823bd47a38dee22bbc87c5ebd11e697156abb9f"
+    },
+    {
+      "candidate_id": "e88846e33741643220bf1494b8ff5348ec7849514d29e278c0dcca39e5eefe71",
+      "object_ref": "code:src/bigqmt_backtest/__main__.py",
+      "path": "src/bigqmt_backtest/__main__.py",
+      "change": "create",
+      "source_sha256": "917c0647487823fd4176a4efd5857a7fce8d2ccd4ec2e91b3911027cf73d38f8"
+    },
+    {
+      "candidate_id": "c344da2cde140b0afa603b6a8e922f0854343aa0608e05046e434c7225f5c876",
+      "object_ref": "code:src/bigqmt_backtest/broker.py",
+      "path": "src/bigqmt_backtest/broker.py",
+      "change": "create",
+      "source_sha256": "6fad2814659e26980d46b772b2db26ca04d7d46e8664676736fdf393af69efa3"
+    },
+    {
+      "candidate_id": "212368814b60db853cc1788563890c29161da6e5e7d0584f654d27569eeb0f08",
+      "object_ref": "code:src/bigqmt_backtest/data_feed.py",
+      "path": "src/bigqmt_backtest/data_feed.py",
+      "change": "create",
+      "source_sha256": "594445063047782901ad74414e630a624b0e7f17240d0af2617da022bc25da0b"
+    },
+    {
+      "candidate_id": "0bf0f56627fa719e6abea298548eab72f54cf879f8803f8efc92223d9f5c40de",
+      "object_ref": "code:src/bigqmt_backtest/engine.py",
+      "path": "src/bigqmt_backtest/engine.py",
+      "change": "create",
+      "source_sha256": "0af4e86d9611dd21ac9bbff0a8ee450b28933d790fed10abd8f981e8d84eac7d"
+    },
+    {
+      "candidate_id": "626e54bffd09979c2c8c56fcc948a45538daa060d5103755606651145a8ef8ad",
+      "object_ref": "code:src/bigqmt_backtest/models.py",
+      "path": "src/bigqmt_backtest/models.py",
+      "change": "create",
+      "source_sha256": "3e1e4962ec1c30ebb4b324a6c5be05e3c73bcb54de203ce74ac4e70588e486cd"
+    },
+    {
+      "candidate_id": "01f59c4f6ad4226119454f8fff6f8604c39a6613aa019a29635b2f26c9c33a1e",
+      "object_ref": "code:src/bigqmt_backtest/protocol.py",
+      "path": "src/bigqmt_backtest/protocol.py",
+      "change": "create",
+      "source_sha256": "8f82319719e4858ceeb003161c7145275e943d3df7abad4cef8375e494bac6d4"
+    },
+    {
+      "candidate_id": "0065f181ec867e79c048818fad5a11bc20c60e1feead4f993ba5774c7b97d0ec",
+      "object_ref": "code:src/bigqmt_backtest/qmt_runtime.py",
+      "path": "src/bigqmt_backtest/qmt_runtime.py",
+      "change": "create",
+      "source_sha256": "091a295c85ce7528379e032d5675ad1c30b061daf30905850156e168a6710069"
+    },
+    {
+      "candidate_id": "b61e1256a5dbf53ce7ff9acc2cc5f259f248af56886eeffa733377ffdcb18072",
+      "object_ref": "code:src/bigqmt_backtest/strategy.py",
+      "path": "src/bigqmt_backtest/strategy.py",
+      "change": "create",
+      "source_sha256": "02dab3f8d8916bd587a19ace1046d3a07bd9ed1923f648848f95a017fb311a4f"
+    },
+    {
+      "candidate_id": "fad3416b0e415e03310da8c15dff20493f2d5306b63991181e9094c70594acf2",
+      "object_ref": "code:src/bigqmt_signal_trader/README.md",
+      "path": "src/bigqmt_signal_trader/README.md",
+      "change": "create",
+      "source_sha256": "c5d5da6360698a24f04bf28597f08ea7d93af1f580073aa5ebb678007edbb990"
+    }
+  ],
+  "logical_plan": "81e10e54e5a3dab175208894fbb2c0d102d2594a0ea78feac25064b83a449dff"
+}

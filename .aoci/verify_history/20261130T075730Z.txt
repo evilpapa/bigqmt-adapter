@@ -1,0 +1,8 @@
+治理：blocked（2 项 finding）
+AOCI Verify：Volumes v1结构有效
+root_sha256: 9733e84fe1f5754163e86c6936570552170ff7ced1ac1ea3c51e2ff3b7dacd9f
+meta_sha256: 5ccd06dd2198435423141174e4f3eaed7e7645644070e0b5cc2e20dbc889172a
+composite_identity: 0c384a44c624473a01539b81ea6b1bafd99121a73800afa0fa1fb745284b736b
+  scope_change_required: -
+  code_volume_unbaselined: aoci.code.txt changed_after_baseline
+下一步：先运行 aoci scope status，再运行 aoci scope activate

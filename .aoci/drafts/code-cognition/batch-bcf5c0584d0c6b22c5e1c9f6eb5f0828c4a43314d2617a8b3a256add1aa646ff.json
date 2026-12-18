@@ -1,0 +1,52 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "2e59112f46e2c9803493c493aa5cfc32769d3601d318de1b698ec61341ec947c",
+  "batch_id": "bcf5c0584d0c6b22c5e1c9f6eb5f0828c4a43314d2617a8b3a256add1aa646ff",
+  "composite_identity": "4965d126f2d496d866b9c94a685c9c05a56df28df9760f2c021af5f3eb23e34a",
+  "scope_policy_identity": "63f209093718b8a1f7218a9b5a3f8f4f51ad608ab512407b9a671d7973de5907",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "568fb114e7c206fecb75bb59b52b0d6ceb17b530e3d6e0c14dab9a8aba411573",
+  "targets": [
+    {
+      "candidate_id": "8ac09dd09494d07a50cbba7c51675b7e794f0e2a1084b31c6d0755e77f4d13ee",
+      "object_ref": "code:src/bigqmt_signal_trader/transports/serial_transport.py",
+      "path": "src/bigqmt_signal_trader/transports/serial_transport.py",
+      "change": "update",
+      "source_sha256": "21ee0d434207ba7efb42474a9f0e28c88eaf0ce1c7d38d156e409de18b487469",
+      "existing_entry": "serial_transport.py[IH8M]: F:用 CRC 校验和受限 JSON 帧实现 QMT 端串口请求、应答与回报。 | R:code:src/bigqmt_signal_trader/transports/base.py,code:src/bigqmt_signal_trader/serial_vk_bridge.py,code:src/bigqmt_signal_trader_strategy.py | A:SerialFrames；SerialTransport；open_serial；drain_request_queue | S:I/O 线程只搬运帧，RPC 回调由 adjust 排空；应答、执行事件和行情分别限流，写超时后重建分隔边界但不回退到网络。"
+    },
+    {
+      "candidate_id": "d181bf06cccd51eab632ab942e1274af6290ff6eda9c686b166112c5f55ef76c",
+      "object_ref": "code:src/bigqmt_signal_trader_qmt_config.example.py",
+      "path": "src/bigqmt_signal_trader_qmt_config.example.py",
+      "change": "update",
+      "source_sha256": "bb1151e0778b4f20c5fca19404870b818ca2bbf869518139a26f0c4c3a60f460",
+      "existing_entry": "bigqmt_signal_trader_qmt_config.example.py[FC6S]: F:示例化 QMT 账户类型、传输、RPC 调度、行情缓存、下载队列和回报配置 | R:code:src/bigqmt_signal_trader_vk_rpc_runtime.py,code:src/bigqmt_signal_trader/account_type_map.py,code:src/bigqmt_signal_trader/vk_rpc.py | A:BIGQMT_ACCOUNT_ID、BIGQMT_ACCOUNT_TYPE、BIGQMT_CONFIG | S:账户类型列表首项为默认类型，港股通明细须按所属账户类型查询。示例默认关闭远程下单和撤单及后台 RPC 线程。"
+    },
+    {
+      "candidate_id": "23ece159892c4405047b96c2e2868ca74b9c5a329afeb8675932b9c127b554b5",
+      "object_ref": "code:src/bigqmt_signal_trader_strategy.py",
+      "path": "src/bigqmt_signal_trader_strategy.py",
+      "change": "update",
+      "source_sha256": "da8def8a4fc771ad952704fe6b47cbbe0ea4f6852aa70e52d247719b8eb23918",
+      "existing_entry": "bigqmt_signal_trader_strategy.py[EW9L]: F:管理大 QMT 策略初始化、RPC 服务和主线程调度，绑定终端注入函数并转发委托、成交和信用账户回报 | R:code:src/bigqmt_signal_trader_vk_rpc_runtime.py,code:src/bigqmt_signal_trader/adapter_factory.py,code:src/bigqmt_signal_trader/runner.py,code:src/bigqmt_signal_trader/vk_rpc.py,code:src/bigqmt_signal_trader/transports/factory.py,code:src/bigqmt_signal_trader/exec_events.py,code:src/bigqmt_signal_trader/multi_account.py | A:init、adjust、handlebar、stop、capture_qmt_injected_funcs、bind_qmt_api | S:依赖交易上下文的请求在 adjust 排空，部署重载须等应答出队。SHM 路径禁用动态模块重载、行情推送服务、下载任务及重型查询工作线程。无柜台号的委托回报可暂存，交由后续有号回报替换或超时发送。"
+    },
+    {
+      "candidate_id": "7140d1364582701eb0f18f85289378aa64ba60e06a6d2e6e1690f1fd35afae97",
+      "object_ref": "code:src/bigqmt_signal_trader_vk_rpc_runtime.py",
+      "path": "src/bigqmt_signal_trader_vk_rpc_runtime.py",
+      "change": "update",
+      "source_sha256": "8300fa89fdbeb1311acf410812b2dd551178273e9a49ba4e6224bd82515d3ec9",
+      "existing_entry": "bigqmt_signal_trader_vk_rpc_runtime.py[EC8L]: F:融合 QMT 部署配置与运行时默认值，配置账户、传输、调度和回报，向挂载入口导出策略回调 | R:code:src/bigqmt_signal_trader_strategy.py,code:src/bigqmt_signal_trader_qmt_config.example.py,code:src/bigqmt_signal_trader/adapters/vk_common.py,code:src/bigqmt_signal_trader/version.py,code:tools/build_single_file.py | A:configure_runtime_account、configure_runtime_vk、bind_runtime_api、init、adjust、credit_account_callback | S:串口和 SHM 模式不转发 VK 配置块，禁用原生 xtdata 并强制启用 adjust 调度。仅转发显式配置的后台模式与委托确认时限，保留策略层默认分支。远程下单和撤单默认关闭。"
+    },
+    {
+      "candidate_id": "6304d86ac390cf2eb8ee829a817744964502b444d88e13f6fa3be4bf7b0284a6",
+      "object_ref": "code:tools/build_single_file.py",
+      "path": "tools/build_single_file.py",
+      "change": "update",
+      "source_sha256": "bc611e61c70ad31dc8d86d80d417b5ac8c03e55beeefb94041a5ee9816f619f9",
+      "existing_entry": "build_single_file.py[OV7L]: F:把策略和包源码编入 Base64 模块表，生成供大 QMT 挂载的单文件桥接策略 | R:code:src/bigqmt_signal_trader/_singlefile/build_single_file.py.txt,code:src/bigqmt_signal_trader/local_env.py,code:src/bigqmt_signal_trader/init_config.py,code:src/bigqmt_signal_trader_strategy.py,code:src/bigqmt_signal_trader_vk_rpc_runtime.py | A:main、resolve_source_dirs、collect_package、embed_block | S:构建检查被排除的部署向导是否仍有引用。模板默认串口、远程下单和撤单默认关闭。内存加载器跳过根包初始化，挂载文件须重导出信用账户回调。仓库版与发行包副本同步维护。"
+    }
+  ],
+  "logical_plan": "c1a167ae82d415e91eccc7da126a772c82981aec66857907e21a0f15a2fe809f"
+}

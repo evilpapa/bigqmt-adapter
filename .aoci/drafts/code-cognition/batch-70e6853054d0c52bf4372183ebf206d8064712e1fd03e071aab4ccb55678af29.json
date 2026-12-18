@@ -1,0 +1,145 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "46a719361f0b51fa0c9ba32a26b51b79835f36412e9d542ccbdab0b61b83c488",
+  "batch_id": "70e6853054d0c52bf4372183ebf206d8064712e1fd03e071aab4ccb55678af29",
+  "composite_identity": "25a33dc8f8f11149e61f1670c168e15d1bc6f7a6605b7bffb2c197674dd84885",
+  "scope_policy_identity": "d29f65271df543e1968a7b683bb115717b12c8f6e72184d433152ddb589382ee",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "72df3b45b154ad78113afdede4acf53bcd70bd2aae116bc632d47ca81b98da3c",
+  "targets": [
+    {
+      "candidate_id": "1035722767ae040f72745e702773323ebaa60c2fb122e86a0149d4d597b98778",
+      "object_ref": "code:src/bigqmt_signal_trader/adapters/vk_common.py",
+      "path": "src/bigqmt_signal_trader/adapters/vk_common.py",
+      "change": "update",
+      "source_sha256": "89b91d79de5f718b9902bb48fb30bbf091a272fc2db3239ad881db9c3a86cac0",
+      "existing_entry": "vk_common.py[IN7S]: F:构造 VK 客户端并集中处理连接选项、文本解码、事件流续期以及流不可用状态 | R:code:src/bigqmt_signal_trader/adapter_factory.py,code:src/bigqmt_signal_trader/adapters/position_sync_vk.py,code:src/bigqmt_signal_trader/exec_events.py,code:src/bigqmt_signal_trader/xtquant_compat.py | A:build_vk_client、normalize_vk_url、vk_connection_options、vk_mapping_to_text、touch_stream_ttl、note_stream_failure | S:默认 RESP2，客户端禁用自动重试以免重复执行结果未知的写操作。XADD 未知命令将整个进程的重放流禁用，瞬时错误不触发该标记。"
+    },
+    {
+      "candidate_id": "b0ede7b8f63823d859cbfd58c109d44354309b101636100549060e855f9ca983",
+      "object_ref": "code:src/bigqmt_signal_trader/client_config.py",
+      "path": "src/bigqmt_signal_trader/client_config.py",
+      "change": "create",
+      "source_sha256": "89e32c8150ff4343b1f2192cc2f6c5f2cd4779053da82573262dddd8cc84f588"
+    },
+    {
+      "candidate_id": "4ed9004e497168fae692eb68b5c198763c69ac0a644d5d84524a5574225ea19d",
+      "object_ref": "code:src/bigqmt_signal_trader/compat/__init__.py",
+      "path": "src/bigqmt_signal_trader/compat/__init__.py",
+      "change": "create",
+      "source_sha256": "eb4c1beda31ee6a5a5c2ab1c556c6208b285f6b54580d9c897404cf0b150585c"
+    },
+    {
+      "candidate_id": "2c3a6365d9e1692ce2414dce8ccaea2bbfe69aa5011f94c9258989c5e46f2ade",
+      "object_ref": "code:src/bigqmt_signal_trader/compat/market_data.py",
+      "path": "src/bigqmt_signal_trader/compat/market_data.py",
+      "change": "create",
+      "source_sha256": "805d7aa2e3e1dfd84b4fadb2b81a84ad13687400f2237dc687472ac651c33807"
+    },
+    {
+      "candidate_id": "c340573c4837f168296a67eaad0738f789543ccb8befef4f1dae8066effd8a10",
+      "object_ref": "code:src/bigqmt_signal_trader/compat/models.py",
+      "path": "src/bigqmt_signal_trader/compat/models.py",
+      "change": "create",
+      "source_sha256": "3e5333fd072b8410cec843f4566bcb5c000fc06c300b9230dc1138acbaa694ae"
+    },
+    {
+      "candidate_id": "365cfc7bc88aecc046bd316e1b8b1ee0918f489a41479a5440c245426cf277e6",
+      "object_ref": "code:src/bigqmt_signal_trader/compat/xtdata.py",
+      "path": "src/bigqmt_signal_trader/compat/xtdata.py",
+      "change": "create",
+      "source_sha256": "30a1532b9909e8a717fdf8025db8c9e5b517d852c0a39539eb3e586791c5c6ff"
+    },
+    {
+      "candidate_id": "8c3e032c13051b316e477466416f6928039e444a5e01f132495d3be1f74a9bb8",
+      "object_ref": "code:src/bigqmt_signal_trader/compat/xttrader.py",
+      "path": "src/bigqmt_signal_trader/compat/xttrader.py",
+      "change": "create",
+      "source_sha256": "025404d8719162cbdc782e310ad01ea31b6007be3ce4e28c325a0e744867e7b5"
+    },
+    {
+      "candidate_id": "87f9a1176b22d03f1ed5b428013dc51836fed72bba4fe3b4547d4881391da638",
+      "object_ref": "code:src/bigqmt_signal_trader/copydata_vk_bridge.py",
+      "path": "src/bigqmt_signal_trader/copydata_vk_bridge.py",
+      "change": "create",
+      "source_sha256": "cf0fa33f831ed1c8a7b4d4f2fc1452cd147f60c44eaf055564e06fbca98fae1c"
+    },
+    {
+      "candidate_id": "3b43b5c6966ab1e0123b76cfa740a71cdd669cd39d7c6a34fc06290387dde169",
+      "object_ref": "code:src/bigqmt_signal_trader/exec_events.py",
+      "path": "src/bigqmt_signal_trader/exec_events.py",
+      "change": "update",
+      "source_sha256": "86bede9701123caed2f18893d94adf62dd6863953966deef0c25070c0fa5ccf7",
+      "existing_entry": "exec_events.py[MM8L]: F:标准化大 QMT 委托、成交和失败回报，按账户发布至 VK 或独立推送通道，并处理委托归属补全 | R:code:src/bigqmt_signal_trader_strategy.py,code:src/bigqmt_signal_trader/adapters/order_bigqmt.py,code:src/bigqmt_signal_trader/adapters/vk_common.py,code:src/bigqmt_signal_trader/order_remarks.py,code:src/bigqmt_signal_trader/vk_safe_value.py,code:src/bigqmt_signal_trader/vk_rpc.py | A:normalize_order_event、normalize_trade_event、normalize_order_error_event、normalize_cancel_error_event、publish_exec_event、remember_order_identity | S:股票回报方向字段可能固定为买，期货开平标志又不能直接当方向，须按操作码仲裁。重复使用备注时保留首个有名的身份记录。VK 流追加失败仍继续发布即时回报。"
+    },
+    {
+      "candidate_id": "fbbc8dc4c64872ddd088b099dd821230002458f73676cc3de72887d4ba6adb18",
+      "object_ref": "code:src/bigqmt_signal_trader/formula_server.py",
+      "path": "src/bigqmt_signal_trader/formula_server.py",
+      "change": "update",
+      "source_sha256": "ee0ffb0d3fcfebc0703993cca2c9ec4753fc1e1abe5303ffbbfe33f3358647b5",
+      "existing_entry": "formula_server.py[IN7L]: F:在客户端直连大 QMT FormulaServer，用 TCP/BSON 读取受支持的行情和参考数据，并适配为桥接结果 | R:code:src/bigqmt_signal_trader/xtquant_compat.py,code:src/bigqmt_signal_trader/init_config.py | A:FormulaServerClient.request、FormulaServerRouter.call、FormulaServerRouter.supports、build_router、Unroutable | S:复权行情留给常规 RPC，合约详情因终端可能返回过期数据也不路由。服务端报方法不存在时记住该方法，传输故障才触发全路由冷却。"
+    },
+    {
+      "candidate_id": "b6fcc38efcf75936e1fe8ac57d35d4eb9ee97d8755533c5630d7738b7d819bab",
+      "object_ref": "code:src/bigqmt_signal_trader/logging_setup.py",
+      "path": "src/bigqmt_signal_trader/logging_setup.py",
+      "change": "update",
+      "source_sha256": "abd4c6afbe63814e05d3837712f87c0aef386dd3fbd7a06f19842b6dd9bba042",
+      "existing_entry": "logging_setup.py[RO7M]: F:配置桥接日志，支持 QMT 标准输出、外部进程的文件轮转和缺少 logging 时的简化输出 | R:code:src/bigqmt_signal_trader/adapters/order_bigqmt.py,code:src/bigqmt_signal_trader/adapters/market_bigqmt.py,code:src/bigqmt_signal_trader/account_type_map.py,code:src/bigqmt_signal_trader/xtquant_compat.py | A:get_logger、use_qmt_stdout、qmt_stdout_only、log_file_path | S:内嵌标记和显式 QMT 模式都短路日志目录探测。显式模式直接用简化记录器，异常只取消息，避免回溯查源文件。外部记录器初始化时关闭上一轮遗留处理器。"
+    },
+    {
+      "candidate_id": "0f9048b722f894e23815d7b86ddbcf7f0140bc27f1d37f62852b7bc34e38aa4c",
+      "object_ref": "code:src/bigqmt_signal_trader/pipe_vk_bridge.py",
+      "path": "src/bigqmt_signal_trader/pipe_vk_bridge.py",
+      "change": "update",
+      "source_sha256": "ab94700a4ef81b2ee62c98e8084ffdaa03c857706605827de5ecb6931176e8da",
+      "existing_entry": "pipe_vk_bridge.py[IN7T]: F:在 Windows 独立进程监听本机命名管道，并复用 VK RPC 转发和回报路由。 | R:code:src/bigqmt_signal_trader/serial_vk_bridge.py,code:src/bigqmt_signal_trader/transports/_win_pipe.py | A:PipeVkBridge；step；main | S:断线重置帧和会话后重用监听句柄；不把断线前在途请求发送给下一个策略连接。"
+    },
+    {
+      "candidate_id": "921f1ac9f9d360aee6c3e097b9916d24d2b6c4b0b4af4a9cad23fcd341a12f5f",
+      "object_ref": "code:src/bigqmt_signal_trader/rpc_codec.py",
+      "path": "src/bigqmt_signal_trader/rpc_codec.py",
+      "change": "create",
+      "source_sha256": "9305d2bedf7d14cb9fe40d520c4d6321723886089b12c5ea7717dccf430edd9f"
+    },
+    {
+      "candidate_id": "1c8637c403e9c2b3aa4e655761de997bd3b3d4a944a7aad40983c482c82f3381",
+      "object_ref": "code:src/bigqmt_signal_trader/rpc_methods.py",
+      "path": "src/bigqmt_signal_trader/rpc_methods.py",
+      "change": "create",
+      "source_sha256": "3a77e5ba8c53344395d07e6a63b5cabaf6645e278793a49ea088dbb19bbc26bf"
+    },
+    {
+      "candidate_id": "d88331d4232b65819920766a13aa0e3b1f3a4c2986e6a5f12cc383b3b6bdb179",
+      "object_ref": "code:src/bigqmt_signal_trader/rpc_service.py",
+      "path": "src/bigqmt_signal_trader/rpc_service.py",
+      "change": "create",
+      "source_sha256": "1983e205120c94ec63ceb4f45beda15603f60bc8887155f811606f5a1e5af1a5"
+    },
+    {
+      "candidate_id": "c6ff835a822a87b1957860f0ecd78f487aecfe19256876cd17f93ea126c0b057",
+      "object_ref": "code:src/bigqmt_signal_trader/serial_vk_bridge.py",
+      "path": "src/bigqmt_signal_trader/serial_vk_bridge.py",
+      "change": "update",
+      "source_sha256": "d188005e6616a110479afd95b33e846ccf30579ad59ab0e221e7b54503dc6a90",
+      "existing_entry": "serial_vk_bridge.py[IN8L]: F:在外部进程转发 VK 请求、应答和行情交易回报，并为串口与管道共用启动流程。 | R:code:src/bigqmt_signal_trader/transports/serial_transport.py,code:src/bigqmt_signal_trader/pipe_vk_bridge.py,code:src/bigqmt_signal_trader/serial_bridge_features.py | A:SerialVkBridge；step；run；main | S:仅在匹配账号的新鲜 hello 会话后出队；账号限制还检查下单及撤单批次内项。换会话或失联时不重放在途请求，保留不确定写单号供查询。"
+    },
+    {
+      "candidate_id": "21abb91a0912e47ca587642b9a29d21df6a3fe159827b65eac060b2beb2f6669",
+      "object_ref": "code:src/bigqmt_signal_trader/strategy_warmup.py",
+      "path": "src/bigqmt_signal_trader/strategy_warmup.py",
+      "change": "create",
+      "source_sha256": "588ee30581fbf9f10d3957d61feefe791f7c7d0c3d1c7c33e92dd561a107e995"
+    },
+    {
+      "candidate_id": "f1ca42998f2923391a877b982e6447c6a5e7c0904df1adc3ebbc6e0a91058659",
+      "object_ref": "code:src/bigqmt_signal_trader/transports/__init__.py",
+      "path": "src/bigqmt_signal_trader/transports/__init__.py",
+      "change": "update",
+      "source_sha256": "7788270c55fd016a5b83460320c13c9f152c0b8b48431b67923fb7e0f125a552",
+      "existing_entry": "__init__.py[CN4T]: F:为桥接包暴露与具体后端解耦的 RPC 传输构建入口和错误类型。 | R:code:src/bigqmt_signal_trader/transports/base.py,code:src/bigqmt_signal_trader/transports/factory.py | A:RpcTransport；TransportError；TransportTimeout；build_transport | S:-"
+    }
+  ],
+  "logical_plan": "af2c288e75d7f5b3b2321c3509198c73884e6f8904b0e2d5f969e88f0ae38331"
+}

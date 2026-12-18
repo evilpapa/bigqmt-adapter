@@ -1,0 +1,59 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "de8f5adbe6a1119561071a25b6c90e007915f44d590405042a357e74605a67bc",
+  "batch_id": "8e6546a5e1a9f845c9ab7f276c9afbec9b9c22ae3f0da0ddc23ce08c3f5c8248",
+  "composite_identity": "80ef4f7246e10f4583eabbedb581111089455dc53d749396593c1f1a8a94009a",
+  "scope_policy_identity": "758a4960939df638ff73597889ec36feea377d363d3fb0f15321217aad7ccf63",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "a96ce138aa01ca4f1c0cf5b9a6349d9681637fb8c70888f29338bb6bab070fa3",
+  "targets": [
+    {
+      "candidate_id": "c004a037266873f284d1cac56d6a70714ac3326f8dab7bc9df2eb0c01048f3a5",
+      "object_ref": "code:tools/bridge_gui.py",
+      "path": "tools/bridge_gui.py",
+      "change": "update",
+      "source_sha256": "0c6b22c21c4a7e85f4fea43a8e1a1d195afba98b0a68c501ab4ffc77ba403bb3",
+      "existing_entry": "bridge_gui.py[OU6L]: F:提供支持 serial/pipe/copydata/shm 四种适配器的 Tkinter 控制台，管理桥接与 QMT 进程、设置面板、双路日志与守护重启 | R:code:tools/serial_controller_core.py,code:tools/build_gui_exe.py,code:docs/SERIAL_VK_BRIDGE.md | A:SerialControllerApp、SettingsDialog、LogPane、main | S:桥接就绪后每 20 秒巡检并在异常退出时仅拉起桥接不中断 QMT，手动停止/重启/关闭须撤防守护；旧进程退出回调按当前进程身份校验防重置新会话；shm 模式无桥接子进程"
+    },
+    {
+      "candidate_id": "8a20bb2154a54165e52a8925e25d52a7ff1bca4e4860ac5441c575f9251939f2",
+      "object_ref": "code:tools/build_gui_exe.py",
+      "path": "tools/build_gui_exe.py",
+      "change": "update",
+      "source_sha256": "ea05446a4dc7fa322128b0cdfd38e31af3e584f424769c6cc26dc8293999ee14",
+      "existing_entry": "build_gui_exe.py[OV4T]: F:通过 PyInstaller 将 tools/bridge_gui.py 打包为单文件 Windows 控制台程序 dist/BigQMTSerialController.exe | R:code:tools/bridge_gui.py,code:tools/serial_controller_core.py | A:main | S:exe 仅为前端外壳，桥接与 qmt_launcher 仍由已安装项目的外部 Python 执行，shm 模式不启动桥接"
+    },
+    {
+      "candidate_id": "6c2c2719892d8dede5f179d24a1e0e2c678c6a11cf594a2aa8d0e1475830626a",
+      "object_ref": "code:tools/build_single_file.py",
+      "path": "tools/build_single_file.py",
+      "change": "update",
+      "source_sha256": "9e488ef3ecea9ff33fe046706119d1df8416ded332a3b0c80ba1f5fe8508d7c4",
+      "existing_entry": "build_single_file.py[OV8L]: F:将策略包内及顶层模块 Base64 内嵌为单文件内存加载策略 BIGQMT_VK_DRYRUN_ALL_IN_ONE.py | R:code:src/bigqmt_signal_trader/_singlefile/build_single_file.py.txt,code:src/bigqmt_signal_trader/local_env.py,code:src/bigqmt_signal_trader_vk_rpc_runtime.py | A:main、resolve_source_dirs、collect_package、embed_block、TEMPLATE | S:必须与 _singlefile/build_single_file.py.txt 逐字节一致；排除 init_config.py 且跳过包根 __init__.py；仅烘焙时间戳、串口号与下单开关，账号取自策略启动环境，pipe/copydata/shm/valkey 为注释选项"
+    },
+    {
+      "candidate_id": "79125d865b09fd557bcce598092cd5a017d3a0791ff375dfe9bf85d3b4c0338d",
+      "object_ref": "code:tools/serial_controller_core.py",
+      "path": "tools/serial_controller_core.py",
+      "change": "update",
+      "source_sha256": "3c09bcac328379cc78958a45e0805a4664222f0f05830a9ca6d92f00aa076ba7",
+      "existing_entry": "serial_controller_core.py[OW6L]: F:为外部桥接控制台提供四适配器配置读写、进程端点隔离识别、Python 解析、启动命令构建与 QMT 混合编码日志追踪 | R:code:tools/bridge_gui.py,code:src/bigqmt_signal_trader/serial_vk_bridge.py,code:src/bigqmt_signal_trader/pipe_vk_bridge.py,code:src/bigqmt_signal_trader/copydata_vk_bridge.py | A:Config、load_config、update_env_file、bridge_command、find_bridge_processes、LogTailer | S:shm 模式无 bridge_command 并抛 ConfigError；find_bridge_processes 按适配器与端点隔离防误杀；日志行兼容 UTF-8/GBK 混排与截断尾部；密码经子进程环境传递不入命令行"
+    },
+    {
+      "candidate_id": "2dff5e634788a69010752e4b7ae04497c217147a8839ddb6e83d90c912b8e87d",
+      "object_ref": "code:tools/simulate_qmt.py",
+      "path": "tools/simulate_qmt.py",
+      "change": "update",
+      "source_sha256": "cefafde84a64df4282596656e034782bda640e8ac6ba7c34cb69e8eee98d584d",
+      "existing_entry": "simulate_qmt.py[TH6M]: F:用模拟 ContextInfo 和内存串口执行构建后的策略，验证握手、RPC 查询、委托成交回报与停止 | R:code:tools/build_single_file.py,code:src/bigqmt_signal_trader/transports/serial_transport.py,code:src/bigqmt_signal_trader_strategy.py | A:main、run_strategy、StrategyIOGuard、SimulatedContext、MemoryPort、SerialSession | S:账户查询必须在模拟策略线程执行，模拟接口拒绝实盘交易。I/O 守卫记录文件、Socket 或子进程操作尝试，即使策略捕获异常，退出守卫时仍判失败。"
+    },
+    {
+      "candidate_id": "20e087998e7cd8d4698c4a91957ad9547933b8c0fa77566f3a15188aea6689ad",
+      "object_ref": "code:uv.lock",
+      "path": "uv.lock",
+      "change": "update",
+      "source_sha256": "7c228ed9604e80fc4afedbe4d38c4e40f8883c07f5526367040ba06b5679556e",
+      "existing_entry": "uv.lock[FV4L]: F:锁定 bigqmt-adapter 项目依赖、可选依赖组及各平台的发行文件和校验哈希 | R:code:pyproject.toml | A:- | S:解析按 Python 3.14 分界和 Windows、Emscripten 等平台区分，项目根以可编辑源记录。"
+    }
+  ]
+}

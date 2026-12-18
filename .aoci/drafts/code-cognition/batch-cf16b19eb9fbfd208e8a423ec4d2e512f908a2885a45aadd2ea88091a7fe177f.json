@@ -1,0 +1,51 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "08a21972b56317ae7a2cdb54fbf4ba355543476aeb0e3260e75ec501cafc4c12",
+  "batch_id": "cf16b19eb9fbfd208e8a423ec4d2e512f908a2885a45aadd2ea88091a7fe177f",
+  "composite_identity": "9cb4ef2a789831069cbde4111fbd07a202dbbcdd026a3572ac6d9694e3fe30ed",
+  "scope_policy_identity": "758a4960939df638ff73597889ec36feea377d363d3fb0f15321217aad7ccf63",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "fb407e736f38bb428975a5613836f97b0d3238113482895cd470d04152fa4f43",
+  "targets": [
+    {
+      "candidate_id": "b1675332a3f68757339186b67c0001721c03a0ca427702ba06eabf2dff3fb13b",
+      "object_ref": "code:tools/bridge_gui.py",
+      "path": "tools/bridge_gui.py",
+      "change": "update",
+      "source_sha256": "22d16b72d427bdc2f8d6fd8e22942fb5233f438797105607205ddc71ce31ec8a",
+      "existing_entry": "bridge_gui.py[OU6L]: F:以 Tkinter 管理四种本机 IPC 独立桥、QMT 启停、设置、双路日志、守护恢复及策略单文件生成 | R:code:tools/serial_controller_core.py,code:tools/build_gui_exe.py,code:tools/build_single_file.py,code:docs/SERIAL_VK_BRIDGE.md | A:SerialControllerApp、SettingsDialog、LogPane、--qmt-serial-port、main | S:桥接就绪后每 20 秒巡检并仅恢复故障桥接，手动停止或重启须撤防；SHM 仅本机直连时不启动桥接；设置拒绝相同的两端串口，允许重启的保存路径在成功生成策略后才请求重启。"
+    },
+    {
+      "candidate_id": "c540292bb1f4a6b35092edfa52dd23d42d7479151b151a2c97413af62947447a",
+      "object_ref": "code:tools/build_single_file.py",
+      "path": "tools/build_single_file.py",
+      "change": "update",
+      "source_sha256": "5ac4cf1975d3c4e8f20733da626514e1d6434511d4f80bc1b70b0563b7d118cf",
+      "existing_entry": "build_single_file.py[OV8L]: F:读取构建配置，将所选传输端点、下单开关及 Base64 内嵌模块写入可从内存加载的大 QMT 单文件策略 | R:code:src/bigqmt_signal_trader/_singlefile/build_single_file.py.txt,code:src/bigqmt_signal_trader/local_env.py,code:src/bigqmt_signal_trader_vk_rpc_runtime.py,code:tools/serial_controller_core.py | A:main、resolve_transport_config、render_transport_block、collect_package、TEMPLATE | S:与随包构建器逐字节同步；默认 pipe，串口使用 QMT 策略端口；不把本地 VK 密码烘焙入模板，账号取自运行环境。排除 init_config.py，内存加载器跳过包根 __init__.py。"
+    },
+    {
+      "candidate_id": "62aef369ec563dec73e675e2b4fbf7d7930b95ad773475a84313c74a0769c0c1",
+      "object_ref": "code:tools/serial_controller_core.py",
+      "path": "tools/serial_controller_core.py",
+      "change": "update",
+      "source_sha256": "3afd196baf9a889794770b67349707ccab19f7fccaaf7ff3b1f7b3dc87964171",
+      "existing_entry": "serial_controller_core.py[OW6L]: F:为独立桥控制台解析四种适配器配置和外部 Python，构造进程命令、生成策略单文件并追踪 QMT 日志 | R:code:tools/bridge_gui.py,code:tools/build_single_file.py,code:src/bigqmt_signal_trader/shm_vk_bridge.py,code:src/bigqmt_signal_trader/qmt_launcher.py | A:Config、load_config、bridge_command、find_bridge_processes、generate_single_file、LogTailer | S:SHM 关闭独立桥时 bridge_command 拒绝生成；进程匹配按适配器与端点隔离。单文件生成使用脱敏的临时 .env 并原子替换目标，串口配置使用策略端口；日志兼容 UTF-8/GBK 混排。"
+    },
+    {
+      "candidate_id": "de2b4281207e0dcf92468c658501d9a97c67f0aad77099ef844af864766c211c",
+      "object_ref": "code:tools/simulate_qmt.py",
+      "path": "tools/simulate_qmt.py",
+      "change": "update",
+      "source_sha256": "1a8546543f44d639d81eb8f3a59840ec853fdf27d5290d257beb23bb45fdf106",
+      "existing_entry": "simulate_qmt.py[TH6M]: F:用模拟 ContextInfo 和内存串口执行单文件策略，检查握手、RPC 查询、委托成交回报与停止 | R:code:tools/build_single_file.py,code:src/bigqmt_signal_trader/transports/serial_transport.py,code:src/bigqmt_signal_trader_strategy.py | A:main、run_strategy、StrategyIOGuard、SimulatedContext、MemoryPort、SerialSession | S:默认在临时目录显式选 serial 构建；模拟账户查询须在策略线程执行，原生委托和撤单替身拒绝交易。守卫拒绝文件、Socket 或子进程操作，策略捕获异常仍会判失败。"
+    },
+    {
+      "candidate_id": "574db489ce2a92602b6296238c044328048ae575a7153f61125ae2988dd525a6",
+      "object_ref": "code:uv.lock",
+      "path": "uv.lock",
+      "change": "update",
+      "source_sha256": "28f55e01f2a45d4687db898ace51fe9526c6156ee019933ac4dc312fd058af2e",
+      "existing_entry": "uv.lock[FV4L]: F:锁定项目依赖、可选依赖、平台解析条件及发行文件校验信息 | R:code:pyproject.toml | A:- | S:可编辑根包仍记为 0.6.0，而 pyproject.toml 声明 0.7.0，锁定同步会拒绝该差异；解析按 Python 3.14 分界及 Windows、Emscripten 等平台区分。"
+    }
+  ]
+}

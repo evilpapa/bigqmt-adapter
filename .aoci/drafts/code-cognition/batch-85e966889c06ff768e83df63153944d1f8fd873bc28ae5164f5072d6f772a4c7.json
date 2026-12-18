@@ -1,0 +1,90 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "2b36875e46c3299777eab3e0790295235321a92f638cb576e88ca4fb9d3710ca",
+  "batch_id": "85e966889c06ff768e83df63153944d1f8fd873bc28ae5164f5072d6f772a4c7",
+  "composite_identity": "60f8153c7d5859f2b4dc5e6acf7a09bda5d0600db0e498d0064616dcf48a6627",
+  "scope_policy_identity": "758a4960939df638ff73597889ec36feea377d363d3fb0f15321217aad7ccf63",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "7d32b84d64763f803e6f184a567bb810aa0babb2d5563b6314f03ec90b1d7e67",
+  "targets": [
+    {
+      "candidate_id": "6ccc7b0f19e524bed55453fb1da309b11a174ea14937025a6f1d3b3b2b45391a",
+      "object_ref": "code:src/bigqmt_signal_trader/adapter_factory.py",
+      "path": "src/bigqmt_signal_trader/adapter_factory.py",
+      "change": "update",
+      "source_sha256": "7838a624ac352417ed79e2c0f0924a8c1ebc78223c0146002e9dd90bb3307d6f",
+      "existing_entry": "adapter_factory.py[AC7S]: F:按策略配置与注入实例装配信号源、状态库、行情、持仓、下单网关和持仓同步适配器，构建 SignalTradingApp | R:code:src/bigqmt_signal_trader/app.py,code:src/bigqmt_signal_trader_strategy.py,code:src/bigqmt_signal_trader/adapters/order_bigqmt.py,code:src/bigqmt_signal_trader/adapters/market_bigqmt.py | A:build_app,EmptySignalSource,NoopPositionSyncSink | S:构造行情适配器时，serial、pipe、shm、copydata 均强制禁用原生 xtdata。委托与撤单网关接收解包后的 QMT ContextInfo。空持仓同步器就地替换列表，只保留最新快照。"
+    },
+    {
+      "candidate_id": "d4132b93be64111ff4c8a29ccda8080df75e5190bc6f417ff51d059f591102f9",
+      "object_ref": "code:src/bigqmt_signal_trader/adapters/order_bigqmt.py",
+      "path": "src/bigqmt_signal_trader/adapters/order_bigqmt.py",
+      "change": "update",
+      "source_sha256": "42099d969f5d6931c6da30125e73d69a81b99203e9d89f20635ac2f59a3370c8",
+      "existing_entry": "order_bigqmt.py[IB9L]: F:将委托请求转换为大 QMT 下单或撤单调用，并将原生 ORDER、DEAL 明细转换为兼容快照 | R:code:src/bigqmt_signal_trader/account_type_map.py,code:src/bigqmt_signal_trader/adapters/position_bigqmt.py,code:src/bigqmt_signal_trader/models.py,code:src/bigqmt_signal_trader/exec_events.py,code:src/bigqmt_signal_trader/vk_rpc.py,code:src/bigqmt_signal_trader/secondary_exec_poll.py | A:BigQmtOrderGateway.submit、passorder_passthrough、cancel、query_orders_strict、query_trades_strict、query_native_rows | S:普通信用账户买卖须转换为担保品操作码，专项两融与期货期权保留各自语义。passorder 返回不代表已分配柜台委托号。交易查询需要主策略线程，诊断接口只返回字段名或掩码。"
+    },
+    {
+      "candidate_id": "a385ef1ffb4106b6af1b1896bb5d5a44372e15503e97bdfa2b54553f20c3b6be",
+      "object_ref": "code:src/bigqmt_signal_trader/adapters/sim_broker.py",
+      "path": "src/bigqmt_signal_trader/adapters/sim_broker.py",
+      "change": "create",
+      "source_sha256": "c8248e66e5ee33d20ee91281935c48c0819c248078ce3578f41d11845d7b2d36"
+    },
+    {
+      "candidate_id": "6cfe63947bd3dc4a7935d18a695cf66ba22b9180d0b2895c28694a2599cb6c1b",
+      "object_ref": "code:src/bigqmt_signal_trader/exec_events.py",
+      "path": "src/bigqmt_signal_trader/exec_events.py",
+      "change": "update",
+      "source_sha256": "c5e69c14f11f510b329bd8a3099c6a12db519356488a447e177bfce00975ec03",
+      "existing_entry": "exec_events.py[MM8L]: F:标准化大 QMT 委托、成交、废单和撤单失败回报，补全委托归属并按类型发布 | R:code:src/bigqmt_signal_trader/_coerce.py,code:src/bigqmt_signal_trader_strategy.py,code:src/bigqmt_signal_trader/adapters/order_bigqmt.py,code:src/bigqmt_signal_trader/adapters/vk_common.py,code:src/bigqmt_signal_trader/order_remarks.py,code:src/bigqmt_signal_trader/vk_safe_value.py | A:normalize_order_event,normalize_trade_event,normalize_order_error_event,normalize_cancel_error_event,publish_exec_event,remember_order_identity | S:股票回调的 m_nDirection 可能恒为买入，期货 m_nOffsetFlag 表示开平仓，冲突时用股票、期货及 ETF 期权的 opType 仲裁。报单来源回落至首个非空候选中的 m_strSource。重复备注保留首个有名称的登记，旧归属值迁移保留原过期时间。VK 流追加失败仍发布即时消息。"
+    },
+    {
+      "candidate_id": "25309ff7db4b9e1f1768cbc66b88661d45b83740b2c7f970a5fb95172a6488e0",
+      "object_ref": "code:src/bigqmt_signal_trader/order_audit.py",
+      "path": "src/bigqmt_signal_trader/order_audit.py",
+      "change": "create",
+      "source_sha256": "609881a2f7a1f79b7073bbd52459d111d8223ed045fa305d8c2ad9b0ca658873"
+    },
+    {
+      "candidate_id": "65122ef21e2a9488dfb269c9086e1efb616449d9b7afc283a72fb6eac59b45c7",
+      "object_ref": "code:src/bigqmt_signal_trader/rpc_methods.py",
+      "path": "src/bigqmt_signal_trader/rpc_methods.py",
+      "change": "update",
+      "source_sha256": "0b8ff564e866ac6e334df7687dbe0941530853e3e2cf18157b29605d130660a7",
+      "existing_entry": "rpc_methods.py[CD8L]: F:作为 Layer-0 单一事实源定义 RPC 读写/下单/全推方法白名单、主线程延迟集合、重读分类及异步结算模型 | R:code:src/bigqmt_signal_trader/rpc_service.py,code:src/bigqmt_signal_trader/vk_rpc.py | A:READ_METHODS、ORDER_METHODS、LISTENER_DEFERRED_METHODS、METHOD_ALIASES、HEAVY_READ_METHODS、OrderSettlement、CancelSettlement | S:交易类全局函数必须留在 LISTENER_DEFERRED_METHODS 由 adjust 主线程执行且不进入重读线程池，否则后台线程返回空；download_* 持有 GIL 不转交工作线程；DEFAULT_ORDER_STRATEGY_NAME 仅在此处定义"
+    },
+    {
+      "candidate_id": "465ee2ea8f2f76dad31904119c0b31b12d342bdb4ebeb417c833fad276d97db9",
+      "object_ref": "code:src/bigqmt_signal_trader/rpc_service.py",
+      "path": "src/bigqmt_signal_trader/rpc_service.py",
+      "change": "update",
+      "source_sha256": "d3b2593409c12e8387c5a7954a6e33712170066a99562434ad4ba612b0eeb556",
+      "existing_entry": "rpc_service.py[AM8L]: F:实现传输无关的 RPC 服务端泵、adjust 排空调度、重读工作线程卸载、委托去重与慢请求分段日志，及外部测试调用助手 | R:code:src/bigqmt_signal_trader/rpc_codec.py,code:src/bigqmt_signal_trader/rpc_methods.py,code:src/bigqmt_signal_trader/transports/vk_transport.py,code:src/bigqmt_signal_trader/vk_rpc.py | A:VkPubSubRpcService、process_request、drain_pending、settle_pending_orders、flush_heavy_replies、call_rpc | S:写请求按 (account_id, request_id) 至多执行一次并缓存应答；重读工作线程结果回到 adjust 线程发送；队列满丢弃最旧请求且发布/日志异常绝不抛入 adjust 线程以防 QMT 停策略"
+    },
+    {
+      "candidate_id": "54d001584547a47c0bb4232ab4b19037491d033cd77e18455920b916f47b26f5",
+      "object_ref": "code:src/bigqmt_signal_trader/secondary_exec_poll.py",
+      "path": "src/bigqmt_signal_trader/secondary_exec_poll.py",
+      "change": "update",
+      "source_sha256": "138df85e9c6114a180c66a133e3506cfd9ae812895b90c59b626428259f17e44",
+      "existing_entry": "secondary_exec_poll.py[MM6S]: F:以主线程交易明细轮询，为原生回调覆盖不到的次级账号合成委托成交变化。 | R:code:src/bigqmt_signal_trader/multi_account.py,code:src/bigqmt_signal_trader/exec_events.py | A:SecondaryExecPoller.poll；due；status | S:每个账号首次成功轮询只做基线，避免重启重放；轮询间经历的中间委托状态不可重建。"
+    },
+    {
+      "candidate_id": "0aaf56e9f8232009b978210082352fddf94cb9d07fbd49b6123bb2ac64fc7505",
+      "object_ref": "code:src/bigqmt_signal_trader/shm_vk_bridge.py",
+      "path": "src/bigqmt_signal_trader/shm_vk_bridge.py",
+      "change": "update",
+      "source_sha256": "4e9b114db2ef157aff81bd83e7bcc5368f2dc2dce935efd691cbd72f8f8be591",
+      "existing_entry": "shm_vk_bridge.py[IN8L]: F:在 Windows 独立桥进程中双向转发 VK 与同会话共享内存的 RPC，并调度快照缓存与历史下载 | R:code:src/bigqmt_signal_trader/transports/shm_transport.py,code:src/bigqmt_signal_trader/transports/vk_transport.py,code:src/bigqmt_signal_trader/serial_bridge_features.py,code:src/bigqmt_signal_trader/serial_vk_bridge.py,code:src/bigqmt_signal_trader/vk_rpc.py | A:ShmVkBridge、step、run、main | S:共享内存端点就绪后才从 VK 取请求，同一端点也允许本机客户端直连。委托时间戳最多领先桥接机 1 秒，队列等待计入请求超时。已转发且结果不明的委托不重放，重复请求和结果查询会提示先核对委托与成交。VK 故障时退避，无法发布的应答丢弃。"
+    },
+    {
+      "candidate_id": "eb6f41983b4a82f79a15a6a10b36cfaadfbdb2133abe017c17250f72824d5f14",
+      "object_ref": "code:src/bigqmt_signal_trader/transports/_win_shm.py",
+      "path": "src/bigqmt_signal_trader/transports/_win_shm.py",
+      "change": "update",
+      "source_sha256": "fdc1dc2acd5def00a6aa421d2c2a06c4235f6f3606445685268ec9c602949dec",
+      "existing_entry": "_win_shm.py[RN7S]: F:绑定 64 位安全的 kernel32 API，管理同会话无落盘页文件映射、互斥量、事件与内存视图生命周期 | R:code:src/bigqmt_signal_trader/transports/_ipc_common.py,code:src/bigqmt_signal_trader/transports/base.py,code:src/bigqmt_signal_trader/transports/shm_transport.py | A:WindowsShm、locked、wait、notify_reply、release_initial_guard、close | S:仅在打开 SHM 端点时导入；服务端初始化头部前持有初始 guard 互斥量；客户端仅打开既有内核对象，服务端缺失时不自行创建"
+    }
+  ],
+  "logical_plan": "3ef816e82d5a2ba77fa629bd161970df24574f4583180aeaa2f0fd296249af42"
+}

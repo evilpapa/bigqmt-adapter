@@ -1,0 +1,74 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "5a37dda6e10af675397904db6e95e497eab16f9ff7377a38ca3c3cb82914aeff",
+  "batch_id": "4e2eea6cbfe8543fd0efc9baafe06b9b184e91a49bb3b3d80fbc81450b584775",
+  "composite_identity": "308c965d8768e8269d7185065c9d5ea6399fc92b475f4fd7570f3cf1ec30b647",
+  "scope_policy_identity": "d29f65271df543e1968a7b683bb115717b12c8f6e72184d433152ddb589382ee",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "eafe5e0e297f3ca3ddd742a29357c5d5e2be459f92f0a26119e07b7414c26996",
+  "targets": [
+    {
+      "candidate_id": "3df282d3cf527758d5f8acd5370762e64f5f435a296a27ea96e6e20136dfe8dd",
+      "object_ref": "code:src/bigqmt_signal_trader_qmt_config.example.py",
+      "path": "src/bigqmt_signal_trader_qmt_config.example.py",
+      "change": "update",
+      "source_sha256": "aa26b73de8ad67cd4714d3612ec043292330ca16ea3e4efe94991957b7a759ac",
+      "existing_entry": "bigqmt_signal_trader_qmt_config.example.py[FC7S]: F:展示 QMT 私有账号与 RPC、调度、下载、缓存和推送的部署配置项。 | R:code:src/bigqmt_signal_trader_vk_rpc_runtime.py,code:docs/RPC_TRANSPORTS.md | A:BIGQMT_ACCOUNT_ID；BIGQMT_ACCOUNT_TYPE；BIGQMT_CONFIG | S:发布示例不携带真实凭据或启用下单；本机 pipe 需同名独立监听端，和无需桥接的 shm 不同。"
+    },
+    {
+      "candidate_id": "d33de51bb02bc59f7ed8adae0e9222a82fb2f31a94cbd77188d4bce374323908",
+      "object_ref": "code:src/bigqmt_signal_trader_strategy.py",
+      "path": "src/bigqmt_signal_trader_strategy.py",
+      "change": "update",
+      "source_sha256": "05094e3f920e85603ae50d3d305abb3603d3d2455f48c34e542709644d994f39",
+      "existing_entry": "bigqmt_signal_trader_strategy.py[EW9L]: F:处理 QMT 生命周期、注入 API、装配交易和 RPC 服务、在 adjust 轮询并路由回报。 | R:code:src/bigqmt_signal_trader/vk_rpc.py,code:src/bigqmt_signal_trader/adapter_factory.py,code:src/bigqmt_signal_trader/transports/factory.py,code:src/bigqmt_signal_trader/runner.py | A:init；adjust；handlebar；stop；order_callback；deal_callback | S:交易上下文方法和结算留在策略线程；管道与共享内存不重读磁盘配置、不热重载、不连接 VK 或原生 xtdata，异常仅出控制台。管道复用外部桥推送，共享内存不推送。"
+    },
+    {
+      "candidate_id": "dbaeb4cd52ad554fbc3ddb9f10a79b1e585e582fb81fa7f6899afe64187983f8",
+      "object_ref": "code:src/bigqmt_signal_trader_vk_rpc_runtime.py",
+      "path": "src/bigqmt_signal_trader_vk_rpc_runtime.py",
+      "change": "update",
+      "source_sha256": "a4ef27f43aa637e78eaf511edc61740f9392d9cad851b4d2ff994b091622f83b",
+      "existing_entry": "bigqmt_signal_trader_vk_rpc_runtime.py[EC8L]: F:将 QMT 账号、应用、RPC 和调度配置映射到策略，导出回调和注入 API 入口。 | R:code:src/bigqmt_signal_trader_strategy.py,code:src/BIGQMT_VK_DRYRUN.py,code:tools/build_single_file.py | A:configure_runtime_vk；configure_runtime_account；bind_runtime_api；策略回调导出 | S:本地 IPC 不下发 VK 块或原生 xtdata 配置，并强制安排 adjust；`pipe` 子块与 `serial`、`shm` 分别转发，原生回调须由挂载入口导出。"
+    },
+    {
+      "candidate_id": "c213c7c0d85f38be6252d9ff2e21d91ca9077638435065f12f6980787893508e",
+      "object_ref": "code:start_bridge.ps1",
+      "path": "start_bridge.ps1",
+      "change": "create",
+      "source_sha256": "73161dca07f342cabf9fef73f1470e9f39b8e2394f158cc8138f48b96d817dc3"
+    },
+    {
+      "candidate_id": "da43fea6c2d67cbef63a111a7a66e2ac47cf6b6a2145f4593bf5c82ddd02d903",
+      "object_ref": "code:tools/bridge_gui.py",
+      "path": "tools/bridge_gui.py",
+      "change": "create",
+      "source_sha256": "2f9a636e552d8d9440f9b091729ae9fb86cbd7b8369e53f32bc6d1201d92f4f0"
+    },
+    {
+      "candidate_id": "191302fc4f913048b9971254dbed8d447a0897f9c0d6f71a608f3ad5ba70139b",
+      "object_ref": "code:tools/build_gui_exe.py",
+      "path": "tools/build_gui_exe.py",
+      "change": "update",
+      "source_sha256": "828aec400f184fb2e43fe1c4526dc2adfcad39bf5d7f94767b1cc2b2adf9af19",
+      "existing_entry": "build_gui_exe.py[OV4T]: F:通过 PyInstaller 将 Windows 串口控制台打包成单文件窗口程序 | R:code:tools/serial_bridge_gui.py,code:tools/serial_controller_core.py | A:main | S:可执行文件只打包控制台，桥接和 QMT 启动器仍由已安装项目的外部 Python 运行。"
+    },
+    {
+      "candidate_id": "f3b40d2d048f9b9a04e39acc36316a0fd24738839902936f5ac9228411a332e3",
+      "object_ref": "code:tools/build_single_file.py",
+      "path": "tools/build_single_file.py",
+      "change": "update",
+      "source_sha256": "3f53568df4773f8934b53b79b1b2417b87d54193fde33888e5414c3d1bdac4c0",
+      "existing_entry": "build_single_file.py[OV8L]: F:构建单文件 QMT 策略，内嵌项目模块与部署配置并通过内存加载器绑定回调。 | R:code:src/bigqmt_signal_trader/_singlefile/build_single_file.py.txt,code:src/bigqmt_signal_trader/local_env.py,code:src/bigqmt_signal_trader_vk_rpc_runtime.py | A:main；resolve_source_dirs；collect_package；BIGQMT_BUILD_OUT；配置模板 | S:账号来自策略启动进程环境；构建器只在 QMT 外取部署设置。默认仍为串口，pipe 和 shm 为注释选项；安装包内副本必须同步。"
+    },
+    {
+      "candidate_id": "794ce46949349bbe2a39ed9abe9d18f7bea8e2eca0b1eacd3be59aebc0a1f350",
+      "object_ref": "code:tools/serial_controller_core.py",
+      "path": "tools/serial_controller_core.py",
+      "change": "update",
+      "source_sha256": "7e36ea9262e7bd772882c5983a771a89e89ff09a750b6698793bfc2677512580",
+      "existing_entry": "serial_controller_core.py[OW6L]: F:为外部串口控制台提供配置合并和写回、进程与解释器识别、启动命令和 QMT 日志追踪 | R:code:tools/serial_bridge_gui.py,code:src/bigqmt_signal_trader/serial_vk_bridge.py,code:src/bigqmt_signal_trader/qmt_launcher.py | A:load_config、resolve_python、child_env、bridge_command、qmt_launcher_command、LogTailer | S:通用配置读取按显式覆盖、环境文件、进程环境优先，子进程的登录配置优先保留其环境。日志可能混用 UTF-8 和 GBK，追踪需保留未完成行并处理文件截断。"
+    }
+  ],
+  "logical_plan": "8b3195bc6b0f5e0fb4e37387d9da346f1c652a2054243b8f519c95f4b7692263"
+}

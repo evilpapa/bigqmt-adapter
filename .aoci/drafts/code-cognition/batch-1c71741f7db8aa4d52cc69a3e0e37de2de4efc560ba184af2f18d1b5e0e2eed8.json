@@ -1,0 +1,84 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "2b36875e46c3299777eab3e0790295235321a92f638cb576e88ca4fb9d3710ca",
+  "batch_id": "1c71741f7db8aa4d52cc69a3e0e37de2de4efc560ba184af2f18d1b5e0e2eed8",
+  "composite_identity": "60f8153c7d5859f2b4dc5e6acf7a09bda5d0600db0e498d0064616dcf48a6627",
+  "scope_policy_identity": "758a4960939df638ff73597889ec36feea377d363d3fb0f15321217aad7ccf63",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "7d32b84d64763f803e6f184a567bb810aa0babb2d5563b6314f03ec90b1d7e67",
+  "targets": [
+    {
+      "candidate_id": "e5e027d7c32bcebb1c2c0b7d7f4051b85bea9d3aa0d06ef7c16e995a1bde2c9e",
+      "object_ref": "code:src/bigqmt_signal_trader/transports/shm_transport.py",
+      "path": "src/bigqmt_signal_trader/transports/shm_transport.py",
+      "change": "update",
+      "source_sha256": "c3bb76ddfd5f5a54aa4f6428f3a6e96415804f69e43d1b8f85bd9f657e8520da",
+      "existing_entry": "shm_transport.py[IN8M]: F:实现 Windows 同会话共享内存 RPC，以有界双槽传递请求和应答并校验应答信封 | R:code:src/bigqmt_signal_trader/transports/_win_shm.py,code:src/bigqmt_signal_trader/rpc_codec.py,code:src/bigqmt_signal_trader/transports/base.py,code:src/bigqmt_signal_trader/shm_vk_bridge.py,code:docs/RPC_TRANSPORTS.md | A:SharedMemoryTransport,probe_server,send_request,start_receiving,drain_request_queue,send_response | S:端点由命名空间和账号共同确定，每端点仅一笔在途。策略线程用 0 毫秒尝试获取守卫，逐次 16 字节票据与单调期限隔离过期请求和迟到应答。探测立即关闭句柄以便端点重建，守卫忙可视为在线但本次未校验报头。守卫被遗弃时清空魔数并通知等待者。"
+    },
+    {
+      "candidate_id": "8b0bff60c46773223f4c7b8aa8c715706eba3e3e89e9e046b0fa49375c9d0b9d",
+      "object_ref": "code:src/bigqmt_signal_trader/transports/vk_transport.py",
+      "path": "src/bigqmt_signal_trader/transports/vk_transport.py",
+      "change": "update",
+      "source_sha256": "1312e85b2cc4484f7d177b55468ed62761ce83c89e127e5cc5c227e71e822725",
+      "existing_entry": "vk_transport.py[IN8L]: F:通过 VK 列表队列或发布订阅收发 RPC，并将应答写入带 TTL 的键、列表与频道 | R:code:src/bigqmt_signal_trader/rpc_codec.py,code:src/bigqmt_signal_trader/adapters/vk_common.py,code:src/bigqmt_signal_trader/transports/base.py | A:VkTransport、send_request、start_receiving、drain_request_queue、send_response | S:模块导入时在主线程预加载 idna 编解码器防 adjust 线程报 LookupError；后台 BRPOP 存活时不抢占 adjust LPOP；多步应答写入合并进流水线减少 GIL 争用"
+    },
+    {
+      "candidate_id": "7a13102b335a8a5ba4bbc56ee59be07ef679bc32f5a70bd05253606d967b0a76",
+      "object_ref": "code:src/bigqmt_signal_trader/vk_rpc.py",
+      "path": "src/bigqmt_signal_trader/vk_rpc.py",
+      "change": "update",
+      "source_sha256": "7156ade47bb86504f6bb4c3b92bb1384a30152ea784786b8eb295fda371f44af",
+      "existing_entry": "vk_rpc.py[AB9L]: F:实现 BigQmtRpcHandlers 全部行情与交易业务处理、异步委托与撤单结算及向后兼容门面重导出 | R:code:src/bigqmt_signal_trader/rpc_codec.py,code:src/bigqmt_signal_trader/rpc_methods.py,code:src/bigqmt_signal_trader/rpc_service.py,code:src/bigqmt_signal_trader/adapters/market_bigqmt.py,code:src/bigqmt_signal_trader/adapters/order_bigqmt.py,code:src/bigqmt_signal_trader/order_watch.py | A:BigQmtRpcHandlers、VkPubSubRpcService、call_rpc、encode_rpc_request_payload、loads_rpc_response、to_jsonable | S:编码、白名单与调度已拆至 rpc_codec/rpc_methods/rpc_service 并由本模块重导出；委托回找除备注外须同时匹配标的、方向与提交时间戳防复用误配；所有下单路径读取 default_strategy_name 且保留空字符串"
+    },
+    {
+      "candidate_id": "d41709b76e3bb312f7b75602c12d66b9a2f003d79bcd5b249f93953a663a0f9f",
+      "object_ref": "code:src/bigqmt_signal_trader_qmt_config.example.py",
+      "path": "src/bigqmt_signal_trader_qmt_config.example.py",
+      "change": "update",
+      "source_sha256": "52437a52cf98ae0b16ca4b53f008a6ad22f246c37e628fecf44573ddd4384229",
+      "existing_entry": "bigqmt_signal_trader_qmt_config.example.py[FC7S]: F:展示 QMT 私有账号类型及 valkey/pipe/copydata/shm、调度、下载、缓存与推送部署配置模板 | R:code:src/bigqmt_signal_trader_vk_rpc_runtime.py,code:docs/RPC_TRANSPORTS.md | A:BIGQMT_ACCOUNT_ID、BIGQMT_ACCOUNT_TYPE、BIGQMT_CONFIG | S:示例不带凭据且下单默认关闭，rpc_default_strategy_name 与 vk_enabled 须注释留待显式开启；信用账号必配 CREDIT 否则资产静默返零"
+    },
+    {
+      "candidate_id": "004f48289acacdac332e04ee389954a6e7e643695f03594a407ea98dc4590c82",
+      "object_ref": "code:src/bigqmt_signal_trader_strategy.py",
+      "path": "src/bigqmt_signal_trader_strategy.py",
+      "change": "update",
+      "source_sha256": "17d81aa4ca77d8276d417708b70208e1646b706498031405b943e248786ce443",
+      "existing_entry": "bigqmt_signal_trader_strategy.py[EW9L]: F:处理大 QMT 生命周期、绑定注入 API、装配交易与 RPC 服务、驱动 adjust 排空并路由委托成交回调 | R:code:src/bigqmt_signal_trader/vk_rpc.py,code:src/bigqmt_signal_trader/adapter_factory.py,code:src/bigqmt_signal_trader/transports/factory.py,code:src/bigqmt_signal_trader/strategy_warmup.py,code:src/bigqmt_signal_trader/runner.py | A:init、adjust、handlebar、stop、order_callback、deal_callback、credit_account_callback | S:交易上下文查询与结算留在 adjust 主线程；启动预热已迁入可热重载的 strategy_warmup；pipe/shm/copydata 禁磁盘重载、热更新、VK 与原生 xtdata，异常仅出控制台；copydata/pipe 经外部桥推送而 shm 不推送"
+    },
+    {
+      "candidate_id": "a819b7f97096091d0938eec706f8ee9fb6f9aefa5792c03849f27c5d1c8d9ee1",
+      "object_ref": "code:src/bigqmt_signal_trader_vk_rpc_runtime.py",
+      "path": "src/bigqmt_signal_trader_vk_rpc_runtime.py",
+      "change": "update",
+      "source_sha256": "3c257e4c0a42a7edefaf7c2b13cd120007733ec2e2b1d9c2eae2b23f770d08e6",
+      "existing_entry": "bigqmt_signal_trader_vk_rpc_runtime.py[EC8L]: F:通过表驱动解析把 QMT 账号、传输与调度配置映射到策略并导出全部生命周期和回调入口 | R:code:src/bigqmt_signal_trader_strategy.py,code:src/BIGQMT_VK_DRYRUN.py,code:src/bigqmt_signal_trader/adapters/vk_common.py,code:tools/build_single_file.py | A:configure_runtime_vk、configure_runtime_account、bind_runtime_api、init、adjust、order_callback、deal_callback | S:serial/pipe/copydata/shm 下发空 VK 块、禁原生 xtdata 并强制开启 adjust；四类传输子配置按选型分流转发；启动经子模块 version 打印版本以避开单文件跳过包根"
+    },
+    {
+      "candidate_id": "5ba92f8bbbaf6936eaf60ce0863f85c96d9c7507f4c1e21ecf435bbfcea03e51",
+      "object_ref": "code:tools/bridge_gui.py",
+      "path": "tools/bridge_gui.py",
+      "change": "update",
+      "source_sha256": "22d16b72d427bdc2f8d6fd8e22942fb5233f438797105607205ddc71ce31ec8a",
+      "existing_entry": "bridge_gui.py[OU6L]: F:以 Tkinter 管理四种本机 IPC 独立桥、QMT 启停、设置、双路日志、守护恢复及策略单文件生成 | R:code:tools/serial_controller_core.py,code:tools/build_gui_exe.py,code:tools/build_single_file.py,code:docs/SERIAL_VK_BRIDGE.md | A:SerialControllerApp、SettingsDialog、LogPane、--qmt-serial-port、main | S:桥接就绪后每 20 秒巡检并仅恢复故障桥接，手动停止或重启须撤防；SHM 仅本机直连时不启动桥接；设置拒绝相同的两端串口，允许重启的保存路径在成功生成策略后才请求重启。"
+    },
+    {
+      "candidate_id": "a741697c9c7370e4602e876779f14f67ea0c5dc49cfa8821563cd95907c67b5f",
+      "object_ref": "code:tools/build_single_file.py",
+      "path": "tools/build_single_file.py",
+      "change": "update",
+      "source_sha256": "5ac4cf1975d3c4e8f20733da626514e1d6434511d4f80bc1b70b0563b7d118cf",
+      "existing_entry": "build_single_file.py[OV8L]: F:读取构建配置，将所选传输端点、下单开关及 Base64 内嵌模块写入可从内存加载的大 QMT 单文件策略 | R:code:src/bigqmt_signal_trader/_singlefile/build_single_file.py.txt,code:src/bigqmt_signal_trader/local_env.py,code:src/bigqmt_signal_trader_vk_rpc_runtime.py,code:tools/serial_controller_core.py | A:main、resolve_transport_config、render_transport_block、collect_package、TEMPLATE | S:与随包构建器逐字节同步；默认 pipe，串口使用 QMT 策略端口；不把本地 VK 密码烘焙入模板，账号取自运行环境。排除 init_config.py，内存加载器跳过包根 __init__.py。"
+    },
+    {
+      "candidate_id": "7166e7f281b2a99e27ef9e5ba53ffe29aa9ef7ed6f2910d55881d2269052970a",
+      "object_ref": "code:tools/serial_controller_core.py",
+      "path": "tools/serial_controller_core.py",
+      "change": "update",
+      "source_sha256": "3afd196baf9a889794770b67349707ccab19f7fccaaf7ff3b1f7b3dc87964171",
+      "existing_entry": "serial_controller_core.py[OW6L]: F:为独立桥控制台解析四种适配器配置和外部 Python，构造进程命令、生成策略单文件并追踪 QMT 日志 | R:code:tools/bridge_gui.py,code:tools/build_single_file.py,code:src/bigqmt_signal_trader/shm_vk_bridge.py,code:src/bigqmt_signal_trader/qmt_launcher.py | A:Config、load_config、bridge_command、find_bridge_processes、generate_single_file、LogTailer | S:SHM 关闭独立桥时 bridge_command 拒绝生成；进程匹配按适配器与端点隔离。单文件生成使用脱敏的临时 .env 并原子替换目标，串口配置使用策略端口；日志兼容 UTF-8/GBK 混排。"
+    }
+  ],
+  "logical_plan": "3ef816e82d5a2ba77fa629bd161970df24574f4583180aeaa2f0fd296249af42"
+}

@@ -1,0 +1,7 @@
+#AOCI-ROOT-MANIFEST: 1
+#Format-Version: cognition-volumes/v1
+#Locale: zh-CN
+#Project: 大 QMT 内置 Python 策略与外部 MiniQMT 兼容客户端（xtdata/xttrader/xttype/xtconstant）的 RPC 桥接与本地回测工具，支持 VK/Valkey、串口、Windows 命名管道、WM_COPYDATA 与共享内存传输及 FormulaServer 只读快路径。
+#Global-Invariants: 1. QMT 侧策略及共享模块在正常/异常/回退路径严禁主动文件读写与 Socket 联网，日志仅输出控制台，故障不得自动切回 VK；2. 依赖交易上下文的方法（LISTENER_DEFERRED_METHODS）及委托结算必须在 adjust 主线程执行；3. 远程下单与撤单默认关闭（rpc_allow_order_methods=False），写操作按请求号去重且断线/超时绝不重放；4. 核心包保持零循环分层 DAG，单文件构建跳过包根 __init__.py，子模块严禁导入根包或 import *，tools/build_single_file.py 与 _singlefile/build_single_file.py.txt 须逐字节同步；5. 命名约定：代码用 vk、文档日志用 VK、传输值用小写 valkey。
+#Volume: id=meta kind=meta path=aoci.meta.txt format=meta-v1 depends=- state=enabled
+#Volume: id=code kind=code path=aoci.code.txt format=object-fras-v2 depends=meta state=enabled

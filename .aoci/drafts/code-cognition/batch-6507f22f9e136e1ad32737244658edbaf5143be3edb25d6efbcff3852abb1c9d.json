@@ -1,0 +1,84 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "a02a4f6442648436d92f90a4257be1ab13366a3ce3dba25bd8f0223a973dfdc6",
+  "batch_id": "6507f22f9e136e1ad32737244658edbaf5143be3edb25d6efbcff3852abb1c9d",
+  "composite_identity": "0f8170881d29011ac37ba504b7d1198d5b6a1335e6eb989db2161badd3df19a1",
+  "scope_policy_identity": "758a4960939df638ff73597889ec36feea377d363d3fb0f15321217aad7ccf63",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "feb4a30c0e5453f12117b359d2b9c0985ed4ee7640c9d5bac0c9e09038fa0c04",
+  "targets": [
+    {
+      "candidate_id": "034c3cf2ba7750d0dd74d5fdd62c9809442fbc157da87d66b2ad09ae4492df7b",
+      "object_ref": "code:src/bigqmt_signal_trader/rpc_service.py",
+      "path": "src/bigqmt_signal_trader/rpc_service.py",
+      "change": "update",
+      "source_sha256": "453e6df0b59ede9cdcddc3c6431c8b6ed705d958861bd2ec964f0431d2602538",
+      "existing_entry": "rpc_service.py[AM8L]: F:实现传输无关的 RPC 服务端泵、adjust 排空调度、重读工作线程卸载、委托去重与慢请求分段日志，及外部测试调用助手 | R:code:src/bigqmt_signal_trader/rpc_codec.py,code:src/bigqmt_signal_trader/rpc_methods.py,code:src/bigqmt_signal_trader/transports/vk_transport.py,code:src/bigqmt_signal_trader/vk_rpc.py | A:VkPubSubRpcService、process_request、drain_pending、settle_pending_orders、flush_heavy_replies、call_vk_rpc | S:写请求按 (account_id, request_id) 至多执行一次并缓存应答；重读工作线程结果回到 adjust 线程发送；队列满丢弃最旧请求且发布/日志异常绝不抛入 adjust 线程以防 QMT 停策略"
+    },
+    {
+      "candidate_id": "6421b53bf779a7b31d6014c9bd5a7b2ea571e3941423cd869d1a5ae2eb698a51",
+      "object_ref": "code:src/bigqmt_signal_trader/serial_vk_bridge.py",
+      "path": "src/bigqmt_signal_trader/serial_vk_bridge.py",
+      "change": "update",
+      "source_sha256": "009cb7556d1c0ec1c835423f8c7307c667ef2aa737615781b174917ab8e50156",
+      "existing_entry": "serial_vk_bridge.py[IN8L]: F:在外部进程转发 VK 请求、应答和行情交易回报，并为串口、命名管道与窗口消息桥接共用启动与事件循环 | R:code:src/bigqmt_signal_trader/transports/serial_transport.py,code:src/bigqmt_signal_trader/pipe_vk_bridge.py,code:src/bigqmt_signal_trader/copydata_vk_bridge.py,code:src/bigqmt_signal_trader/serial_bridge_features.py,code:src/bigqmt_signal_trader/exec_events.py | A:SerialVkBridge、step、run、main、_bridge_main | S:VK 短暂超时或闪断时指数退避重试而不退出进程；仅在匹配账号的新鲜 hello 会话后出队并校验批次内每项账号；断线或换会话不重放在途请求，保留不确定写单号供查询"
+    },
+    {
+      "candidate_id": "4f00d8ff739034ef4d9d786136298959895582c9634701eb94189254b976f29c",
+      "object_ref": "code:src/bigqmt_signal_trader/transports/vk_transport.py",
+      "path": "src/bigqmt_signal_trader/transports/vk_transport.py",
+      "change": "update",
+      "source_sha256": "7c2078444fa2da7dc8b8bfa01b3d44f6725b2679e9692a1d921df55e3d07193f",
+      "existing_entry": "vk_transport.py[IN8L]: F:通过 VK 列表队列或发布订阅收发 RPC，并将应答写入带 TTL 的键、列表与频道 | R:code:src/bigqmt_signal_trader/rpc_codec.py,code:src/bigqmt_signal_trader/adapters/vk_common.py,code:src/bigqmt_signal_trader/transports/base.py | A:VkTransport、send_request、start_receiving、drain_request_queue、send_response | S:模块导入时在主线程预加载 idna 编解码器防 adjust 线程报 LookupError；后台 BRPOP 存活时不抢占 adjust LPOP；多步应答写入合并进流水线减少 GIL 争用"
+    },
+    {
+      "candidate_id": "ed2b281c7c6e03b020fa2c4baf32912901777b3a51890bfe6e2f14231b304f9f",
+      "object_ref": "code:src/bigqmt_signal_trader/vk_rpc.py",
+      "path": "src/bigqmt_signal_trader/vk_rpc.py",
+      "change": "update",
+      "source_sha256": "813819da138bf7a43257c3aa926366a6a4b962a0d73daff726e55e708bea1dbd",
+      "existing_entry": "vk_rpc.py[AB9L]: F:实现 BigQmtRpcHandlers 全部行情与交易业务处理、异步委托与撤单结算及向后兼容门面重导出 | R:code:src/bigqmt_signal_trader/rpc_codec.py,code:src/bigqmt_signal_trader/rpc_methods.py,code:src/bigqmt_signal_trader/rpc_service.py,code:src/bigqmt_signal_trader/adapters/market_bigqmt.py,code:src/bigqmt_signal_trader/adapters/order_bigqmt.py,code:src/bigqmt_signal_trader/order_watch.py | A:BigQmtRpcHandlers、VkPubSubRpcService、call_vk_rpc、encode_rpc_request_payload、loads_rpc_response、to_jsonable | S:编码、白名单与调度已拆至 rpc_codec/rpc_methods/rpc_service 并由本模块重导出；委托回找除备注外须同时匹配标的、方向与提交时间戳防复用误配；所有下单路径读取 default_strategy_name 且保留空字符串"
+    },
+    {
+      "candidate_id": "29b84de947f73b1e4be5e8700b12125183701343074d64d5f10195e729acab2e",
+      "object_ref": "code:src/bigqmt_signal_trader/xtquant_compat.py",
+      "path": "src/bigqmt_signal_trader/xtquant_compat.py",
+      "change": "update",
+      "source_sha256": "263f1808a97e8dd0ab629fc7bf80e724ae74bee9f27542842541cd4709df8276",
+      "existing_entry": "xtquant_compat.py[LB9L]: F:作为客户端兼容层公开门面提供 BigQmtRpcClient、configure() 及 compat 子包与 xtconstant 全量向后兼容重导出 | R:code:src/bigqmt_signal_trader/client_config.py,code:src/bigqmt_signal_trader/compat/models.py,code:src/bigqmt_signal_trader/compat/market_data.py,code:src/bigqmt_signal_trader/compat/xtdata.py,code:src/bigqmt_signal_trader/compat/xttrader.py,code:src/bigqmt_signal_trader/formula_server.py | A:BigQmtRpcClient、BigQmtXtData、BigQmtXtTrader、configure、get_default_client、load_client_config | S:通过依赖倒置钩子避免 compat 子包回引本模块同时兼容单测打桩；逐项注入 xtconstant 常量避开单文件函数作用域 import * 语法错；非 VK 传输未显式配 VK 时不探测默认本地端口；call_async 限制在途 64 并发且单线程串行回调"
+    },
+    {
+      "candidate_id": "06b7cbdc30ef18b22cdbce5d522a31d3b9bba28c0c13b7173036b18ed9614e69",
+      "object_ref": "code:start_bridge.ps1",
+      "path": "start_bridge.ps1",
+      "change": "update",
+      "source_sha256": "56893501c2692e788141f14bf1fb87d056392974ceb2ac22f0804d3b24b022ac",
+      "existing_entry": "start_bridge.ps1[OW6L]: F:在 Windows 预检账号、VK 连通性、串口及 QMT 目录，启动外部桥接并按需拉起或重启大 QMT | R:code:src/bigqmt_signal_trader/serial_vk_bridge.py,code:src/bigqmt_signal_trader/qmt_launcher.py,code:.env.example,code:docs/SERIAL_VK_BRIDGE.md | A:-CheckOnly、-VkUrl、-Port、-VkTimeout、-RestartQmt、-NoQmt、-QmtMode | S:强制对齐控制台与 Python 为 UTF-8 防 pyenv shim 改代码页乱码；检测到 XtItClient 需管理员权限时非管理员预检直接拒绝防 WinError 740；Ctrl+C 只停桥接不关 QMT 且绝不重放在途请求"
+    },
+    {
+      "candidate_id": "af49d2e9916781c7acca408d6c1edda10fe2fe47e51988e6b0003452b67ec37c",
+      "object_ref": "code:tools/build_gui_exe.py",
+      "path": "tools/build_gui_exe.py",
+      "change": "update",
+      "source_sha256": "84ff94075cd7476c5df5a684d5c35ad7739a609733696524fb38b953e2cfcf93",
+      "existing_entry": "build_gui_exe.py[OV4T]: F:通过 PyInstaller 将 tools/bridge_gui.py 打包为单文件 Windows 控制台程序 dist/BigQMTSerialController.exe | R:code:tools/bridge_gui.py,code:tools/serial_controller_core.py | A:main | S:exe 仅为前端外壳，桥接与 qmt_launcher 仍由已安装项目的外部 Python 执行，shm 模式不启动桥接"
+    },
+    {
+      "candidate_id": "af7de60404b6d0d558a7eeac594ebb7ca2e8ddc645defca947d6222d8dd5734b",
+      "object_ref": "code:tools/build_single_file.py",
+      "path": "tools/build_single_file.py",
+      "change": "update",
+      "source_sha256": "68164a4ecf877c9a29730b88e477643073b8bcc2a08883196c89b5c353dc2b7e",
+      "existing_entry": "build_single_file.py[OV8L]: F:将策略包内及顶层模块 Base64 内嵌为单文件内存加载策略 BIGQMT_VK_DRYRUN_ALL_IN_ONE.py | R:code:src/bigqmt_signal_trader/_singlefile/build_single_file.py.txt,code:src/bigqmt_signal_trader/local_env.py,code:src/bigqmt_signal_trader_vk_rpc_runtime.py | A:main、resolve_source_dirs、collect_package、embed_block、TEMPLATE | S:必须与 _singlefile/build_single_file.py.txt 逐字节一致；排除 init_config.py 且跳过包根 __init__.py；仅烘焙时间戳、串口号与下单开关，账号取自策略启动环境，pipe/copydata/shm/valkey 为注释选项"
+    },
+    {
+      "candidate_id": "41891e429dfeecc796dbe8d903ebca022dc0b98c6d53f5f3c69d0ea1cf864e3e",
+      "object_ref": "code:tools/serial_controller_core.py",
+      "path": "tools/serial_controller_core.py",
+      "change": "update",
+      "source_sha256": "af9f6c4744c7484a2a8798605b5b2450181a7d4ed69a5a1ac31dc63e965e53b2",
+      "existing_entry": "serial_controller_core.py[OW6L]: F:为外部桥接控制台提供四适配器配置读写、进程端点隔离识别、Python 解析、启动命令构建与 QMT 混合编码日志追踪 | R:code:tools/bridge_gui.py,code:src/bigqmt_signal_trader/serial_vk_bridge.py,code:src/bigqmt_signal_trader/pipe_vk_bridge.py,code:src/bigqmt_signal_trader/copydata_vk_bridge.py | A:Config、load_config、update_env_file、bridge_command、find_bridge_processes、LogTailer | S:shm 模式无 bridge_command 并抛 ConfigError；find_bridge_processes 按适配器与端点隔离防误杀；日志行兼容 UTF-8/GBK 混排与截断尾部；密码经子进程环境传递不入命令行"
+    }
+  ],
+  "logical_plan": "726844f579259bc39a03a5b06b703572a82857ea9e8c32d03e288beabf756b9d"
+}

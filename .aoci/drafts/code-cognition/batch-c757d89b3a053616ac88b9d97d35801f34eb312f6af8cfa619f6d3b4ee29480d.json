@@ -1,0 +1,173 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "7eeb649977277bfd1a91d6c4e64a918219fcdde90d8c2e5ffa39a8f5a5cfd109",
+  "batch_id": "c757d89b3a053616ac88b9d97d35801f34eb312f6af8cfa619f6d3b4ee29480d",
+  "composite_identity": "a2f85a0c6f3927ee28345c62536f0f8da2e928d7d3995881ee90f216b29c2424",
+  "scope_policy_identity": "63f209093718b8a1f7218a9b5a3f8f4f51ad608ab512407b9a671d7973de5907",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "faa066fb7b6c49e4d9ea4fc1c4296ae51c70cae22bcb445fa66851a22ce7a0a3",
+  "targets": [
+    {
+      "candidate_id": "256a79f96ff5ef47b59dc649d556e269981458f2b578453ab4ca98e51beab800",
+      "object_ref": "code:src/bigqmt_signal_trader/vk_safe_value.py",
+      "path": "src/bigqmt_signal_trader/vk_safe_value.py",
+      "change": "create",
+      "source_sha256": "a76978ef3eff20343b1d167fdaf2f055c7666d8516270609542aa34af1eb4daf"
+    },
+    {
+      "candidate_id": "ba39562d1d8aae0db7a242e428df45fadbe2db43e2191051acba4377e4506e93",
+      "object_ref": "code:src/bigqmt_signal_trader/whole_quote_session.py",
+      "path": "src/bigqmt_signal_trader/whole_quote_session.py",
+      "change": "create",
+      "source_sha256": "59a3641112749927eb373f467880720eab0eb9b0582a213e54f72a2207c975c1"
+    },
+    {
+      "candidate_id": "b568b05c7c20313132d372987f65c2862a7f42dff63d8697f86dd589feacd469",
+      "object_ref": "code:src/bigqmt_signal_trader/xtquant_compat.py",
+      "path": "src/bigqmt_signal_trader/xtquant_compat.py",
+      "change": "create",
+      "source_sha256": "e466fda0009acc3688ddc13628d876fcd04dad2817af5b5ee82862ed8bd345a5"
+    },
+    {
+      "candidate_id": "d49b996d70c6fc8f9fe3a88a83fba7ab4883ec34d325c7aedff4b498275b503d",
+      "object_ref": "code:src/bigqmt_signal_trader_client_config.example.py",
+      "path": "src/bigqmt_signal_trader_client_config.example.py",
+      "change": "create",
+      "source_sha256": "716006562c3d012f8704a42bcb083809aaeeb7e83860fa272692a17fed0b38f3"
+    },
+    {
+      "candidate_id": "17fa7cca88c4ba43c45948344f48ec89f31a37f9e92baf8889c9accba17b9100",
+      "object_ref": "code:src/bigqmt_signal_trader_diagnostic.py",
+      "path": "src/bigqmt_signal_trader_diagnostic.py",
+      "change": "create",
+      "source_sha256": "59630e2ac471354c6258f484c715525bc4cada8b18eb9c8460a3b3b12ab37082"
+    },
+    {
+      "candidate_id": "4df80e695f6a9ef925590aabf037dc932d5ad63680ceebac98f4bc2d9f7d7fc9",
+      "object_ref": "code:src/bigqmt_signal_trader_dryrun.py",
+      "path": "src/bigqmt_signal_trader_dryrun.py",
+      "change": "create",
+      "source_sha256": "b4f184457ff4ae75d62a4b8fc1de0dccf543a04a1ea3abc1c68478f5cc50027c"
+    },
+    {
+      "candidate_id": "a7df64635550a81ae91e26d31647977ac734bab0f356b1b35cc0eb01a97a0ed7",
+      "object_ref": "code:src/bigqmt_signal_trader_qmt_config.example.py",
+      "path": "src/bigqmt_signal_trader_qmt_config.example.py",
+      "change": "create",
+      "source_sha256": "4604562f0208491090e60a2dbfbe509efed94bfb1e5a21b6aecc27e15b42ff8c"
+    },
+    {
+      "candidate_id": "ea64b4ed29d9be826240022a78493a59ab6bbb840800ad9ca28b093e6f545fbe",
+      "object_ref": "code:src/bigqmt_signal_trader_strategy.py",
+      "path": "src/bigqmt_signal_trader_strategy.py",
+      "change": "create",
+      "source_sha256": "8115c52d26bec65b94d1a67932d3d255094d39b65ede2c43ce41a6ac4e92adb5"
+    },
+    {
+      "candidate_id": "da08b8becc2aa18e3914ae8165f172a85db4861fec316f2b9205635d6bf83b51",
+      "object_ref": "code:src/bigqmt_signal_trader_vk_dryrun.py",
+      "path": "src/bigqmt_signal_trader_vk_dryrun.py",
+      "change": "create",
+      "source_sha256": "67ae71e0fd98db6b0f2afd65bb6569539d127cb342aaba4e9d96e89781f86876"
+    },
+    {
+      "candidate_id": "73a0f0fb4da43f67d0f78d6cf14cfefd15a0f85029a4b21ce71385035bcb9b11",
+      "object_ref": "code:src/bigqmt_signal_trader_vk_rpc_runtime.py",
+      "path": "src/bigqmt_signal_trader_vk_rpc_runtime.py",
+      "change": "create",
+      "source_sha256": "c6392d8aed83b8e04883b4f237c3534f3f271a328989a6bda7bfed50a09414e1"
+    },
+    {
+      "candidate_id": "d262ad47953dde0c0e89174cd7237747763e7008bac20dee5999c2b7ee45f919",
+      "object_ref": "code:src/xtquant/__init__.py",
+      "path": "src/xtquant/__init__.py",
+      "change": "create",
+      "source_sha256": "02d8b58cb9b78b6c95e90aaad1bd268e3d0c5705cedf7f81ce6115ff207f0d9b"
+    },
+    {
+      "candidate_id": "0b0339850fca5ac0e2228aad4a33d8b044ea05fe4e24b6dcb53b1ddf29ff1724",
+      "object_ref": "code:src/xtquant/xtconstant.py",
+      "path": "src/xtquant/xtconstant.py",
+      "change": "create",
+      "source_sha256": "c34ad0c755bfec6e98f299df21254d44c5d8bef61774c7f0d952dafae98aa863"
+    },
+    {
+      "candidate_id": "1c79410112bb34aab2180768cb31fc535f438d5f7a0d6871e85323ec6504db79",
+      "object_ref": "code:src/xtquant/xtdata.py",
+      "path": "src/xtquant/xtdata.py",
+      "change": "create",
+      "source_sha256": "72a8a5b0c21687bb71528d81e311ec950fb035bfe560d17c6d3d3eb1ab0d1a7e"
+    },
+    {
+      "candidate_id": "570cb701bc554c959b447c99b1fb24e29fe641cea61633972854d77a7885b521",
+      "object_ref": "code:src/xtquant/xttrader.py",
+      "path": "src/xtquant/xttrader.py",
+      "change": "create",
+      "source_sha256": "fd9ce2755880261e1a116ce822680d983fbc28f2d67145c147bd9ec14546e6b3"
+    },
+    {
+      "candidate_id": "7efaa0579cce5b55423d4018eefed3ce9be7516bda49afc950daae5f46d3a2ea",
+      "object_ref": "code:src/xtquant/xttype.py",
+      "path": "src/xtquant/xttype.py",
+      "change": "create",
+      "source_sha256": "91912aa9e22dcb8fdcc40bdf971401d76ceb513ab481941540715aaf2ef676d0"
+    },
+    {
+      "candidate_id": "65578288b518c8ae313e107f7d9a97b2e9f1166437fc5d3cb87d575cd03e9563",
+      "object_ref": "code:start_serial_bridge.ps1",
+      "path": "start_serial_bridge.ps1",
+      "change": "create",
+      "source_sha256": "73161dca07f342cabf9fef73f1470e9f39b8e2394f158cc8138f48b96d817dc3"
+    },
+    {
+      "candidate_id": "c698eda29d20202a6a94355d1712cb2782a63c1544b83ac7ce1a41112d1115d7",
+      "object_ref": "code:tools/build_gui_exe.py",
+      "path": "tools/build_gui_exe.py",
+      "change": "create",
+      "source_sha256": "da256cc7129dad5add265ac70481b52689605c414588c93d7ed59a36ca76b229"
+    },
+    {
+      "candidate_id": "0ef76c5f3e5d92b1d19d457505cb5c2596c313d112acde107f1bd4bc075ae9e6",
+      "object_ref": "code:tools/build_single_file.py",
+      "path": "tools/build_single_file.py",
+      "change": "create",
+      "source_sha256": "c2ad97de84bbb49f9b0b27a68c5bd37d46486a8d18d7a94af7ea65f11ece2a59"
+    },
+    {
+      "candidate_id": "00b0244bb108e7324a00c330194b2b8fc054b29ae3db1cc1be67b7a0a668e8e1",
+      "object_ref": "code:tools/credit_api_report.py",
+      "path": "tools/credit_api_report.py",
+      "change": "create",
+      "source_sha256": "1c104449d7ef88b31f8f84ad67f15129a311f1d122ae21096cf24abe533b9363"
+    },
+    {
+      "candidate_id": "bb53f8a2eeae403d5797f021b43ef05fd523d8005d32d4e43b3fc8f7a64970a1",
+      "object_ref": "code:tools/serial_bridge_gui.py",
+      "path": "tools/serial_bridge_gui.py",
+      "change": "create",
+      "source_sha256": "8a750bd143ab358a8954b4c2bae2c060f5b54a0dbb425f73bbf32f6e1c389063"
+    },
+    {
+      "candidate_id": "27fc87098282a18922046355833712f1fb2aa8b437f959ed0075ec7113571170",
+      "object_ref": "code:tools/serial_controller_core.py",
+      "path": "tools/serial_controller_core.py",
+      "change": "create",
+      "source_sha256": "b3e67f21283ae5433a161460bf91ea0b6366f54d0494a75b77be111f97e1a65b"
+    },
+    {
+      "candidate_id": "6b2e9d4f68af161952a26e2895eb855e882990a7b6313ffbf1c1e701b8dd4eda",
+      "object_ref": "code:tools/simulate_qmt.py",
+      "path": "tools/simulate_qmt.py",
+      "change": "create",
+      "source_sha256": "6a3cbac43e8ed1ada11c99d833ad6bc0531417a9ac3269b60318884e04e11dd4"
+    },
+    {
+      "candidate_id": "eae8a46c422cc5942791905cd6b63c8d3729c7709a443e24ad6ced6e23262a99",
+      "object_ref": "code:uv.lock",
+      "path": "uv.lock",
+      "change": "create",
+      "source_sha256": "0ba3e499dedfb485b8352271453968cac27155ebf75f892d592d804c6fdf3566"
+    }
+  ],
+  "logical_plan": "addf0c4a29dbceb30f34852d3993f84da7776af2afdad3e777eceab105d72d72"
+}

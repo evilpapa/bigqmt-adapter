@@ -1,0 +1,19 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "9d8f143b4c37310dc270c8958def7260e13b8a7c14b987bdfbe61e763faba96c",
+  "batch_id": "5e3f8aeb5bfde8a55874471369e88a4f0053e0c2dd5dd0eca6dfc5d9bbbecb54",
+  "composite_identity": "9aef2f71d94b21f05dacea39fee224ab97bd905661f74b50279b21cc908beb4e",
+  "scope_policy_identity": "758a4960939df638ff73597889ec36feea377d363d3fb0f15321217aad7ccf63",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "5977c3db30c1ab6e38e8836252b576bbc0cd57e0e9415a272cc24704b6193442",
+  "targets": [
+    {
+      "candidate_id": "d1a4565947231a44614386c48cad616a65837b002ef892aeea4ff49d3bbbf7fc",
+      "object_ref": "code:AGENTS.md",
+      "path": "AGENTS.md",
+      "change": "update",
+      "source_sha256": "ba00b33d9fa1659f53b40ab7233f083a770702ee4402ed57121764e30508f7c0",
+      "existing_entry": "AGENTS.md[SS8S]: F:规定 QMT 侧 I/O 禁令、主线程亲和、单文件构建同步、VK 命名与安全默认值等域约束及验证命令 | R:code:README.md,code:tools/build_single_file.py,code:src/bigqmt_signal_trader_strategy.py,code:src/bigqmt_signal_trader_vk_rpc_runtime.py,code:src/BIGQMT_VK_DRYRUN.py | A:Domain Constraints、Verification | S:策略正常、异常与回退路径均禁止主动文件读写或 Socket I/O，本地 IPC 故障只报错绝不回退 VK；交易上下文 RPC 须注册在 LISTENER_DEFERRED_METHODS；build_single_file.py 与 _singlefile 文本须逐字节同步；下单/撤单默认关闭。"
+    }
+  ]
+}

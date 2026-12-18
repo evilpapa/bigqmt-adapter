@@ -1,0 +1,105 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "5a37dda6e10af675397904db6e95e497eab16f9ff7377a38ca3c3cb82914aeff",
+  "batch_id": "14b438b47bd0f8c7da4d085f31dc30d25b3fd0d9af9d01afcf57df21382422cf",
+  "composite_identity": "308c965d8768e8269d7185065c9d5ea6399fc92b475f4fd7570f3cf1ec30b647",
+  "scope_policy_identity": "d29f65271df543e1968a7b683bb115717b12c8f6e72184d433152ddb589382ee",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "eafe5e0e297f3ca3ddd742a29357c5d5e2be459f92f0a26119e07b7414c26996",
+  "targets": [
+    {
+      "candidate_id": "f63d320b19688924a81bc016eba41b6a40263371fa8ec696f960579dd6e5687b",
+      "object_ref": "code:src/bigqmt_signal_trader/transports/_ipc_common.py",
+      "path": "src/bigqmt_signal_trader/transports/_ipc_common.py",
+      "change": "create",
+      "source_sha256": "e9946aa958213c8c8407921978b997c821b42b4d9e7808c13f6ec6f3a151cd3c"
+    },
+    {
+      "candidate_id": "cece5d150316bc97e40d840164ae9fcbc8e553cbdcd4c9cf1377a95028903fa7",
+      "object_ref": "code:src/bigqmt_signal_trader/transports/_win_copydata.py",
+      "path": "src/bigqmt_signal_trader/transports/_win_copydata.py",
+      "change": "create",
+      "source_sha256": "38345974978f0c611f01485640a6b25702dbea863be21448702852ebc75f0e6b"
+    },
+    {
+      "candidate_id": "17a90c58aafa7bdc477d5ccb6bf5f025d91b82deb52b1e61eeb00ca46da4b51a",
+      "object_ref": "code:src/bigqmt_signal_trader/transports/_win_pipe.py",
+      "path": "src/bigqmt_signal_trader/transports/_win_pipe.py",
+      "change": "update",
+      "source_sha256": "ad1188c304eed85da27556f060c52bdd5553500f861738d060345c15f9576488",
+      "existing_entry": "_win_pipe.py[RH7S]: F:封装 Windows 本机命名管道客户端和可重用监听句柄，提供非阻塞字节收发。 | R:code:src/bigqmt_signal_trader/transports/pipe_transport.py,code:src/bigqmt_signal_trader/pipe_vk_bridge.py | A:PipeClient；PipeListener；PipeDisconnected | S:仅桥接端创建监听和设置仅当前用户访问的 DACL，并拒绝远程客户端；非等待模式下一次连接调用成功也可能只是重新开放监听。"
+    },
+    {
+      "candidate_id": "dcd7093c86a208fe4cb65e9f3cf9669adaf1902bcca4a1289c4e9dc3b188dc5e",
+      "object_ref": "code:src/bigqmt_signal_trader/transports/_win_shm.py",
+      "path": "src/bigqmt_signal_trader/transports/_win_shm.py",
+      "change": "update",
+      "source_sha256": "cab02282c5503c3faf3e64cd6570bb0df47e5679d2d4149e124b6449dc327860",
+      "existing_entry": "_win_shm.py[RN7S]: F:绑定 64 位安全的 Win32 API，管理命名页文件映射、互斥量、事件和视图生命周期。 | R:code:src/bigqmt_signal_trader/transports/shm_transport.py | A:WindowsShm；locked；wait；notify_reply；close | S:服务端在初始化头部前持有初始互斥量；客户端只打开既有对象，不能在服务缺失时自行创建共享区。"
+    },
+    {
+      "candidate_id": "bdce6f8997253effdfd7a504bf53d55029485e961f539b92209e1074e70f8e67",
+      "object_ref": "code:src/bigqmt_signal_trader/transports/base.py",
+      "path": "src/bigqmt_signal_trader/transports/base.py",
+      "change": "update",
+      "source_sha256": "c38c1043416b44e3fefd601cec1eb89a19631d61d99b2fdc8a1acdb9bca4b42d",
+      "existing_entry": "base.py[CN7S]: F:统一请求、接收、应答与释放接口，隔离 RPC 业务和通信实现。 | R:code:src/bigqmt_signal_trader/transports/factory.py,code:src/bigqmt_signal_trader/vk_rpc.py | A:RpcTransport；TransportError；TransportTimeout；deliver | S:处理回调已经自行应答时必须返回 None；非空返回会触发自动应答，不能两个路径同时使用。"
+    },
+    {
+      "candidate_id": "f117a150e8b654c2082428594782ccb35d2b6394568efd6491882ffee0eb9fa1",
+      "object_ref": "code:src/bigqmt_signal_trader/transports/copydata_transport.py",
+      "path": "src/bigqmt_signal_trader/transports/copydata_transport.py",
+      "change": "create",
+      "source_sha256": "48da91d1e63139d04bb6af9f203c35a10db7f354fa3311a6d2a6b133bc444146"
+    },
+    {
+      "candidate_id": "225320c5ef22e1d5c3ac470a400de799449badd06e1936476630c084a6f5c155",
+      "object_ref": "code:src/bigqmt_signal_trader/transports/factory.py",
+      "path": "src/bigqmt_signal_trader/transports/factory.py",
+      "change": "update",
+      "source_sha256": "ecf455ffb513cd6f56288ff1c0329c03e9e86907cc9798109e8308565e43d6a2",
+      "existing_entry": "factory.py[AN7S]: F:按配置选择 VK、串口、Windows 管道或共享内存 RPC 后端并组装参数。 | R:code:src/bigqmt_signal_trader/transports/pipe_transport.py,code:src/bigqmt_signal_trader/transports/serial_transport.py,code:src/bigqmt_signal_trader/transports/shm_transport.py | A:build_transport；transport_supports_drain；KNOWN_TRANSPORTS | S:探测排空能力只看类方法，不能实例化传输而引入连接或后台副作用。"
+    },
+    {
+      "candidate_id": "e04038db4582807c92bbbc32b8598634c2b2ca42325575e3e2c399fad8bcd3cf",
+      "object_ref": "code:src/bigqmt_signal_trader/transports/pipe_transport.py",
+      "path": "src/bigqmt_signal_trader/transports/pipe_transport.py",
+      "change": "update",
+      "source_sha256": "d7e185380510be7b6dc4db05ec1113f1247b9598aead3acaebc59f7434628461",
+      "existing_entry": "pipe_transport.py[IH7T]: F:在 QMT 侧验证本机 Windows 管道名，并将原有帧传输接到管道客户端。 | R:code:src/bigqmt_signal_trader/transports/_win_pipe.py,code:src/bigqmt_signal_trader/transports/serial_transport.py | A:PipeTransport；local_pipe_name；open_pipe_client | S:拒绝远程 UNC、文件路径和目录穿越形式；QMT 只打开现有管道端点，启动或异常均不改用 Socket 或其他后端。"
+    },
+    {
+      "candidate_id": "4286a222f21dae6806efea9465bf0b75e331d712fdab1ba8ee81b7f672bedb9b",
+      "object_ref": "code:src/bigqmt_signal_trader/transports/shm_transport.py",
+      "path": "src/bigqmt_signal_trader/transports/shm_transport.py",
+      "change": "update",
+      "source_sha256": "4155f30e171d59f4e07e290d4c6622b0a399520a1effbd92adf52cc00179088b",
+      "existing_entry": "shm_transport.py[IN8M]: F:实现 Windows 同登录会话内的有界共享区 RPC 请求和应答。 | R:code:src/bigqmt_signal_trader/transports/_win_shm.py,code:src/bigqmt_signal_trader/vk_rpc.py,code:docs/RPC_TRANSPORTS.md | A:SharedMemoryTransport；send_request；start_receiving；drain_request_queue；send_response；stop | S:同端点仅一个在途请求，adjust 不等待内存互斥量；使用逐次票据和单调期限过滤迟到应答及过期请求，系统提前报告超时也不得缩短派发期限。"
+    },
+    {
+      "candidate_id": "83e92fcb1849701bf26f448848e0a4becd8dd4035e36a3c72fd34b87e54579b1",
+      "object_ref": "code:src/bigqmt_signal_trader/transports/vk_transport.py",
+      "path": "src/bigqmt_signal_trader/transports/vk_transport.py",
+      "change": "update",
+      "source_sha256": "2175c059d2c8ddeb8d6f26d738dfd6272eda870b20b56985a1105f6346356189",
+      "existing_entry": "vk_transport.py[IN8L]: F:以 VK 队列或发布订阅运送 RPC，并写入短期应答键、列表和通道。 | R:code:src/bigqmt_signal_trader/vk_rpc.py,code:src/bigqmt_signal_trader/adapters/vk_common.py | A:VkTransport；send_request；start_receiving；drain_request_queue；send_response | S:后台 BRPOP 活着时不抢占 adjust 的 LPOP；调度线程超时后退避，多个应答写合并到流水线以减少重拿 GIL。"
+    },
+    {
+      "candidate_id": "35209653607b3f9bf1a21d288a7a4faef7317bed0d49d4046bc8eb5b44f3a91a",
+      "object_ref": "code:src/bigqmt_signal_trader/vk_rpc.py",
+      "path": "src/bigqmt_signal_trader/vk_rpc.py",
+      "change": "update",
+      "source_sha256": "7ebc78f43a762ca915bdfb30c6fae7272387a37d653218fefaf1fb9b9a745587",
+      "existing_entry": "vk_rpc.py[AB9L]: F:实施桥接 RPC 白名单和别名协议，编排行情及交易处理、异步确认、请求过期与结果回传。 | R:code:src/bigqmt_signal_trader_strategy.py,code:src/bigqmt_signal_trader/adapters/market_bigqmt.py,code:src/bigqmt_signal_trader/adapters/order_bigqmt.py,code:src/bigqmt_signal_trader/transports/base.py,code:src/bigqmt_signal_trader/order_watch.py | A:BigQmtRpcHandlers；VkPubSubRpcService；call_rpc；encode_rpc_request_payload；loads_rpc_response；to_jsonable | S:依赖终端交易上下文的方法及其别名必须在 adjust 主线程处理；写请求按账号和请求号去重，客户端超时或缺柜台号不证明未发单；共享内存把等待派发纳入同机单调期限。"
+    },
+    {
+      "candidate_id": "8dd8c24c49739895ab5c287ea04caad5323df140d83f3bb911d27f017084c8a5",
+      "object_ref": "code:src/bigqmt_signal_trader/xtquant_compat.py",
+      "path": "src/bigqmt_signal_trader/xtquant_compat.py",
+      "change": "update",
+      "source_sha256": "df8de463d3fa19f06b5c08dce1c61c9062e5941fca4c17c6a55114b6a800f69b",
+      "existing_entry": "xtquant_compat.py[LB9L]: F:提供大 QMT RPC 客户端及 MiniQMT 兼容的行情、订阅、委托、账户查询和回报接口，并适配数据形状与缓存 | R:code:src/bigqmt_signal_trader/vk_rpc.py,code:src/bigqmt_signal_trader/formula_server.py,code:src/bigqmt_signal_trader/local_cache.py,code:src/bigqmt_signal_trader/full_tick_cache.py,code:src/bigqmt_signal_trader/whole_quote_session.py,code:src/bigqmt_signal_trader/option_analytics_client.py,code:src/xtquant/xtdata.py,code:src/xtquant/xttrader.py | A:BigQmtRpcClient、BigQmtXtData、BigQmtXtTrader、XtQuantTraderCallback、configure、load_client_config | S:持仓和资产默认传播原始查询错误，只有显式启用且快照带时间并在时限内才可回退。FormulaServer 盘中数据滞后时使用常规 RPC 并进入冷却。客户端临时补取的当日进行中日线只进入返回结果。异步委托提交与回调在分开的队列处理。"
+    }
+  ],
+  "logical_plan": "8b3195bc6b0f5e0fb4e37387d9da346f1c652a2054243b8f519c95f4b7692263"
+}

@@ -1,0 +1,157 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "e62f8ead0b4215177d7963a50a2bdb006fe27fe90f262b3d6f8df0b1ec4949af",
+  "batch_id": "8c80eb34d17b58e4d1475942807a3db92f41ca0053bb767db9bf96e1442ef039",
+  "composite_identity": "7debd5983e4ac00d5b0a573401e746ca9c864a4c8ad4833fa6d9a48345cecc81",
+  "scope_policy_identity": "758a4960939df638ff73597889ec36feea377d363d3fb0f15321217aad7ccf63",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "547812759ba750a386425eeb1c4b53a647a25881859d8e4b51010ca5c0132656",
+  "targets": [
+    {
+      "candidate_id": "ef3bfba9cb71218e38ca035f8e14b726262810dd25209a2947549a8f74640441",
+      "object_ref": "code:.gitignore",
+      "path": ".gitignore",
+      "change": "update",
+      "source_sha256": "34d2cf6f72d9ef60532485f8acb6620d948b188bc95dd14d15f868182fe7e184",
+      "existing_entry": ".gitignore[FS5T]: F:排除本地凭据配置、工具环境、构建及回测产物与机器绑定的 AOCI 宿主配置 | R:code:aoci.txt | A:Git 忽略模式 | S:单文件策略生成物和根目录 .env 被忽略；规则只影响 Git 跟踪，不限制文件读取，AOCI 正式索引仍受版本管理。"
+    },
+    {
+      "candidate_id": "7ef7ad97f76b813b5802e01a6bcfe6978803b7b701c7a50d81c45ef0563a01ed",
+      "object_ref": "code:AGENTS.md",
+      "path": "AGENTS.md",
+      "change": "update",
+      "source_sha256": "3293b55497ec55a540e62d02422ddb5a30917e68473d88bb2f4dfb316bc66f34",
+      "existing_entry": "AGENTS.md[SS8T]: F:规定 QMT 侧 I/O 禁令、主线程亲和、单文件构建同步、VK 命名与安全默认值等域约束及验证命令 | R:code:README.md,code:tools/build_single_file.py,code:src/bigqmt_signal_trader_strategy.py,code:src/bigqmt_signal_trader_vk_rpc_runtime.py,code:src/BIGQMT_VK_DRYRUN.py | A:Domain Constraints、Verification | S:策略正常、异常与回退路径均禁止主动文件读写或 Socket I/O，本地 IPC 故障只报错绝不回退 VK；交易上下文 RPC 须注册在 LISTENER_DEFERRED_METHODS；build_single_file.py 与 _singlefile 文本须逐字节同步；下单/撤单默认关闭。"
+    },
+    {
+      "candidate_id": "744bf7c7c9e6404c74db2cd285bea797a92f710aca254819071c22cf66723293",
+      "object_ref": "code:CHANGELOG.md",
+      "path": "CHANGELOG.md",
+      "change": "update",
+      "source_sha256": "c924b4ed0f2728c83ac8afdc34583205863ab21762e40387bed8cc4ad2f9b523",
+      "existing_entry": "CHANGELOG.md[SV4T]: F:按 Keep a Changelog 记录未发布变更、0.7.0 共享内存独立桥与单文件交付，以及既有版本历史 | R:code:pyproject.toml,code:docs/SIMULATION_AND_REMOTE_DEPLOY.md,code:docs/BIGQMT_AUTOLOGIN.md | A:## [Unreleased]、## [0.7.0]、## [0.5.3] | S:当前包版本必须有同名版本小节，由版本回归测试校验。"
+    },
+    {
+      "candidate_id": "98e7d25e20539f0e2a05150a572c1488fa215e0ac0683baa9387a978791fac1c",
+      "object_ref": "code:docs/ARCHITECTURE.md",
+      "path": "docs/ARCHITECTURE.md",
+      "change": "update",
+      "source_sha256": "8d0c664bf775cf75a8ba42fd398bb77f72172c92d7b75acedc80303f942b201d",
+      "existing_entry": "ARCHITECTURE.md[SA7T]: F:记录 bigqmt-adapter 核心包分层依赖 DAG、各领域单一事实源模块映射、QMT 单文件与热重载边界及自动化架构守卫清单 | R:code:src/bigqmt_signal_trader/_coerce.py,code:src/bigqmt_signal_trader/rpc_codec.py,code:src/bigqmt_signal_trader/rpc_methods.py,code:src/bigqmt_signal_trader/xtquant_compat.py,code:tools/build_single_file.py | A:Layered Dependency DAG、SSOT Map、QMT Runtime Invariants、Automated Guardrails | S:单文件构建跳过包根 __init__.py 执行，子模块严禁导入根包或星号导入；顶层策略入口须重启刷新，包内子模块支持 reload_deployment 热重载"
+    },
+    {
+      "candidate_id": "3835ee1b581dbec6250781d89b68b1c94434d3028a44b5b5389e5f37aba0d8fe",
+      "object_ref": "code:docs/RPC_API_REFERENCE.md",
+      "path": "docs/RPC_API_REFERENCE.md",
+      "change": "update",
+      "source_sha256": "2a90427e0bd9097eb7959befec5c51b98b281ebde744cc0a4ef4acb278bf5ad9",
+      "existing_entry": "RPC_API_REFERENCE.md[SN7M]: F:系统列出大 QMT RPC 对外暴露的全部方法、参数、返回值、MiniQMT 别名、实测订正、本地下单联调与错误约定 | R:code:src/bigqmt_signal_trader/rpc_methods.py,code:src/bigqmt_signal_trader/vk_rpc.py,code:src/bigqmt_signal_trader/xtquant_compat.py,code:docs/SUBSCRIBE_WHOLE_QUOTE_PUSH.md | A:系统/行情/板块/财务/账户/两融/下单方法表、别名表、本地下单联调、错误约定 | S:权威白名单以 rpc_methods.py 与 vk_rpc.py 为准；信用缓存查询须传 CREDIT 与 ACCOUNT，缓存与柜台回调总负债字段分别为 m_dTotalDebit 与 m_dTotalDebt；官方交易全局函数注入 QMT 命名空间，无权限时降级为空列表。"
+    },
+    {
+      "candidate_id": "5e8f6c26510cf1439aba563df35221175073ae4aabc9e822390aec7548cb8197",
+      "object_ref": "code:docs/RPC_TRANSPORTS.md",
+      "path": "docs/RPC_TRANSPORTS.md",
+      "change": "update",
+      "source_sha256": "2bee12e5c55432d2963bb5e7a2b915674e18c3779b3a0808520776dca485e9ea",
+      "existing_entry": "RPC_TRANSPORTS.md[SN7S]: F:说明直连 VK 与串口、命名管道、WM_COPYDATA、共享内存四种本机 IPC 的独立桥接配置、调度与故障语义 | R:code:src/bigqmt_signal_trader/shm_vk_bridge.py,code:src/bigqmt_signal_trader/transports/shm_transport.py,code:src/bigqmt_signal_trader/serial_vk_bridge.py,code:tools/bridge_gui.py | A:valkey、pipe、copydata、shm、serial、快照缓存与异步下载 | S:SHM 独立桥和 Windows 本机直连可共用端点并由互斥量串行调用，底层无主动推送和热重载；本机 IPC 的 QMT 侧无文件或 Socket I/O，超时不重放。"
+    },
+    {
+      "candidate_id": "fd95126779e880e360eaa447916fdf10bd2655378b0a943a779545f828a821df",
+      "object_ref": "code:docs/SERIAL_VK_BRIDGE.md",
+      "path": "docs/SERIAL_VK_BRIDGE.md",
+      "change": "update",
+      "source_sha256": "37cbf96e2f98059cca4dcb55819760bbb11de9709806b45c051b276032883116",
+      "existing_entry": "SERIAL_VK_BRIDGE.md[SH6T]: F:说明串口、命名管道、窗口消息和共享内存接入外部 VK 桥的方式，以及 Windows 启停、图形控制台、串口帧和故障恢复 | R:code:start_bridge.ps1,code:tools/bridge_gui.py,code:src/bigqmt_signal_trader/serial_vk_bridge.py,code:src/bigqmt_signal_trader/shm_vk_bridge.py | A:四种适配器端点、会话就绪标志、桥接守护、CRC32 帧格式、VK 超时配置 | S:串口打开后仍需等 QMT 会话就绪。共享内存独立桥默认开启，关闭后仅保留本机直连；启用时两类客户端可共享端点。VK 闪断时退避并丢弃无法发布的串口应答，未确认请求不重放。"
+    },
+    {
+      "candidate_id": "5c4cfb089bffc82807df9ca13895b6926a9e25604f88f4470ddcaf0c5e1e17d0",
+      "object_ref": "code:docs/SIMULATION_AND_REMOTE_DEPLOY.md",
+      "path": "docs/SIMULATION_AND_REMOTE_DEPLOY.md",
+      "change": "update",
+      "source_sha256": "200bbdf027af3a39cca30a2d0ffb0ec720e7dfc98bbcab706d4d12afa69d6f9b",
+      "existing_entry": "SIMULATION_AND_REMOTE_DEPLOY.md[SV5T]: F:说明 QMT 非交易时段内存仿真环境的配置与撮合模式、GUI 同步设置及 Linux 远程构建部署启停 QMT | R:code:scripts/remote_qmt.py,code:scripts/build_encrypt_bigqmt.sh,code:tools/bridge_gui.py,code:src/bigqmt_signal_trader/adapters/sim_broker.py | A:QMT 内存仿真环境、撮合模式、仿真控制 RPC、GUI 同步设置、remote_qmt 命令 | S:启用 sim_enabled 后策略不实例化 BigQmtOrderGateway，绝不调用真实 passorder/cancel 且忽略真实回报；纯内存运行遵守 QMT 沙箱红线；远程部署默认别名 win，拷贝优先已挂载 CIFS 目录。"
+    },
+    {
+      "candidate_id": "216581007dbdf6c44e360f501578d19cd34dd9f478b5b85705b79748c8e5290d",
+      "object_ref": "code:docs/USER_GUIDE.md",
+      "path": "docs/USER_GUIDE.md",
+      "change": "update",
+      "source_sha256": "d43cac44b1784f5ef341d4223160492354a86e30bffee209627407b8a43e70c2",
+      "existing_entry": "USER_GUIDE.md[SG7L]: F:汇集大 QMT 部署与运维、MiniQMT 兼容契约、传输性能、多账户和港股通、单文件构建及故障排查 | R:code:README.md,code:docs/DEPLOY_QUICKSTART.md,code:docs/RPC_API_REFERENCE.md,code:docs/RPC_TRANSPORTS.md,code:tools/build_single_file.py | A:快速开始、行情与交易示例、兼容性与返回值、传输选项、升级与模拟验证 | S:模型交易需使用内置 Python 才会注入原生 API。单文件缺省选 pipe，按构建目录 .env 选取端点；valkey 配置块只写占位值。旧版直连与文件日志段需结合根 README 的券商限制理解。"
+    },
+    {
+      "candidate_id": "c19aecb54bf2701bd0c374a9182fdd45e9558ab32ae40f295917597d910280c2",
+      "object_ref": "code:scripts/bridge_gui.py",
+      "path": "scripts/bridge_gui.py",
+      "change": "create",
+      "source_sha256": "5adf366c691195d2733fd33a53ae69afcda52224844a76ab19c5bc77f318c7c6"
+    },
+    {
+      "candidate_id": "4bd0400f0e09a1e30454e59b04f5155673f41bf344384b875e0dfa0753cfb3bb",
+      "object_ref": "code:scripts/build_encrypt_bigqmt.sh",
+      "path": "scripts/build_encrypt_bigqmt.sh",
+      "change": "update",
+      "source_sha256": "2625b5089e765f7c6692cc895cfab39cb50909a4771cb2d6f8c2e339b6aa8983",
+      "existing_entry": "build_encrypt_bigqmt.sh[OV5M]: F:在 Linux 部署主机编排单文件构建、QMT 兼容加密和向目标 Windows Python 目录复制，并可选远程重启 QMT | R:code:tools/build_single_file.py,code:scripts/qmt_crypto.py,code:scripts/remote_qmt.py | A:--build-out、--output、--dest-dir、--plain、--sim、--restart-qmt | S:参数解析后委托 remote_qmt.py deploy 执行，相对路径按调用目录解释；默认加密产物 dist/BIGQMT.py，目标目录 /mnt/gjzq_qmt_ceshi_new/python；Python 优先 .venv/bin/python 再回退 python3。"
+    },
+    {
+      "candidate_id": "31e882c43af1bd936421a826272a13e6c4aee113a8a44b0afe9b32f940f2bd34",
+      "object_ref": "code:scripts/build_gui_exe.py",
+      "path": "scripts/build_gui_exe.py",
+      "change": "create",
+      "source_sha256": "1efbdfe9a9dd93daf6fae8817326d91ac340d1a35dec195440934756eefeed11"
+    },
+    {
+      "candidate_id": "ec0a913f8dedceb947f8f59f579025c4f312b213c5cb2597d995c1f935475b69",
+      "object_ref": "code:scripts/build_single_file.py",
+      "path": "scripts/build_single_file.py",
+      "change": "create",
+      "source_sha256": "ec88e292b0d799b81d09a255b65c65fb8c51ee74b26de777f11cf608a2fb56fd"
+    },
+    {
+      "candidate_id": "a39c29c2c7e56817aec9df0b73bcc81e1ad21ac29b47215b709b5c3b592a0053",
+      "object_ref": "code:scripts/credit_api_report.py",
+      "path": "scripts/credit_api_report.py",
+      "change": "create",
+      "source_sha256": "1913b95aea6cf047a564121c8ed1044ee7b3586c400ab3487b8ac22bc97af940"
+    },
+    {
+      "candidate_id": "400df68a694d21b84ad727e152b6cd5848754d14f9afbb634a37f230663649ec",
+      "object_ref": "code:scripts/remote_qmt.py",
+      "path": "scripts/remote_qmt.py",
+      "change": "update",
+      "source_sha256": "251ec264ab9824e947d0147aae9d12a7979522336ac3373d1b26c69d1f443e26",
+      "existing_entry": "remote_qmt.py[OV6L]: F:在 Linux 侧生成单文件策略（明文或加密）并拷贝至远程 Windows QMT，提供远程 QMT 状态查询、启停与重启 | R:code:tools/build_single_file.py,code:scripts/qmt_crypto.py,code:scripts/build_encrypt_bigqmt.sh,code:docs/SIMULATION_AND_REMOTE_DEPLOY.md | A:status、stop、start、restart、deploy、build_and_deploy_single_file | S:启停经 SSH 执行 PowerShell 并精准限定 bin.x64 安装目录不误杀同机其他 QMT；启动后轮询 FormulaServer 端口 58600 就绪；构建前剥离 .env 凭据键；拷贝优先已挂载 CIFS 目录，未挂载回退 scp。"
+    },
+    {
+      "candidate_id": "7fb47ab35a0181934b824d4f1c67e1df7a92eaa613a66d8c63180ab80c6c4d66",
+      "object_ref": "code:scripts/serial_controller_core.py",
+      "path": "scripts/serial_controller_core.py",
+      "change": "create",
+      "source_sha256": "18e52910b58571c985ff8ba3b2b36a119403bb92a9e2cdfeef4681a563c4b618"
+    },
+    {
+      "candidate_id": "ef4a2dc80c3c76c29aae199eb4c2ebfa298f3ee6138ed6d22febef7ae44699d7",
+      "object_ref": "code:scripts/simulate_qmt.py",
+      "path": "scripts/simulate_qmt.py",
+      "change": "create",
+      "source_sha256": "1a8546543f44d639d81eb8f3a59840ec853fdf27d5290d257beb23bb45fdf106"
+    },
+    {
+      "candidate_id": "447b4ae19747e99b4c30e24772cd0a1e54f749eb489b1c9ebfb3593bcc305c48",
+      "object_ref": "code:src/bigqmt_signal_trader/_singlefile/build_single_file.py.txt",
+      "path": "src/bigqmt_signal_trader/_singlefile/build_single_file.py.txt",
+      "change": "update",
+      "source_sha256": "ec88e292b0d799b81d09a255b65c65fb8c51ee74b26de777f11cf608a2fb56fd",
+      "existing_entry": "build_single_file.py.txt[OV7L]: F:随安装包分发单文件策略构建器，将策略包和顶层模块内嵌为 Base64 并从内存加载，构建时生成活动传输与仿真环境配置 | R:code:tools/build_single_file.py,code:src/bigqmt_signal_trader/init_config.py,code:src/bigqmt_signal_trader/local_env.py,code:src/bigqmt_signal_trader_vk_rpc_runtime.py | A:main、resolve_source_dirs、resolve_sim_config、resolve_transport_config、render_transport_block、collect_package | S:架构测试要求与仓库构建器逐字节一致。未设适配器时默认 pipe，串口使用 QMT 策略端口；VK 凭据使用占位值；账号从策略启动环境读取。init_config.py 不嵌入，内存加载器跳过包根执行；仿真环境默认关闭。"
+    },
+    {
+      "candidate_id": "c8728952aea092091d1466c0a0744c0bfc55828fe85892d589633815a54a3679",
+      "object_ref": "code:src/bigqmt_signal_trader/init_config.py",
+      "path": "src/bigqmt_signal_trader/init_config.py",
+      "change": "update",
+      "source_sha256": "4e2fc9dd1f69ed93f7c25fbdd53309c4800066e9e8571d91ca572836d81873ba",
+      "existing_entry": "init_config.py[OC7L]: F:实现 bigqmt-init 交互向导，写出 QMT 策略与外部客户端配置，并支持生成内嵌配置的单文件策略 | R:code:src/bigqmt_signal_trader/local_env.py,code:tools/build_single_file.py,code:src/bigqmt_signal_trader/_singlefile/build_single_file.py.txt | A:main,prompt_answers,apply,render_server_config,render_client_config,build_single_file | S:向导只提供 valkey。先运行源码或安装包内的构建器，再替换产物顶部配置块，因此向导配置可覆盖模板默认值。生成文件包含 VK 凭据，QMT 登录密码由启动器读取进程环境或启动目录的 .env。"
+    }
+  ]
+}

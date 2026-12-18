@@ -1,0 +1,113 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "46a719361f0b51fa0c9ba32a26b51b79835f36412e9d542ccbdab0b61b83c488",
+  "batch_id": "d5f540fb1070e7d301c2bc54ed94e81ea827fb1484a3cc883b4e50dc8bdfb50d",
+  "composite_identity": "25a33dc8f8f11149e61f1670c168e15d1bc6f7a6605b7bffb2c197674dd84885",
+  "scope_policy_identity": "d29f65271df543e1968a7b683bb115717b12c8f6e72184d433152ddb589382ee",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "72df3b45b154ad78113afdede4acf53bcd70bd2aae116bc632d47ca81b98da3c",
+  "targets": [
+    {
+      "candidate_id": "7f78c450915bd77c71030dbf80a7508533d7be30a95dbf2d3b0d6f2288d27dc2",
+      "object_ref": "code:docs/SERIAL_VK_BRIDGE.md",
+      "path": "docs/SERIAL_VK_BRIDGE.md",
+      "change": "update",
+      "source_sha256": "35b039401ac590dec49814a7bdf81a01394f099df2d03dbe5a03e7a816f83f29",
+      "existing_entry": "SERIAL_VK_BRIDGE.md[SH6S]: F:说明独立串口桥接的启动顺序、图形控制台、消息分帧和故障恢复 | R:code:start_serial_bridge.ps1,code:tools/serial_bridge_gui.py,code:src/bigqmt_signal_trader/serial_vk_bridge.py | A:桥接启动参数、CRC32 与 JSON 帧、会话就绪日志 | S:串口打开和 QMT 会话就绪是两个状态；VK 断连时串口仍收发，不能发布的应答丢弃，未确认委托不会重放"
+    },
+    {
+      "candidate_id": "e1a8a37a33d865ba359c9dd26c2459e817faac58c9e0e6c75db749365ec6599e",
+      "object_ref": "code:docs/SUBSCRIBE_WHOLE_QUOTE_LIVE_VERIFICATION.md",
+      "path": "docs/SUBSCRIBE_WHOLE_QUOTE_LIVE_VERIFICATION.md",
+      "change": "update",
+      "source_sha256": "c1c4f9162217c5862ade443266b5c888c67e380c716ae8640269f2419e595c8e",
+      "existing_entry": "SUBSCRIBE_WHOLE_QUOTE_LIVE_VERIFICATION.md[SM5S]: F:记录迁移前全推行情真机验证，覆盖增量频率、多客户端隔离、重启恢复及显式期权合约 | R:code:docs/SUBSCRIBE_WHOLE_QUOTE_PUSH.md,code:docs/RPC_TRANSPORTS.md,code:src/bigqmt_signal_trader/whole_quote_session.py,code:src/bigqmt_signal_trader/quote_push_channel.py | A:- | S:历史试验中重启窗口的心跳可能看似成功，补上推送静默检测才恢复订阅；约三秒的股票推送间隔是该次实测结果"
+    },
+    {
+      "candidate_id": "0ad6d40710be645f6aa0225530503f966f16e48f52cbe5cffc37214fe7819028",
+      "object_ref": "code:docs/SUBSCRIBE_WHOLE_QUOTE_PUSH.md",
+      "path": "docs/SUBSCRIBE_WHOLE_QUOTE_PUSH.md",
+      "change": "update",
+      "source_sha256": "c8ad1d267832251ecaa984c87ae5606650327d8684796fd1be45cf21be6399e9",
+      "existing_entry": "SUBSCRIBE_WHOLE_QUOTE_PUSH.md[SM5M]: F:记录全推订阅从单次快照转向服务端持续增量推送的设计取舍和实施计划 | R:code:src/bigqmt_signal_trader/quote_subscription_manager.py,code:src/bigqmt_signal_trader/whole_quote_session.py,code:docs/SUBSCRIBE_WHOLE_QUOTE_LIVE_VERIFICATION.md | A:订阅、退订、心跳 RPC 与独立推送通道 | S:设计示例把所有代码转大写，现行组合键保留大小写敏感的期货代码；客户端订阅号会冲突，服务端须按客户端与订阅号的复合身份管理引用"
+    },
+    {
+      "candidate_id": "63532a56527a6c40c1c97d552869d0a94f49dddf615aac132325144c58f34ae4",
+      "object_ref": "code:docs/USER_GUIDE.md",
+      "path": "docs/USER_GUIDE.md",
+      "change": "update",
+      "source_sha256": "a3b704f7bf80d07bfef815cc4c2d422f5ff73f83cb26de2b04d8592bf45af4e6",
+      "existing_entry": "USER_GUIDE.md[SG7L]: F:汇集桥接安装、部署、MiniQMT 接口和原生兼容边界，以及日志和使用示例。 | R:code:docs/DEPLOY_QUICKSTART.md,code:docs/RPC_API_REFERENCE.md,code:docs/RPC_TRANSPORTS.md | A:部署和升级流程；配置优先级；兼容层用法 | S:模型交易才注入原生 API 并调用策略入口；账户队列名非密钥，不可把 VK 暴露公网。"
+    },
+    {
+      "candidate_id": "30846b45c4dadc686b8e745a706dfd30255b7c96e658c8eed8448185fa8fdb1c",
+      "object_ref": "code:docs/XTQUANT_COMPAT_REPLACEMENT.md",
+      "path": "docs/XTQUANT_COMPAT_REPLACEMENT.md",
+      "change": "update",
+      "source_sha256": "2e425827cbec37aa474193d790cb77357bb07197b31fbc173cfc17f9ebc05dcf",
+      "existing_entry": "XTQUANT_COMPAT_REPLACEMENT.md[SL6M]: F:介绍从 MiniQMT 渐进切换到大 QMT 兼容层的两种导入姿势、配置和接口核对。 | R:code:src/bigqmt_signal_trader/xtquant_compat.py,code:src/xtquant/__init__.py | A:configure；StockAccount；xt_trader；xtdata | S:显式导入可与真实 SDK 共存；同名 shim 由 sys.path 顺序决定。应先用只读查询对比字段，不以导入成功证明交易链可用。"
+    },
+    {
+      "candidate_id": "663da5ab5aee0e6f3f673ce99674765e974c6bc698a3caba777d3009576670aa",
+      "object_ref": "code:pyproject.toml",
+      "path": "pyproject.toml",
+      "change": "update",
+      "source_sha256": "dfd6dc5c40e18d63e8bc6ab4f5fda20eb0d3d7b7becde05f34795b5842abd6e5",
+      "existing_entry": "pyproject.toml[FV7T]: F:定义 Python 版本、桥接包与兼容模块的安装内容、可选依赖和命令入口。 | R:code:src/bigqmt_signal_trader/init_config.py,code:src/bigqmt_signal_trader/serial_vk_bridge.py,code:src/bigqmt_signal_trader/pipe_vk_bridge.py | A:bigqmt-init；bigqmt-serial-bridge；bigqmt-pipe-bridge；[valkey]；[serial] | S:命名管道无需串口依赖；VK 依赖固定主版本并显式关闭 RPC 请求自动重试，避免未知结果的重复写。"
+    },
+    {
+      "candidate_id": "796da1b6562b70ea5afc358bb1856894040a384ab8a51314ead16f394010405a",
+      "object_ref": "code:src/bigqmt_signal_trader/_coerce.py",
+      "path": "src/bigqmt_signal_trader/_coerce.py",
+      "change": "create",
+      "source_sha256": "0eba6996df6b9598aa0863cb2e64c0ae5cacd5e2f62de8cf9e3321ca497ad721"
+    },
+    {
+      "candidate_id": "57cea7cae470b481b5486d1e04f63de0e6ca0fca91c86d46f80d716ca388e051",
+      "object_ref": "code:src/bigqmt_signal_trader/_singlefile/build_single_file.py.txt",
+      "path": "src/bigqmt_signal_trader/_singlefile/build_single_file.py.txt",
+      "change": "update",
+      "source_sha256": "3f53568df4773f8934b53b79b1b2417b87d54193fde33888e5414c3d1bdac4c0",
+      "existing_entry": "build_single_file.py.txt[OV7L]: F:随安装包分发与源码同步的单文件生成器，将策略及依赖编入内存加载模板。 | R:code:tools/build_single_file.py,code:src/bigqmt_signal_trader/init_config.py | A:main；collect_package；嵌入策略配置模板 | S:生成时只烘焙显式部署选项，不带真实账号或 VK 凭据；串口仍是模板默认，管道和共享内存必须显式选用。"
+    },
+    {
+      "candidate_id": "c665d1366bb70f7a5379d23f8bfd5f8ff9ffbc3796eac0b31ba3bb10b8fed45a",
+      "object_ref": "code:src/bigqmt_signal_trader/adapter_factory.py",
+      "path": "src/bigqmt_signal_trader/adapter_factory.py",
+      "change": "update",
+      "source_sha256": "b1146de370985c71c99eb918fe513bcb25cb2225c9a4f2adb2ce74ac38ceb7b2",
+      "existing_entry": "adapter_factory.py[AC7S]: F:按策略配置组装信号源、交易网关、行情、持仓和同步适配器。 | R:code:src/bigqmt_signal_trader/app.py,code:src/bigqmt_signal_trader/adapters/order_bigqmt.py,code:src/bigqmt_signal_trader_strategy.py | A:build_app；NoopPositionSyncSink | S:串口、管道和共享内存都强制关闭原生 xtdata 行情旁路；空同步适配器只留最新快照，不能每个 tick 累加。"
+    },
+    {
+      "candidate_id": "6d36a0c76fb48ce0a8e4082e0a9b53f8d1f4b29b140593089836ef1973b772d7",
+      "object_ref": "code:src/bigqmt_signal_trader/adapters/_financial_fields.py",
+      "path": "src/bigqmt_signal_trader/adapters/_financial_fields.py",
+      "change": "create",
+      "source_sha256": "789d1701159b7e7cb38452b655a8ebe61cc288fd29a9d47ec954e204631a8a5e"
+    },
+    {
+      "candidate_id": "50216ae04cf2425e47ea4892c6cd71e29216fcc59d27cf3c6f2f75471ab78309",
+      "object_ref": "code:src/bigqmt_signal_trader/adapters/_market_frames.py",
+      "path": "src/bigqmt_signal_trader/adapters/_market_frames.py",
+      "change": "create",
+      "source_sha256": "db34d8e37032c4226539aa50bedf31c7856d5a558a1640273005159c3d7a1c69"
+    },
+    {
+      "candidate_id": "2af7d8b0fa0ee0e7fd75a147054aaf9a9f414f58d7f49caef01baea817e2dd1d",
+      "object_ref": "code:src/bigqmt_signal_trader/adapters/market_bigqmt.py",
+      "path": "src/bigqmt_signal_trader/adapters/market_bigqmt.py",
+      "change": "update",
+      "source_sha256": "9384436c8df3fa97d2f7182a55a1e2e421feee8ae533f532fce008f10bc7fe63",
+      "existing_entry": "market_bigqmt.py[ID9L]: F:适配大 QMT 的实时行情、历史和本地 K 线、合约与板块、数据下载及公式接口，兼容不同终端签名和返回结构 | R:code:src/bigqmt_signal_trader/adapter_factory.py,code:src/bigqmt_signal_trader/vk_rpc.py,code:src/bigqmt_signal_trader/code_utils.py,code:src/bigqmt_signal_trader/quote_utils.py,code:src/bigqmt_signal_trader/download_jobs.py | A:BigQmtMarketDataProvider.get_ticks、get_market_data_ex、get_local_data、get_instrument、download_history_data2、call_formula | S:按函数记忆原生 SDK 调用失败 600 秒。市场快照默认限股票，types 含 all 才保留全市场范围，缺失期权快照可用逐笔行情补取。月及以上合成周期的本地补救须逐标的调用并标记缺列。板块写操作需回读核验。"
+    },
+    {
+      "candidate_id": "d2588f8e6611fb1f36de9457f79b8816725e88a7e50836f892f30e4068762a33",
+      "object_ref": "code:src/bigqmt_signal_trader/adapters/position_bigqmt.py",
+      "path": "src/bigqmt_signal_trader/adapters/position_bigqmt.py",
+      "change": "update",
+      "source_sha256": "b427935a39ed3b1cd2b058b5dc0340224a671b49e6fac1a1657a00cc3fb9fa56",
+      "existing_entry": "position_bigqmt.py[IB8M]: F:查询并转换大 QMT 持仓、持仓统计和账户资产，兼容不同终端的柜台字段 | R:code:src/bigqmt_signal_trader/account_type_map.py,code:src/bigqmt_signal_trader/code_utils.py,code:src/bigqmt_signal_trader/models.py,code:src/bigqmt_signal_trader/adapters/order_bigqmt.py,code:src/bigqmt_signal_trader/vk_rpc.py | A:BigQmtPositionProvider.list_positions、get_positions、get_position_statistics、get_asset | S:同一合约的权利仓和义务仓须从列表入口读取；旧字典按证券代码折叠。原生持仓数量、可用量或昨仓缺失会报错，真实零值保留。资产先查 ACCOUNT 再查 ASSET。"
+    }
+  ],
+  "logical_plan": "af2c288e75d7f5b3b2321c3509198c73884e6f8904b0e2d5f969e88f0ae38331"
+}

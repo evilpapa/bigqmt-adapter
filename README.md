@@ -1,8 +1,8 @@
-# bigqmt-adapter[valkey, serial]
+# bigqmt-adapter
 
 本项目是个人学习与技术研究的产物，不是面向公众的产品。
 
-项目 fork 自 [litaolemo/bigqmt-adapter](https://github.com/litaolemo/bigqmt-adapter)，由于在其基础之上改动了太多，遂重新起名 bigqmt-adapter。
+项目 fork 自 [litaolemo/xtquant_big_convert](https://github.com/litaolemo/xtquant_big_convert)，由于在其基础之上改动了太多，遂重新起名 bigqmt-adapter。
 
 ## 项目状态
 
@@ -40,7 +40,7 @@ flowchart LR
 项目不提供 pypi 包，请使用源码安装，并自行安装 Valkey 客户端和其依赖：
 
 ```bash
-pip install ".[valkey]"
+pip install "."
 ```
 
 项目要求 **Python 3.12 版本**，适用于客户端、QMT 策略和独立串口桥接。直连 Valkey 的 QMT 策略需在实际运行的解释器中安装 `valkey`。客户端和策略可连接同一个 Valkey 服务。

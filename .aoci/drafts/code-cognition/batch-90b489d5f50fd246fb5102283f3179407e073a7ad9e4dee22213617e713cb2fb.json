@@ -1,0 +1,92 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "a02a4f6442648436d92f90a4257be1ab13366a3ce3dba25bd8f0223a973dfdc6",
+  "batch_id": "90b489d5f50fd246fb5102283f3179407e073a7ad9e4dee22213617e713cb2fb",
+  "composite_identity": "0f8170881d29011ac37ba504b7d1198d5b6a1335e6eb989db2161badd3df19a1",
+  "scope_policy_identity": "758a4960939df638ff73597889ec36feea377d363d3fb0f15321217aad7ccf63",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "feb4a30c0e5453f12117b359d2b9c0985ed4ee7640c9d5bac0c9e09038fa0c04",
+  "targets": [
+    {
+      "candidate_id": "c72be53f239d2730f9d9c6e10e32b1f33e77483a23c863a7578dbca8e0428fcd",
+      "object_ref": "code:live_api_bench.py",
+      "path": "live_api_bench.py",
+      "change": "update",
+      "source_sha256": "f44b5005dd8343ea6e5138a986a9240c67ff46f644b3dc612a49a169947c1cc8",
+      "existing_entry": "live_api_bench.py[TB4S]: F:按类别串行探测在线只读 RPC 并输出成功率、响应摘要和延迟分位数 | R:code:src/bigqmt_signal_trader/xtquant_compat.py | A:直接运行脚本；summarize(data) | S:导入即配置客户端并执行探测；空载荷也会计为调用通过"
+    },
+    {
+      "candidate_id": "d9a2d3c715cdfbb9cdf53944eadbd264fb71231472578d90ea477ef606720bae",
+      "object_ref": "code:pyproject.toml",
+      "path": "pyproject.toml",
+      "change": "update",
+      "source_sha256": "19613bb460de2483382e0a2f09504f9403825fd7d2d3828dfa99cfa7c5dfb23d",
+      "existing_entry": "pyproject.toml[FV7T]: F:定义 0.5.3 版本、Python 3.12+ 约束、核心与可选依赖、四个命令行入口以及 setuptools 打包清单 | R:code:src/bigqmt_signal_trader/init_config.py,code:src/bigqmt_signal_trader/serial_vk_bridge.py,code:src/bigqmt_signal_trader/pipe_vk_bridge.py,code:src/bigqmt_signal_trader/copydata_vk_bridge.py | A:bigqmt-init、bigqmt-serial-bridge、bigqmt-pipe-bridge、bigqmt-copydata-bridge、[valkey]、[serial] | S:pipe 与 copydata 桥接无需 pyserial；valkey 锁定 6.1..\u003c7 主版本，且 RPUSH 非幂等故连接层须禁自动重试"
+    },
+    {
+      "candidate_id": "5e11312f3a08079da16b00bbca3c911e078135ed6f7980485f6a4431b845987e",
+      "object_ref": "code:skill/SKILL.md",
+      "path": "skill/SKILL.md",
+      "change": "update",
+      "source_sha256": "6db3c3b2e2aaaa9f834da5433f96f6a49424d67643ca85e892e006fc945c4b1a",
+      "existing_entry": "SKILL.md[SU5M]: F:定义 qmt-trader 技能触发条件，并给出桥接部署、交易与行情 CLI 速查及工作流 | R:code:skill/scripts/qmt.py,code:skill/references/api_reference.md,code:README.md | A:qmt-trader 技能及其命令和输出说明 | S:部署段保留旧版直连与文件日志说明，当前可用范围以根 README 项目状态为准；下单超时后以查询确认状态为先"
+    },
+    {
+      "candidate_id": "b518bde4246be874316cca8f4563bdd9e26a693c9f212e1bc21062ece2aca89a",
+      "object_ref": "code:skill/references/api_reference.md",
+      "path": "skill/references/api_reference.md",
+      "change": "update",
+      "source_sha256": "94a890cee1cb65eb5cc3fcee8652574b7508c1cb0112751f3dcbf23c8115e79a",
+      "existing_entry": "api_reference.md[SB5L]: F:为交易技能提供兼容接口参数、对象字段、常量、回调和通用 RPC 参考 | R:code:skill/SKILL.md,code:skill/scripts/qmt.py,code:src/bigqmt_signal_trader/xtquant_compat.py,code:src/bigqmt_signal_trader/vk_rpc.py | A:xtdata 与 xt_trader 调用、RPC 应答和 CLI 命令示例 | S:服务端全推回调只含变化品种，客户端另取初始快照；复权 K 线依赖服务端原始数据"
+    },
+    {
+      "candidate_id": "e5885de9f22adcc3ed097d84f3bdebb0ddc27c88a9b0bf9607c553a79fc935f5",
+      "object_ref": "code:skill/scripts/qmt.py",
+      "path": "skill/scripts/qmt.py",
+      "change": "update",
+      "source_sha256": "3558092462d123e34e69e8ee2ee874d52d5fdfea3bf2fe2d9dc7cd8c44160872",
+      "existing_entry": "qmt.py[EU7L]: F:将行情、账户、交易、期权计算和通用 RPC 封装为统一命令，支持 JSON 与表格 | R:code:src/bigqmt_signal_trader/xtquant_compat.py,code:skill/SKILL.md,code:skill/references/api_reference.md | A:main、build_parser；ping、snapshot、option-greeks、quote-subscribe、rpc 等子命令 | S:本地源码置于模块路径最前，探测到的 QMT 目录仅追加以免旧部署遮蔽客户端；snapshot 逐项查询并保留分项错误，撤单返回 0 后仍回读委托"
+    },
+    {
+      "candidate_id": "809cf1c6a9189a463c0fac48771931a59f9c921c7cc411a477810c57db9e043d",
+      "object_ref": "code:src/BIGQMT_VK_DRYRUN.py",
+      "path": "src/BIGQMT_VK_DRYRUN.py",
+      "change": "update",
+      "source_sha256": "b00e4604476bda3065eea0c949305ce88f8b8ad8dad36f62e221195ecde3e75f",
+      "existing_entry": "BIGQMT_VK_DRYRUN.py[EW8M]: F:按路径加载大 QMT 桥接模块，绑定终端注入函数并导出策略回调 | R:code:src/bigqmt_signal_trader_vk_rpc_runtime.py,code:src/bigqmt_signal_trader_strategy.py,code:tools/build_single_file.py | A:init、handlebar、stop、adjust、order_callback、deal_callback | S:同进程重执行先停止旧策略服务再清模块缓存；该多文件入口主动探测并读取源码，禁止文件 I/O 的终端须使用构建生成的内嵌入口；信用账户回调也须暴露在挂载文件"
+    },
+    {
+      "candidate_id": "82b2dfee7a32976968699e79efb981560424ed2907da407510ee056b28be3145",
+      "object_ref": "code:src/bigqmt_signal_trader/__init__.py",
+      "path": "src/bigqmt_signal_trader/__init__.py",
+      "change": "update",
+      "source_sha256": "7eb96c708c9a68e7ee3754d3edb6da23c9f7ab71a3eb07b93f9462311327ffd9",
+      "existing_entry": "__init__.py[EG5T]: F:提供交易应用、交易数据模型、期权计算及 MiniQMT 兼容入口的包级导出 | R:code:src/bigqmt_signal_trader/app.py,code:src/bigqmt_signal_trader/models.py,code:src/bigqmt_signal_trader/option_analytics.py,code:src/bigqmt_signal_trader/xtquant_compat.py,code:src/bigqmt_signal_trader/version.py | A:SignalTradingApp、BigQmtRpcClient、BigQmtXtData、BigQmtXtTrader、__version__ | S:普通导入要求 Python 3.12 及以上，三个兼容类按属性访问惰性加载。QMT 单文件加载器跳过此包根的执行。"
+    },
+    {
+      "candidate_id": "59904e8f3192c935236f79ad6b77dadd7cd0f0b2ddb983fa23a7fe1e577467be",
+      "object_ref": "code:src/bigqmt_signal_trader/_singlefile/build_single_file.py.txt",
+      "path": "src/bigqmt_signal_trader/_singlefile/build_single_file.py.txt",
+      "change": "update",
+      "source_sha256": "68164a4ecf877c9a29730b88e477643073b8bcc2a08883196c89b5c353dc2b7e",
+      "existing_entry": "build_single_file.py.txt[OV7L]: F:随安装包分发且与 tools/build_single_file.py 逐字节同步的单文件策略构建器，将模块 Base64 内嵌并从内存加载 | R:code:tools/build_single_file.py,code:src/bigqmt_signal_trader/init_config.py,code:src/bigqmt_signal_trader/local_env.py | A:main、collect_package、embed_block、resolve_source_dirs、TEMPLATE | S:必须与 tools/build_single_file.py 逐字节一致（架构测试强校验）；构建排除 init_config.py 且跳过包根 __init__.py，默认模板仍为串口并烘焙时间戳与下单开关"
+    },
+    {
+      "candidate_id": "769510ddd36474705cc299e4009a761883ac27cc03ad0177e68a62880a7032cb",
+      "object_ref": "code:src/bigqmt_signal_trader/adapters/vk_common.py",
+      "path": "src/bigqmt_signal_trader/adapters/vk_common.py",
+      "change": "update",
+      "source_sha256": "60d13e15da98b8e5d504b438bd90a93eebeefd0dee11606fc2afb2dd5553c5ab",
+      "existing_entry": "vk_common.py[IN7S]: F:构造 VK 客户端并集中处理连接选项、文本解码、事件流续期及流不可用状态 | R:code:src/bigqmt_signal_trader/_coerce.py,code:src/bigqmt_signal_trader/adapter_factory.py,code:src/bigqmt_signal_trader/client_config.py,code:src/bigqmt_signal_trader/exec_events.py | A:build_vk_client、normalize_vk_url、vk_connection_options、vk_mapping_to_text、touch_stream_ttl、note_stream_failure | S:默认 RESP2 并禁用自动重试以防重复执行结果未知的写操作；XADD 报未知命令后在进程内禁用重放流，瞬时异常不触发该标记"
+    },
+    {
+      "candidate_id": "3c92ffef442fda9d4cf5442c1b66fe8f28f0e99e62695387e14e3f99f50675a8",
+      "object_ref": "code:src/bigqmt_signal_trader/init_config.py",
+      "path": "src/bigqmt_signal_trader/init_config.py",
+      "change": "update",
+      "source_sha256": "b784007e5d7c021b7df01c3b57b280dabae77df6851374af74e5ba2c5ae179d9",
+      "existing_entry": "init_config.py[OC7L]: F:提供 bigqmt-init 交互向导，生成策略与客户端配置或将配置注入单文件产物 | R:code:src/bigqmt_signal_trader/local_env.py,code:tools/build_single_file.py,code:src/bigqmt_signal_trader/_singlefile/build_single_file.py.txt | A:main、prompt_answers、apply、render_server_config、render_client_config、build_single_file | S:向导当前只提供 valkey；单文件生成后替换模板配置区，因此向导选择与构建器默认值可不同。生成配置含 VK 凭据，QMT 登录密码不写入这些配置。"
+    }
+  ],
+  "logical_plan": "726844f579259bc39a03a5b06b703572a82857ea9e8c32d03e288beabf756b9d"
+}

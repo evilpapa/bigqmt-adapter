@@ -1,0 +1,19 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "ae3addd05cef2f5a6f6a61828bc29105a68ee523d4df4db7644b8dc3dcd22ff1",
+  "batch_id": "d51155c89afdc76d8391cf6240f88d2f785038eb39faec8864a9ebb7971891f3",
+  "composite_identity": "c95a2f5d740fd6df74cbb60b95558e37ce754247b62e2d1523accfebdca61fbf",
+  "scope_policy_identity": "758a4960939df638ff73597889ec36feea377d363d3fb0f15321217aad7ccf63",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "26ae427c0b747a4f8708f8d72eb2a945063ca95a6025ff63641a896b672be293",
+  "targets": [
+    {
+      "candidate_id": "7a9dfd7737ce61535c5a2a096af3fb7ab268ed1f9938bae54f83a12fe31cc5bb",
+      "object_ref": "code:uv.lock",
+      "path": "uv.lock",
+      "change": "update",
+      "source_sha256": "8e57453daddc3bd34ecbc6f55ac76420ed1460e9d8162d5deffba77fed7a52ac",
+      "existing_entry": "uv.lock[FV4L]: F:锁定项目依赖、可选依赖组及各平台的发行文件和校验哈希 | R:code:pyproject.toml | A:- | S:解析按 Python 3.14 分界和 Windows、Emscripten 等平台区分，项目根以可编辑源记录。"
+    }
+  ]
+}

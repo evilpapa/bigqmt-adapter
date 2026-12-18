@@ -1,0 +1,6 @@
+治理：已对齐 —— 154 条 Entry 覆盖 155 个 index 角色源文件
+  另有 1 个 index 角色源文件按规则没有 Entry：1 个模型无法创作（二进制、空文件或过大），0 个被策展排除
+AOCI Verify：Volumes v1结构有效
+root_sha256: 94b5c83cf2cf1302d32b70f9b6240b000b2daf81adf00b781f8b4085dcf54282
+meta_sha256: 5ccd06dd2198435423141174e4f3eaed7e7645644070e0b5cc2e20dbc889172a
+composite_identity: e5a1a8d201bdeb516beb69e414028c4bdc2a84c7e20a34bcd1ee5c314f963adf

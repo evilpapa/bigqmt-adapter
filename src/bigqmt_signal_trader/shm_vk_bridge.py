@@ -479,7 +479,7 @@ def main(argv=None):
         from valkey.backoff import NoBackoff
         from valkey.retry import Retry
     except ImportError:
-        parser.exit(1, "请在桥接进程的 Python 环境中安装 bigqmt-adapter[valkey]。\n")
+        parser.exit(1, "请在桥接进程的 Python 环境中安装 bigqmt-adapter。\n")
 
     client = None
     endpoint = _vk_endpoint(vk_url)

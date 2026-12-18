@@ -1,0 +1,82 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "d985e379f61aa856ab446c26aef079950c9b71f7b344ecd45fb42a6d353dc917",
+  "batch_id": "5116cd3fe9c688d6869a7cf9640103cf603f4e21b8de7d503105f0973a46aeea",
+  "composite_identity": "14707b7d040bfc638dfc9793d5523a56b068f85e773569733b4b57b1ad8a95a3",
+  "scope_policy_identity": "758a4960939df638ff73597889ec36feea377d363d3fb0f15321217aad7ccf63",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "37ff441097c612080848f25c99d285a0df66cae8b398ca28c0c581f0981182f5",
+  "targets": [
+    {
+      "candidate_id": "5844b443ce11622273de54cc632b42aae50ff7b479a0158ece6ad7cd5b337fe4",
+      "object_ref": "code:docs/SERIAL_VK_BRIDGE.md",
+      "path": "docs/SERIAL_VK_BRIDGE.md",
+      "change": "update",
+      "source_sha256": "f2386cea21437d0f1a7b623523991922ab78e6704de2595146b5b649be5b5f8c",
+      "existing_entry": "SERIAL_VK_BRIDGE.md[SH6T]: F:说明串口、命名管道、窗口消息与共享内存四种本机适配器的启动顺序、图形控制台、消息分帧与故障恢复 | R:code:start_bridge.ps1,code:tools/bridge_gui.py,code:src/bigqmt_signal_trader/serial_vk_bridge.py,code:src/bigqmt_signal_trader/pipe_vk_bridge.py,code:src/bigqmt_signal_trader/copydata_vk_bridge.py | A:四种模式端点、桥接启动与守护、CRC32 帧格式、VK 退避配置 | S:串口打开与 QMT 会话就绪是两个状态；shm 无外部桥接进程；VK 断连时桥接退避不退出，丢弃不可发布应答且绝不重放未确认请求"
+    },
+    {
+      "candidate_id": "a9cb0706fdb54c56d21037113e429afdc2d20f90dd15d699027ac95a4ce686ce",
+      "object_ref": "code:docs/USER_GUIDE.md",
+      "path": "docs/USER_GUIDE.md",
+      "change": "update",
+      "source_sha256": "f379fb8566ef3000368d6a72453618b6f749790a551befe2cd8273e2f7d182db",
+      "existing_entry": "USER_GUIDE.md[SG7L]: F:汇集 bigqmt-adapter 安装部署、MiniQMT 兼容用法与已知陷阱、传输层与性能、多账号港股通、运维工具、排错和安全默认值 | R:code:docs/DEPLOY_QUICKSTART.md,code:docs/RPC_API_REFERENCE.md,code:docs/RPC_TRANSPORTS.md,code:docs/FORMULA_SERVER_FASTPATH.md | A:快速开始、功能与兼容契约、传输与并发、运维工具、日志排错 | S:仅模型交易模式注入原生 API 并调用策略入口；账号队列名并非访问密钥，不可将 VK 暴露公网"
+    },
+    {
+      "candidate_id": "dad49ce38fbaed2553905d208327569217a5b26464358c87d99865097590868c",
+      "object_ref": "code:pyproject.toml",
+      "path": "pyproject.toml",
+      "change": "update",
+      "source_sha256": "9b68a5b3618c9f778d7a687a877d9590c063a45d45c03f544f285a777ce1d5eb",
+      "existing_entry": "pyproject.toml[FV7T]: F:定义 bigqmt-adapter 包 0.5.3 版本、Python 3.12+ 约束、核心与可选依赖、四个命令行入口及 setuptools 打包清单 | R:code:src/bigqmt_signal_trader/init_config.py,code:src/bigqmt_signal_trader/serial_vk_bridge.py,code:src/bigqmt_signal_trader/pipe_vk_bridge.py,code:src/bigqmt_signal_trader/copydata_vk_bridge.py | A:bigqmt-init、bigqmt-serial-bridge、bigqmt-pipe-bridge、bigqmt-copydata-bridge、[valkey]、[serial] | S:pipe 与 copydata 桥接无需 pyserial；valkey 锁定 6.1..\u003c7 主版本，且 RPUSH 非幂等故连接层须禁自动重试"
+    },
+    {
+      "candidate_id": "49138f5fe2a9b2a3e0b9382542c747fa4e7d1bd764e63527649c73cdc0a1c055",
+      "object_ref": "code:scripts/build_encrypt_bigqmt.sh",
+      "path": "scripts/build_encrypt_bigqmt.sh",
+      "change": "create",
+      "source_sha256": "55221877c3a0bdf14dd754b209d2b224d6c01012bae11b6798e551bd96c3c26d"
+    },
+    {
+      "candidate_id": "40bc122995603ead7c50e59c4e5a2b732066bff9bcba81ed86e5937512f9cdfa",
+      "object_ref": "code:scripts/qmt_crypto.py",
+      "path": "scripts/qmt_crypto.py",
+      "change": "create",
+      "source_sha256": "018a735ffa3652b07340cdd34a655c2cd542ad44e34e81f7e3d814b5af7a324b"
+    },
+    {
+      "candidate_id": "729787ad889677b83a66adfcaf9377bd3b215185495339dcdf667269040e1f78",
+      "object_ref": "code:skill/SKILL.md",
+      "path": "skill/SKILL.md",
+      "change": "update",
+      "source_sha256": "771992a2307db84770282fa70d01e136e8a72f11124a051802cf4d28844bb86d",
+      "existing_entry": "SKILL.md[SU5M]: F:定义 qmt-trader 技能触发条件，并给出 bigqmt-adapter 桥接部署、交易与行情 CLI 速查及工作流 | R:code:skill/scripts/qmt.py,code:skill/references/api_reference.md,code:README.md | A:qmt-trader 技能及其命令和输出说明 | S:部署段保留旧版直连与文件日志说明，当前可用范围以根 README 项目状态为准；下单超时后以查询确认状态为先"
+    },
+    {
+      "candidate_id": "ed4009968c8d9763f19cd98f1e1926336f5f2cb50a2833eb1ad1d771de6eaff8",
+      "object_ref": "code:src/bigqmt_signal_trader/__init__.py",
+      "path": "src/bigqmt_signal_trader/__init__.py",
+      "change": "update",
+      "source_sha256": "a83a56f13afc3432bd86e8afdf25b49ab1cbae61d0bd5c82bc58ffae87b96efb",
+      "existing_entry": "__init__.py[EG5T]: F:提供交易应用、交易数据模型、期权计算及 MiniQMT 兼容入口的包级导出 | R:code:src/bigqmt_signal_trader/app.py,code:src/bigqmt_signal_trader/models.py,code:src/bigqmt_signal_trader/option_analytics.py,code:src/bigqmt_signal_trader/xtquant_compat.py,code:src/bigqmt_signal_trader/version.py | A:SignalTradingApp、BigQmtRpcClient、BigQmtXtData、BigQmtXtTrader、__version__ | S:普通导入要求 Python 3.12 及以上，三个兼容类按属性访问惰性加载。QMT 单文件加载器跳过此包根的执行。"
+    },
+    {
+      "candidate_id": "7ebfccbc399db39366f65e926c2dd0842bf673f9e7fc33a9eb4a20fb06f05396",
+      "object_ref": "code:src/bigqmt_signal_trader/_singlefile/build_single_file.py.txt",
+      "path": "src/bigqmt_signal_trader/_singlefile/build_single_file.py.txt",
+      "change": "update",
+      "source_sha256": "9e488ef3ecea9ff33fe046706119d1df8416ded332a3b0c80ba1f5fe8508d7c4",
+      "existing_entry": "build_single_file.py.txt[OV7L]: F:随安装包分发且与 tools/build_single_file.py 逐字节同步的单文件策略构建器，将模块 Base64 内嵌并从内存加载 | R:code:tools/build_single_file.py,code:src/bigqmt_signal_trader/init_config.py,code:src/bigqmt_signal_trader/local_env.py | A:main、collect_package、embed_block、resolve_source_dirs、TEMPLATE | S:必须与 tools/build_single_file.py 逐字节一致（架构测试强校验）；构建排除 init_config.py 且跳过包根 __init__.py，默认模板仍为串口并烘焙时间戳与下单开关"
+    },
+    {
+      "candidate_id": "8804877ca364f68e27741b4cf09dbdf6b98761bcff832612c8c2173c0e8ff4cf",
+      "object_ref": "code:src/bigqmt_signal_trader/account_type_map.py",
+      "path": "src/bigqmt_signal_trader/account_type_map.py",
+      "change": "update",
+      "source_sha256": "5e9b8761177b7cf694d1622fd445d4713e37e63596d594f8f4a58c0cb3b3ace1",
+      "existing_entry": "account_type_map.py[CI7M]: F:解析部署允许的账户类型并为交易查询和下单提供按请求的类型选择 | R:code:src/bigqmt_signal_trader/adapters/order_bigqmt.py,code:src/bigqmt_signal_trader/adapters/position_bigqmt.py,code:src/bigqmt_signal_trader/multi_account.py,code:src/bigqmt_signal_trader/logging_setup.py | A:normalize_account_types、primary_account_type、account_types_for、account_type_for、request_account_type、reload | S:映射优先，请求类型须在部署允许列表内，拒绝后按默认类型回答。线程局部作用域退出时恢复原值。QMT 标准输出模式只从 sys.modules 获取已加载配置。"
+    }
+  ],
+  "logical_plan": "f37a3814376a95cb23e51b066ee56176634f6f68d1fc3f7c6ff12943565648ea"
+}

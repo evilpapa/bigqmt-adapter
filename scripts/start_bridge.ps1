@@ -249,7 +249,7 @@ function Resolve-BridgeEntry([string]$Explicit) {
     if ($cmd) { return @{ Exe = $cmd.Source; Prefix = @() } }
     $py = Get-Command "python" -ErrorAction SilentlyContinue
     if ($py) { return @{ Exe = $py.Source; Prefix = @("-m", "bigqmt_signal_trader.serial_vk_bridge") } }
-    throw "找不到 bigqmt-serial-bridge，也没有 python。请先 pip install -e . 或 pip install `"bigqmt-adapter[valkey,serial]`"。"
+    throw "找不到 bigqmt-serial-bridge，也没有 python。请先 pip install -e . 或 pip install `"bigqmt-adapter`"。"
 }
 
 function Resolve-Python($Entry) {
@@ -495,7 +495,7 @@ else {
         Say-Probe $probe.Output
         Say-Detail "桥接默认连 valkey://127.0.0.1:6379/5，请用 -VkUrl 或 BIGQMT_SERIAL_VK_URL 指向 QMT 策略用的同一个 VK 和 db。"
         if (($probe.Output -join "`n") -match "No module named 'valkey'") {
-            Say-Detail '缺少 VK 客户端：pip install "bigqmt-adapter[valkey,serial]"'
+            Say-Detail '缺少 VK 客户端：pip install "bigqmt-adapter"'
         }
     }
 
@@ -511,7 +511,7 @@ else {
         Say-Probe $probe.Output
         Say-Detail ("确认 com0com 已建立端口对（如 COM10 <-> COM11），端口名拼写正确，且 QMT 或另一个桥接没有占用 " + $Port + " 这一端。")
         if (($probe.Output -join "`n") -match "No module named 'serial'") {
-            Say-Detail '缺少 pyserial：pip install "bigqmt-adapter[valkey,serial]"'
+            Say-Detail '缺少 pyserial：pip install "bigqmt-adapter"'
         }
     }
 

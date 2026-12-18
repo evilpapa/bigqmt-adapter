@@ -1,0 +1,48 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "78358af28cac4fc5b5e373b6cdc9ca99fce52602f2096ab15a65b519cb55aba8",
+  "batch_id": "e4987de8baf022f7bf0b6b1c7d17b5f5e0876fe9186c016c353c79764884717d",
+  "composite_identity": "6f0b4bb821978660172616155cbccb0dfba8a8ad7f7bc678ae319988cd354b5e",
+  "scope_policy_identity": "758a4960939df638ff73597889ec36feea377d363d3fb0f15321217aad7ccf63",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "e17e5747604acb931976df7afedfd7f45ea2dfa96193491bd6314e77c77a14ce",
+  "targets": [
+    {
+      "candidate_id": "88add6e928165bac3df8fa86c1e85a5e3c58dd646d7c7a4e4af19a89deff3a89",
+      "object_ref": "code:docs/USER_GUIDE.md",
+      "path": "docs/USER_GUIDE.md",
+      "change": "update",
+      "source_sha256": "7cb4989ade1959226aeddd43cac6ee96342961e654a29a4c5bb7b398065ad340",
+      "existing_entry": "USER_GUIDE.md[SG7L]: F:汇集大 QMT 部署与运维、MiniQMT 兼容契约、传输性能、多账户和港股通、单文件构建及故障排查 | R:code:README.md,code:docs/DEPLOY_QUICKSTART.md,code:docs/RPC_API_REFERENCE.md,code:docs/RPC_TRANSPORTS.md,code:scripts/build_single_file.py | A:快速开始、行情与交易示例、兼容性与返回值、传输选项、升级与模拟验证 | S:模型交易需使用内置 Python 才会注入原生 API。单文件缺省选 pipe，按构建目录 .env 选取端点；valkey 配置块只写占位值。旧版直连与文件日志段需结合根 README 的券商限制理解。"
+    },
+    {
+      "candidate_id": "a3a994770422e133193d64c13f82e67d9f6d3b408e0c1708d9ec8e070385ceb4",
+      "object_ref": "code:scripts/README.md",
+      "path": "scripts/README.md",
+      "change": "create",
+      "source_sha256": "b8d1b10b9e7312792fd205884f0168fe6b1c28aa6b81445818d9a5f1f949329a"
+    },
+    {
+      "candidate_id": "153aba769b1241679720240fdc296adb68947940b2ef79a1c1a129197d903cfc",
+      "object_ref": "code:scripts/build_encrypt_bigqmt.sh",
+      "path": "scripts/build_encrypt_bigqmt.sh",
+      "change": "update",
+      "source_sha256": "c3d0722d240a1b8c045c8285fc5ea308d3274b450d6ed85edb6c54c4c5ac899b",
+      "existing_entry": "build_encrypt_bigqmt.sh[OV5M]: F:在 Linux 部署主机编排单文件构建、QMT 兼容加密和向目标 Windows Python 目录复制，并可选远程重启 QMT | R:code:scripts/build_single_file.py,code:scripts/qmt_crypto.py,code:scripts/remote_qmt.py | A:--build-out、--output、--dest-dir、--plain、--sim、--restart-qmt | S:参数解析后委托 remote_qmt.py deploy 执行，相对路径按调用目录解释；默认加密产物 dist/BIGQMT.py，目标目录 /mnt/gjzq_qmt_ceshi_new/python；Python 优先 .venv/bin/python 再回退 python3。"
+    },
+    {
+      "candidate_id": "c4a8525ff8588524b2f99bb556adcc05647a7d11296b84de897d273c0c8964b1",
+      "object_ref": "code:scripts/deploy_qmt_bridge.ps1",
+      "path": "scripts/deploy_qmt_bridge.ps1",
+      "change": "create",
+      "source_sha256": "66fa0d676d34c83150ccd66908f56d42b88334122b9921ec1aaeca55fdfbf6f8"
+    },
+    {
+      "candidate_id": "7db325983402f91c262f3a3f91498754a9f2fc8bdd8f2f3a7b66adaca7c559c9",
+      "object_ref": "code:scripts/qmt_cli.py",
+      "path": "scripts/qmt_cli.py",
+      "change": "create",
+      "source_sha256": "918ea0ef12ebdda37ccfa6d6a00c21ad1082fc836dce50db1420cc225302db78"
+    }
+  ]
+}

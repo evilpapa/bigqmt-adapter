@@ -1,0 +1,17 @@
+{
+  "version": "cognition-optimization-checkpoint/v1",
+  "optimization_id": "514f9f9c2ef6b26b09b55ca8545c480a963f7f6d4a937b2cecce8cf12a364e62",
+  "current_batch_id": "",
+  "remaining_object_refs": [],
+  "reviewed_count": 6,
+  "no_change_count": 0,
+  "replaced_count": 6,
+  "completed_count": 1,
+  "last_completed_batch_id": "2302c02e130f3d3bc03da7ac37599c8f0c9a99568069894e5c216dcf1b4af1d2",
+  "last_submission_sha256": "617a339855c1f74448eb878818b3104c435dda252bc3d8b32b03ad47c4dc50c3",
+  "last_reviewed_count": 6,
+  "last_no_change_count": 0,
+  "last_replaced_count": 6,
+  "completed": true,
+  "explicit_object_refs": true
+}

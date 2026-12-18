@@ -1,0 +1,215 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "fd2d8b6a99df0a4c7581a48b0265055c4bc6a0c558fa78e0d8bd711b8e970b77",
+  "batch_id": "504e6eb87e0cc85e6e5071737f4469d2ee16fe4a6632d874905789ea5d765c53",
+  "composite_identity": "61047a0d1d014d7cf79e7cac3d83c6699937d77792abb5b0693f70c877716605",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "12cbc237b863041b3ab7b6c6330091964cb014a20e624ec1f88de6056aed56c2",
+  "targets": [
+    {
+      "candidate_id": "5d932d4acfb3258bd00643a88b9b43fc613438bd4b10c29550f99465443de65b",
+      "object_ref": "code:docs/MiniQMT_2_BigQMT-Skill/api_mapping.md",
+      "path": "docs/MiniQMT_2_BigQMT-Skill/api_mapping.md",
+      "change": "create",
+      "source_sha256": "c272baa229702b02e48ddf19fc2d87013bf0407e4f6c627c21cea275405fbcd2"
+    },
+    {
+      "candidate_id": "f1ab5d7bbb273858d3067a7125abe12e436e8cfb8fbb385d4d97dbbf5f57cd54",
+      "object_ref": "code:docs/MiniQMT_2_BigQMT-Skill/constraints.md",
+      "path": "docs/MiniQMT_2_BigQMT-Skill/constraints.md",
+      "change": "create",
+      "source_sha256": "68561a577c2e4cfb69ba87b1f2bcc4b78ac63d86562d2de862f8148a725b6a91"
+    },
+    {
+      "candidate_id": "892d22f66454748cd1c0f7e111b6307aaa2e39336aaa67ae0c781fa1c4871da9",
+      "object_ref": "code:docs/MiniQMT_2_BigQMT-Skill/examples.md",
+      "path": "docs/MiniQMT_2_BigQMT-Skill/examples.md",
+      "change": "create",
+      "source_sha256": "9c93d5d1eb268c9a131968423e3349b3a650802654217d5d3246c6c25f0c0200"
+    },
+    {
+      "candidate_id": "41f4b050983e8eafa1a288bea9eb763d5d8da15ddf6305654a92f724be1c93f2",
+      "object_ref": "code:docs/MiniQMT_2_BigQMT-Skill/faq.md",
+      "path": "docs/MiniQMT_2_BigQMT-Skill/faq.md",
+      "change": "create",
+      "source_sha256": "fef23a70e920a87d6c8479675af9e3cd5e020e899ae486102b99149f2ea0abfe"
+    },
+    {
+      "candidate_id": "63da93bd4e00636065d601166e7cdfc9d9d1b2520647b3a5d305ddc0a7d8d4ba",
+      "object_ref": "code:docs/MiniQMT_2_BigQMT-Skill/scripts/analyze_strategy.py",
+      "path": "docs/MiniQMT_2_BigQMT-Skill/scripts/analyze_strategy.py",
+      "change": "create",
+      "source_sha256": "1ddcc8730491b5031f179b518d0533b411fc498f7f67279aa5f869e237641b98"
+    },
+    {
+      "candidate_id": "4d0c07c5aca00e4539a62402b7bb71dc51de6fdd9b7ba6a1fc667bc73fafabf1",
+      "object_ref": "code:docs/MiniQMT_2_BigQMT-Skill/scripts/check_converted.py",
+      "path": "docs/MiniQMT_2_BigQMT-Skill/scripts/check_converted.py",
+      "change": "create",
+      "source_sha256": "944f02e5b8a195994c1e6fec03eeb9dfa7fc25d16e28412efe1c207ba80dbd93"
+    },
+    {
+      "candidate_id": "68a4d237299a1e26f5c39a55117c7e2675166bca4c47527e95a88461ace18944",
+      "object_ref": "code:docs/MiniQMT_2_BigQMT-Skill/scripts/to_gbk.py",
+      "path": "docs/MiniQMT_2_BigQMT-Skill/scripts/to_gbk.py",
+      "change": "create",
+      "source_sha256": "ddfab7ba6545f61278b549eae01a34fff3292abbfc3aea239d695b860b62c365"
+    },
+    {
+      "candidate_id": "17ef3475b8642bec6d3f983755f17dc204e08ccd16a0f5008a938e7acd960fd2",
+      "object_ref": "code:docs/MiniQMT_2_BigQMT-Skill/templates/template_bar.py",
+      "path": "docs/MiniQMT_2_BigQMT-Skill/templates/template_bar.py",
+      "change": "create",
+      "source_sha256": "ea105511ee7a0e0e5bc48740f494633e4afa3ba83518191fcdff5db77609260e"
+    },
+    {
+      "candidate_id": "21a972231cfdcd8d9d57adb2c52437495078eb6853787ec891e5ded15bc1ee47",
+      "object_ref": "code:docs/MiniQMT_2_BigQMT-Skill/templates/template_timer.py",
+      "path": "docs/MiniQMT_2_BigQMT-Skill/templates/template_timer.py",
+      "change": "create",
+      "source_sha256": "e474895f7563e7464e17b7e223157e5604a3da919bc63fba33d59ca1ea00c51f"
+    },
+    {
+      "candidate_id": "cc460950c640af5e4aa2d8ea1cb505028fd91304d8b37d7da953334084d374b7",
+      "object_ref": "code:docs/RPC_API_REFERENCE.md",
+      "path": "docs/RPC_API_REFERENCE.md",
+      "change": "create",
+      "source_sha256": "c78bbdcd986ff735a6ad1e1c37efddafa92d6d37285bfae6a38628e7235585c3"
+    },
+    {
+      "candidate_id": "457b70992158facb3093fa115ad26498449a169709436d5bfd28c9f50dfbfe4c",
+      "object_ref": "code:docs/RPC_TRANSPORTS.md",
+      "path": "docs/RPC_TRANSPORTS.md",
+      "change": "create",
+      "source_sha256": "077cade8ba280d20eae6efc21e69292134e18ab576d7bd862e5f5910ff17216d"
+    },
+    {
+      "candidate_id": "f13c1deb781170bd5662d0f75023f6681e66215f214debd43db6f3078205de9a",
+      "object_ref": "code:docs/SERIAL_VK_BRIDGE.md",
+      "path": "docs/SERIAL_VK_BRIDGE.md",
+      "change": "create",
+      "source_sha256": "fb655ea82c0ec7aca57d8c48c3dec8e81562e3fd5600c11cf535750d1d782be2"
+    },
+    {
+      "candidate_id": "387567949bdf059caf81dfd83cf3e3cdfdbbae147fe4d6ee566269b6c0ea3607",
+      "object_ref": "code:docs/SUBSCRIBE_WHOLE_QUOTE_LIVE_VERIFICATION.md",
+      "path": "docs/SUBSCRIBE_WHOLE_QUOTE_LIVE_VERIFICATION.md",
+      "change": "create",
+      "source_sha256": "188650ee08c5dcc5b5d39f268d8865a3832efdeb1d62bfd3d687e828ae50917a"
+    },
+    {
+      "candidate_id": "a4366fd15ad00f6a9c74fba7180bd24181a04234c028ab6a77df91d85c8f4665",
+      "object_ref": "code:docs/SUBSCRIBE_WHOLE_QUOTE_PUSH.md",
+      "path": "docs/SUBSCRIBE_WHOLE_QUOTE_PUSH.md",
+      "change": "create",
+      "source_sha256": "307db1a7fa5ab0ccf9e361f74aaf02ddc6e49beb424ed1bbb9dc1c8bb4e883ba"
+    },
+    {
+      "candidate_id": "1b381f6665b9339247f6ca77a84b39a5161d6bf8d69ffb2764277d2850255cf2",
+      "object_ref": "code:docs/USER_GUIDE.md",
+      "path": "docs/USER_GUIDE.md",
+      "change": "create",
+      "source_sha256": "ed829dded11b235ffeb9de1cceb3747579a3f23bf3ce2d2b0d32cb2299469c97"
+    },
+    {
+      "candidate_id": "ddd0bf26a0497125174e409bedaced91f6e413bcd9f6a6b9c38573891c649cc3",
+      "object_ref": "code:docs/XTQUANT_COMPAT_REPLACEMENT.md",
+      "path": "docs/XTQUANT_COMPAT_REPLACEMENT.md",
+      "change": "create",
+      "source_sha256": "2c85a6b80612b5baf900965ee0e3e657763e555a14392e6ddb187c3c68f38109"
+    },
+    {
+      "candidate_id": "0a5942ca320f6afc0f66a9c1afe792ef4837695c73e810d09d22ed5062008303",
+      "object_ref": "code:examples/backtest_bars.example.csv",
+      "path": "examples/backtest_bars.example.csv",
+      "change": "create",
+      "source_sha256": "717e114ba9b8ae8ba685da244703abbf7fd51378f6dfcf5d08bf4592a3721d7c"
+    },
+    {
+      "candidate_id": "039f90bfaf4a785e673b5306897bb03105b7cc6bb313ecf6f21e346b93955819",
+      "object_ref": "code:examples/backtest_config.example.json",
+      "path": "examples/backtest_config.example.json",
+      "change": "create",
+      "source_sha256": "95cf03ac6cbc8a6fe0d7f2330bcbaee6a904915608508e950b552f449417d46e"
+    },
+    {
+      "candidate_id": "5b22b7861575d724b63afddd9746f283c695e5021c8d03740f0195eb09fdec72",
+      "object_ref": "code:live_api_bench.py",
+      "path": "live_api_bench.py",
+      "change": "create",
+      "source_sha256": "15f20ce12d8a75c4957306100fa7dd22fb828e205b88953539611c58566ed78a"
+    },
+    {
+      "candidate_id": "48b7d58226e8df2e00208462b6fba588ad87afb4657290fc83d62c2cbd1e7c06",
+      "object_ref": "code:pyproject.toml",
+      "path": "pyproject.toml",
+      "change": "create",
+      "source_sha256": "e15432539dde31f2c03d1a8c221cbd97e2ab4a6e078f1414b43c023546a0c9b9"
+    },
+    {
+      "candidate_id": "ee2dfe2662bb499a31c5837909f519e984e3824f27bf453d1531ad137452cc8d",
+      "object_ref": "code:run_all_tests.py",
+      "path": "run_all_tests.py",
+      "change": "create",
+      "source_sha256": "fa0f7d3a67e580e00bd2d6e0953d0c776274c483f217613756b7e9f0e342efb4"
+    },
+    {
+      "candidate_id": "5875ac3b27c619d43e3ad52a7e25439b81a94d81b75cf8ddb12e60caaff753c4",
+      "object_ref": "code:scripts/subscribe_300308.py",
+      "path": "scripts/subscribe_300308.py",
+      "change": "create",
+      "source_sha256": "6dd50b5557647a8dd866f1dfe26c04e553dc98b5959a5abd44b5104d1f9c68e4"
+    },
+    {
+      "candidate_id": "6d81fca64e5d983fca3ab6eaf14f14d6eb21e1044777238ac2cea41be25e708b",
+      "object_ref": "code:skill/SKILL.md",
+      "path": "skill/SKILL.md",
+      "change": "create",
+      "source_sha256": "2c8459ec2ffcb8ea8861ad0b0fb1b17f9c6c52ab6f7e2ac1c91cf2f97e91c371"
+    },
+    {
+      "candidate_id": "43c80c111f810005866517af7bb8e4444ab4fd83194910c10cac6b5228a688cf",
+      "object_ref": "code:skill/references/api_reference.md",
+      "path": "skill/references/api_reference.md",
+      "change": "create",
+      "source_sha256": "1823180760295f3e444709592a4f7cdeb16858d34e854da6709e0a9067d9117a"
+    },
+    {
+      "candidate_id": "3de02cb2a0622fd362c1f7b52e1ecdbd7972a4abbc5ee008ba281c0d028b0eec",
+      "object_ref": "code:skill/scripts/qmt.py",
+      "path": "skill/scripts/qmt.py",
+      "change": "create",
+      "source_sha256": "00227302e9d5529dc61b02b250edf77a9cbf76e076e4282af4d34c09dcfe99f1"
+    },
+    {
+      "candidate_id": "bb84fbe0e0b9823d76f5a5b2ae501e41567b9e0f6ba3225563fab0486f3b2780",
+      "object_ref": "code:src/BIGQMT_VK_DRYRUN.py",
+      "path": "src/BIGQMT_VK_DRYRUN.py",
+      "change": "create",
+      "source_sha256": "e6ce066ec804073d1024d97beb565e3e13e5d0c6594c6f01f070b03d03b1a468"
+    },
+    {
+      "candidate_id": "e306d04ada21819b4e104ad8e2e9ef95eb373810e9b23774b2565392ff99cdf7",
+      "object_ref": "code:src/bigqmt_backtest/__init__.py",
+      "path": "src/bigqmt_backtest/__init__.py",
+      "change": "create",
+      "source_sha256": "3a4deb6cf7fc7352e1988e078823bd47a38dee22bbc87c5ebd11e697156abb9f"
+    },
+    {
+      "candidate_id": "91e089cdd0055b29edc14b90781f34a7a86f5e68c628654947b7118573c555a7",
+      "object_ref": "code:src/bigqmt_backtest/__main__.py",
+      "path": "src/bigqmt_backtest/__main__.py",
+      "change": "create",
+      "source_sha256": "917c0647487823fd4176a4efd5857a7fce8d2ccd4ec2e91b3911027cf73d38f8"
+    },
+    {
+      "candidate_id": "7989b360a8c9f981daf00cb003531df1f02184f2d8b603fd1a2b9279859487fd",
+      "object_ref": "code:src/bigqmt_backtest/broker.py",
+      "path": "src/bigqmt_backtest/broker.py",
+      "change": "create",
+      "source_sha256": "6fad2814659e26980d46b772b2db26ca04d7d46e8664676736fdf393af69efa3"
+    }
+  ],
+  "logical_plan": "28b6ac154fd34a0ed2808397afa0708e5e98a0ae4e081f0048f4c72dcbb46229"
+}
