@@ -2,6 +2,7 @@
 """Check the VK dependency and the QMT compatibility documentation."""
 import io
 import os
+import re
 import unittest
 
 
@@ -34,6 +35,27 @@ class ReadmeDocumentsTheConstraintsTest(unittest.TestCase):
         self.assertRegex(_read(PYPROJECT), r'requires-python = "(?:>=|==)3\.12')
         text = _read(README)
         self.assertIn("Python 3.12", text)
+
+
+class Python312SeriesOnlyTest(unittest.TestCase):
+    """项目只支持 3.12 系列：既不接受更早版本，也不接受 3.13+。"""
+
+    def test_requires_python_pins_the_312_series(self):
+        match = re.search(r'^requires-python\s*=\s*"([^"]+)"', _read(PYPROJECT), re.M)
+        self.assertTrue(match, "pyproject 里找不到 requires-python")
+        self.assertEqual(match.group(1).replace(" ", ""), ">=3.12,<3.13")
+
+    def test_no_313_classifier(self):
+        self.assertNotIn("Programming Language :: Python :: 3.13", _read(PYPROJECT))
+
+    def test_runtime_guards_reject_other_series(self):
+        guards = (
+            os.path.join(ROOT, "src", "bigqmt_signal_trader", "__init__.py"),
+            os.path.join(ROOT, "src", "BIGQMT_VK_DRYRUN.py"),
+            os.path.join(ROOT, "scripts", "build_single_file.py"),
+        )
+        for path in guards:
+            self.assertIn("sys.version_info[:2] != (3, 12)", _read(path), path)
 
 
 if __name__ == "__main__":

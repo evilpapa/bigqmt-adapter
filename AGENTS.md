@@ -1,6 +1,6 @@
 # bigqmt-adapter
 
-Big QMT RPC bridge and MiniQMT-compatible adapter layer (Python 3.12+).
+Big QMT RPC bridge and MiniQMT-compatible adapter layer (Python 3.12 series only).
 
 ## Verification
 

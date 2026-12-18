@@ -9,8 +9,8 @@ import os
 import sys
 import types
 
-if sys.version_info < (3, 12):
-    raise RuntimeError("bigqmt-adapter requires Python 3.12 or newer.")
+if sys.version_info[:2] != (3, 12):
+    raise RuntimeError("bigqmt-adapter requires the Python 3.12 series (3.12.x).")
 
 try:
     import importlib as _importlib

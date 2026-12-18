@@ -369,8 +369,8 @@ import sys
 import types
 import warnings
 
-if sys.version_info < (3, 12):
-    raise RuntimeError("bigqmt-adapter 需要 Python 3.12 或更高版本。")
+if sys.version_info[:2] != (3, 12):
+    raise RuntimeError("bigqmt-adapter 需要 Python 3.12 系列版本（3.12.x）。")
 
 # =========================== 配置区 ===========================
 BIGQMT_ACCOUNT_ID = os.environ.get("BIGQMT_ACCOUNT_ID", "").strip()
